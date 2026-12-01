@@ -13,6 +13,8 @@ import AVFoundation
 import CometChatSDK
 
 public class CometChatMediaViewer: UIViewController {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
 
     private let mediaItems: [Attachment]
     /// Readable inside the module so the start-index clamping in `init` is
@@ -99,6 +101,12 @@ public class CometChatMediaViewer: UIViewController {
     }
 
     // MARK: - Lifecycle
+
+    public override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        // The viewer is presented outside any component's view tree; the players inside stay LTR.
+        kitApplyLayoutDirection()
+    }
 
     public override func viewDidLoad() {
         super.viewDidLoad()
@@ -197,7 +205,7 @@ public class CometChatMediaViewer: UIViewController {
     }
 
     private func updateCounter() {
-        counterLabel.text = "\(currentIndex + 1) / \(mediaItems.count)"
+        counterLabel.text = "\(currentIndex + 1) / \(mediaItems.count)".withKitDigits
     }
 
     /// Chrome per context and page:
@@ -275,7 +283,7 @@ public class CometChatMediaViewer: UIViewController {
             }
         }
         if unavailable && onDevice.isEmpty && remotes.isEmpty {
-            GalleryMedia.showUnavailableNotice(on: self)
+            GalleryMedia.showUnavailableNotice(on: self, overlay: kitOverlayDirection)
             return
         }
         if remotes.isEmpty {
@@ -692,6 +700,9 @@ extension MediaPageViewController: UIScrollViewDelegate {
 /// scrubber (current / remaining time). Tap the video to toggle the controls. Mute is
 /// driven externally by the viewer's top-bar speaker button.
 final class VideoPlayerView: UIView {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState(isMedia: true)
+
 
     override class var layerClass: AnyClass { AVPlayerLayer.self }
     private var playerLayer: AVPlayerLayer { layer as! AVPlayerLayer }
@@ -718,6 +729,13 @@ final class VideoPlayerView: UIView {
         backgroundColor = .black
         buildControls()
         addObservers()
+        kitApplyLayoutDirection()
+    }
+
+    /// Controls stay LTR under every direction setting.
+    override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
     }
 
     required init?(coder: NSCoder) {
@@ -761,8 +779,8 @@ final class VideoPlayerView: UIView {
             $0.font = .systemFont(ofSize: 12, weight: .medium)
             $0.textColor = .white
         }
-        currentTimeLabel.text = "0:00"
-        remainingTimeLabel.text = "-0:00"
+        currentTimeLabel.text = "0:00".withKitDigits
+        remainingTimeLabel.text = "-0:00".withKitDigits
 
         slider.minimumTrackTintColor = .white
         slider.maximumTrackTintColor = UIColor.white.withAlphaComponent(0.35)
@@ -884,7 +902,7 @@ final class VideoPlayerView: UIView {
         didEnd = true
         player.seek(to: .zero)
         slider.value = 0
-        currentTimeLabel.text = "0:00"
+        currentTimeLabel.text = "0:00".withKitDigits
         remainingTimeLabel.text = "-" + VideoPlayerView.format(totalSeconds)
         playPauseButton.setImage(UIImage(systemName: "play.fill"), for: .normal)
         setControls(hidden: false)
@@ -918,7 +936,7 @@ final class VideoPlayerView: UIView {
 
     private static func format(_ seconds: Double) -> String {
         let total = Int(seconds.rounded())
-        return String(format: "%d:%02d", total / 60, total % 60)
+        return String(format: "%d:%02d", total / 60, total % 60).withKitDigits
     }
 }
 

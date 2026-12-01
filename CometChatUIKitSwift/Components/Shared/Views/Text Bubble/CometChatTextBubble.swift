@@ -11,6 +11,16 @@ import MessageUI
 import CometChatSDK
 
 public class CometChatTextBubble: UIView {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Applies the component's (or the global) direction to this view and its subviews.
+    public override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     
     public weak var controller: UIViewController?
     public var style = TextBubbleStyle() {
@@ -196,6 +206,8 @@ public class CometChatTextBubble: UIView {
                 confirmDialog.set(cancelButtonText: "CANCEL".localize())
                 confirmDialog.set(title: "WARNING".localize())
                 confirmDialog.set(messageText: "MAIL_APP_NOT_FOUND_MESSAGE".localize())
+                // Opens in the direction of the component this bubble sits in (ENG-41328).
+                confirmDialog.set(overlayDirection: this.kitEnclosingHost?.kitOverlayDirection)
                 confirmDialog.open(onConfirm: { [weak self] in
                     guard let strongSelf = self else { return }
                     
@@ -657,7 +669,8 @@ public class CometChatTextBubble: UIView {
         let wrapperView = UIView()
         wrapperView.translatesAutoresizingMaskIntoConstraints = false
         
-        let containerView = UIView()
+        // Code reads left to right in every language and under every direction setting (ENG-41306).
+        let containerView = CodeBlockContainerView()
         containerView.translatesAutoresizingMaskIntoConstraints = false
         containerView.backgroundColor = codeBlockBackgroundColor
         containerView.layer.cornerRadius = 8
@@ -670,6 +683,14 @@ public class CometChatTextBubble: UIView {
         codeLabel.textColor = codeTextColor ?? style.textColor
         codeLabel.isUserInteractionEnabled = true
         codeLabel.translatesAutoresizingMaskIntoConstraints = false
+        codeLabel.semanticContentAttribute = .forceLeftToRight
+        codeLabel.textAlignment = .left
+        
+        // An LTR paragraph, so code that starts with an Arabic comment ("// تعليق") keeps its
+        // punctuation on the left instead of taking the direction of its first letter.
+        let codeParagraphStyle = NSMutableParagraphStyle()
+        codeParagraphStyle.alignment = .left
+        codeParagraphStyle.baseWritingDirection = .leftToRight
         
         // Process mentions if we have a message and text formatters
         // This converts <@uid:...> to @Username with proper styling
@@ -690,7 +711,8 @@ public class CometChatTextBubble: UIView {
                 let monoFont = UIFont.monospacedSystemFont(ofSize: baseFont.pointSize - 1, weight: .regular)
                 let codeAttributes: [NSAttributedString.Key: Any] = [
                     .font: monoFont,
-                    .foregroundColor: codeTextColor ?? style.textColor
+                    .foregroundColor: codeTextColor ?? style.textColor,
+                    .paragraphStyle: codeParagraphStyle
                 ]
                 
                 let mutableResult = NSMutableAttributedString(string: processedString.string, attributes: codeAttributes)
@@ -711,10 +733,10 @@ public class CometChatTextBubble: UIView {
                 
                 codeLabel.attributedText = mutableResult
             } else {
-                codeLabel.text = code
+                codeLabel.attributedText = codeAttributedText(code, font: codeLabel.font, color: codeLabel.textColor, paragraphStyle: codeParagraphStyle)
             }
         } else {
-            codeLabel.text = code
+            codeLabel.attributedText = codeAttributedText(code, font: codeLabel.font, color: codeLabel.textColor, paragraphStyle: codeParagraphStyle)
         }
         
         containerView.addSubview(codeLabel)
@@ -745,6 +767,10 @@ public class CometChatTextBubble: UIView {
         codeLabel.setContentHuggingPriority(.required, for: .horizontal)
         
         contentStackView.addArrangedSubview(wrapperView)
+    }
+    
+    private func codeAttributedText(_ code: String, font: UIFont, color: UIColor, paragraphStyle: NSParagraphStyle) -> NSAttributedString {
+        NSAttributedString(string: code, attributes: [.font: font, .foregroundColor: color, .paragraphStyle: paragraphStyle])
     }
     
     /// Sets up custom hyperlink types for links in attributed text BEFORE setting attributedText
@@ -899,11 +925,35 @@ extension CometChatTextBubble: MFMailComposeViewControllerDelegate {
 
 
 
+// MARK: - CodeBlockContainerView
+/// The box a code block sits in. Code reads left to right in every language and under every
+/// direction setting, so it takes the same "always LTR" path as the players: the parent's
+/// push-down skips it, and it keeps itself and its label left to right.
+final class CodeBlockContainerView: UIView, CometChatLayoutDirectionHost {
+
+    let kitDirection = CometChatLayoutDirectionState(isMedia: true)
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        semanticContentAttribute = .forceLeftToRight
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        semanticContentAttribute = .forceLeftToRight
+    }
+
+    override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+}
+
 // MARK: - CopyableLabel
 /// A UILabel subclass that supports copy functionality with markdown conversion for code
 /// When copying, shortcodes are converted back to emojis (e.g., :grinning_face: -> 😀)
 class CopyableLabel: UILabel {
-    
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         setupCopyGesture()
@@ -1145,7 +1195,24 @@ class BlockquoteView: UIView {
 /// A UILabel subclass that supports copy functionality for blockquotes
 /// When copying, shortcodes are converted back to emojis and wrapped in blockquote markdown
 class CopyableBlockquoteLabel: UILabel {
-    
+
+    // The quote follows its own language (ENG-41306): each paragraph is aligned and ordered by its
+    // own first strong letter, not by the direction of the chat around it.
+    override var attributedText: NSAttributedString? {
+        get { super.attributedText }
+        set { super.attributedText = newValue?.kitParagraphsFollowingTheirOwnLanguage() }
+    }
+
+    override var text: String? {
+        get { super.text }
+        set {
+            super.text = newValue
+            if let styled = super.attributedText?.kitParagraphsFollowingTheirOwnLanguage() {
+                super.attributedText = styled
+            }
+        }
+    }
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         setupCopyGesture()

@@ -19,6 +19,10 @@ import  UIKit
 
 @IBDesignable
 @objc public final class CometChatReceipt: UIImageView {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
     
     public static var style = ReceiptStyle() //global styling
     public lazy var style = CometChatReceipt.style //component level styling
@@ -39,6 +43,7 @@ import  UIKit
     }
     
     public override func layoutSubviews() {
+        kitApplyLayoutDirection()
         super.layoutSubviews()
         self.pin(anchors: [.height, .width], to: 16)
     }

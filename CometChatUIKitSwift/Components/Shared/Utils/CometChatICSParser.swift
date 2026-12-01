@@ -224,6 +224,7 @@ extension String {
         
         let dateFormatter = DateFormatter()
         dateFormatter.dateFormat = "h:mm a"
+        dateFormatter.locale = CometChatLocalize.formattingLocale // AM/PM and digits follow the kit language, not the device
         return dateFormatter.string(from: timeDate)
     }
 }

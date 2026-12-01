@@ -9,6 +9,9 @@ import UIKit
 import CometChatSDK
 
 open class CometChatThreadedMessageHeader: UIView {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
 
     //Story board variable
     public lazy var bubbleContainerView: UIStackView = {
@@ -179,7 +182,14 @@ open class CometChatThreadedMessageHeader: UIView {
         }
     }
     
+    /// Keeps the layout direction pushed to views added since the last pass (slot views, cells).
+    open override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     open override func willMove(toWindow newWindow: UIWindow?) {
+        kitApplyLayoutDirection()
         if newWindow != nil {
             connect()
             setupThreadCountIndicator()
@@ -432,7 +442,7 @@ open class CometChatThreadedMessageHeader: UIView {
                                                                   isSubscribed: !isSubscribed)
                 // Unsubscribing is not permanent, so say so rather than let the user discover it.
                 let toast = isSubscribed ? "THREAD_UNSUBSCRIBED_TOAST" : "THREAD_SUBSCRIBED_TOAST"
-                CometChatToast.show(message: toast.localize(), on: this.controller)
+                CometChatToast.show(message: toast.localize(), on: this.controller, overlayDirection: this.kitOverlayDirection)
             }
         }
 
@@ -441,7 +451,7 @@ open class CometChatThreadedMessageHeader: UIView {
                 guard let this = self else { return }
                 this.threadSubscriptionButton.isEnabled = true
                 this.renderThreadSubscription(isSubscribed: isSubscribed)
-                CometChatToast.show(message: "THREAD_SUBSCRIPTION_FAILED".localize(), on: this.controller)
+                CometChatToast.show(message: "THREAD_SUBSCRIPTION_FAILED".localize(), on: this.controller, overlayDirection: this.kitOverlayDirection)
             }
         }
 

@@ -87,16 +87,16 @@ public enum FormatType: String, CaseIterable {
     /// Accessibility label for the format button
     var accessibilityLabel: String {
         switch self {
-        case .bold: return "Bold"
-        case .italic: return "Italic"
-        case .underline: return "Underline"
-        case .strikethrough: return "Strikethrough"
-        case .link: return "Insert Link"
-        case .numberedList: return "Numbered List"
-        case .bulletList: return "Bullet List"
-        case .blockquote: return "Blockquote"
-        case .code: return "Inline Code"
-        case .codeBlock: return "Code Block"
+        case .bold: return "FORMAT_BOLD".localize()
+        case .italic: return "FORMAT_ITALIC".localize()
+        case .underline: return "FORMAT_UNDERLINE".localize()
+        case .strikethrough: return "FORMAT_STRIKETHROUGH".localize()
+        case .link: return "FORMAT_INSERT_LINK".localize()
+        case .numberedList: return "FORMAT_NUMBERED_LIST".localize()
+        case .bulletList: return "FORMAT_BULLET_LIST".localize()
+        case .blockquote: return "FORMAT_BLOCKQUOTE".localize()
+        case .code: return "FORMAT_INLINE_CODE".localize()
+        case .codeBlock: return "FORMAT_CODE_BLOCK".localize()
         }
     }
 }

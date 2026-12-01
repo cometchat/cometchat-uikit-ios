@@ -23,3 +23,17 @@ private extension UIImage {
         return image
     }
 }
+
+extension UISearchBar {
+
+    /// Gives the cancel button the kit's localized title. UIKit creates the button only when
+    /// editing begins, so this must run after that. Without it the button shows UIKit's
+    /// "Cancel", localized by the iPhone language, not the language chosen in the app.
+    /// Only a title UIKit drew is replaced: iOS 26 draws the button as an icon with no
+    /// title, and giving it one would put text into that icon button.
+    func applyKitCancelTitle() {
+        guard let cancelButton = value(forKey: "cancelButton") as? UIButton,
+              let current = cancelButton.title(for: .normal), !current.isEmpty else { return }
+        cancelButton.setTitle("CANCEL".localize(), for: .normal)
+    }
+}

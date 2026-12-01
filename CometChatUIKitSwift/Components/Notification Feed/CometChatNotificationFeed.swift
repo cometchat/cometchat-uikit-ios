@@ -104,6 +104,8 @@ open class CometChatNotificationFeed: CometChatListBase {
             titleLabel.adjustsFontForContentSizeCategory = true
             titleLabel.textColor = style.titleColor ?? CometChatTheme.textColorPrimary
             navigationItem.leftBarButtonItem = UIBarButtonItem(customView: titleLabel)
+            // The title label lives in the navigation bar, outside the view tree.
+            kitApplyLayoutDirection()
         }
     }
     
@@ -119,14 +121,14 @@ open class CometChatNotificationFeed: CometChatListBase {
         loadingView = NotificationFeedShimmerView()
         
         // Error state
-        errorStateTitleText = "Oops!"
-        errorStateSubTitleText = "Looks like something went wrong. Please try again."
+        errorStateTitleText = "OOPS!".localize()
+        errorStateSubTitleText = "NOTIFICATION_FEED_ERROR_SUBTITLE".localize()
         errorStateImage = UIImage(named: "nothingHere", in: CometChatUIKit.bundle, compatibleWith: nil)?.withRenderingMode(.alwaysOriginal) ?? UIImage()
         
         // Empty state
         emptyStateImage = UIImage(named: "nothingHere", in: CometChatUIKit.bundle, compatibleWith: nil)?.withRenderingMode(.alwaysOriginal) ?? UIImage()
-        emptyStateTitleText = "Nothing here yet"
-        emptyStateSubTitleText = "New activity will appear here when available."
+        emptyStateTitleText = "NOTIFICATION_FEED_EMPTY_TITLE".localize()
+        emptyStateSubTitleText = "NOTIFICATION_FEED_EMPTY_SUBTITLE".localize()
     }
     
     // MARK: - Setup Filter Chips
@@ -393,7 +395,7 @@ extension CometChatNotificationFeed {
         leftLabel.textColor = style.timestampHeaderTextColor
         
         // Right label (relative timestamp of most recent item in this group)
-        let rightLabel = UILabel()
+        let rightLabel = KitEdgeAlignedLabel(edge: .end)
         rightLabel.translatesAutoresizingMaskIntoConstraints = false
         if let mostRecentItem = group.items.first {
             rightLabel.text = viewModel.relativeTimeString(for: mostRecentItem.sentAt)
@@ -403,7 +405,6 @@ extension CometChatNotificationFeed {
         rightLabel.font = style.timestampValueFont
         rightLabel.adjustsFontForContentSizeCategory = true
         rightLabel.textColor = style.timestampValueColor
-        rightLabel.textAlignment = .right
         
         headerView.addSubview(leftLabel)
         headerView.addSubview(rightLabel)

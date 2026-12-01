@@ -57,7 +57,7 @@ class ExtensionType {
 }
 
 public struct AIConstants {
-    static var smartRepliesText = "SUGGEST_A_REPLY".localize()
+    static var smartRepliesText: String { "SUGGEST_A_REPLY".localize() }
     
 }
 

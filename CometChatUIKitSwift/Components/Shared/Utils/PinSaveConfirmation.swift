@@ -51,6 +51,15 @@ public enum PinSaveConfirmation {
     public static func present(_ kind: Kind,
                                on controller: UIViewController?,
                                onConfirm: @escaping () -> Void) {
+        present(kind, on: controller, overlayDirection: nil, onConfirm: onConfirm)
+    }
+
+    /// Same prompt, opened in the direction of the kit component that asks for it
+    /// (nil follows the app). Internal, so the public signature above is unchanged.
+    static func present(_ kind: Kind,
+                        on controller: UIViewController?,
+                        overlayDirection: CometChatOverlayDirection?,
+                        onConfirm: @escaping () -> Void) {
         guard let controller else { return }
 
         let alert = UIAlertController(title: kind.title,
@@ -63,6 +72,10 @@ public enum PinSaveConfirmation {
         alert.addAction(confirm)
         alert.preferredAction = confirm
 
-        controller.present(alert, animated: true)
+        CometChatLayoutDirectionStore.inherit(overlayDirection, into: alert)
+        controller.present(alert, animated: true) {
+            // The alert builds its content while presenting.
+            CometChatLayoutDirectionStore.inherit(overlayDirection, into: alert)
+        }
     }
 }

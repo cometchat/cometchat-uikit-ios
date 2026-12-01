@@ -85,7 +85,8 @@ import UIKit
 
 		self.contentView.topAnchor.constraint(equalTo: self.topAnchor).isActive = true
 		self.contentView.bottomAnchor.constraint(equalTo: self.bottomAnchor).isActive = true
-		self.contentView.leftAnchor.constraint(equalTo: self.leftAnchor).isActive = true
-		self.contentView.rightAnchor.constraint(equalTo: self.rightAnchor).isActive = true
+		// Leading/trailing (not left/right) so the full-width pin mirrors in RTL containers.
+		self.contentView.leadingAnchor.constraint(equalTo: self.leadingAnchor).isActive = true
+		self.contentView.trailingAnchor.constraint(equalTo: self.trailingAnchor).isActive = true
 	}
 }

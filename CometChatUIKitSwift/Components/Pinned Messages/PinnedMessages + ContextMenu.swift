@@ -112,6 +112,11 @@ extension CometChatPinnedMessages: UIViewControllerTransitioningDelegate {
         // Unpin is an overflow id; without this it hides behind "More".
         popupView.splitsOverflow = false
         popupView.messageOptions = options
+        // The popup is presented outside this view tree: hand it this screen's direction.
+        popupView.kitInheritLayoutDirection(from: self)
+        // buildUI() below runs before the popup is in a window: give it the direction the
+        // bubble really lays out in (the app's, when the kit direction is on Auto).
+        popupView.sourceIsRightToLeft = cell.bubbleStackView.isRtl
 
         var screenFrame = cell.bubbleStackView.convert(cell.bubbleStackView.bounds, to: view)
         if UIDevice.current.userInterfaceIdiom == .pad, let window = cell.bubbleStackView.window {
@@ -187,7 +192,7 @@ extension CometChatPinnedMessages: CometChatMessageOptionDelegate {
         switch messageOption.id {
         case MessageOptionConstants.unpinMessage:
             // The panel's own unpin: removes the row, restores it on failure.
-            PinSaveConfirmation.present(.unpinMessage, on: self) { [weak self] in
+            PinSaveConfirmation.present(.unpinMessage, on: self, overlayDirection: kitOverlayDirection) { [weak self] in
                 self?.viewModel.unpin(message: message)
             }
 
@@ -226,7 +231,7 @@ extension CometChatPinnedMessages: CometChatMessageOptionDelegate {
         }
 
         let navigationController = UINavigationController(rootViewController: informationController)
-        present(navigationController, animated: true)
+        kitPresent(navigationController, from: self, animated: true)
     }
 
     private func confirmDelete(message: BaseMessage) {
@@ -239,6 +244,6 @@ extension CometChatPinnedMessages: CometChatMessageOptionDelegate {
             self?.viewModel.delete(message: message)
         })
         alert.addAction(UIAlertAction(title: "CANCEL".localize(), style: .cancel))
-        present(alert, animated: true)
+        kitPresent(alert, from: self, animated: true)
     }
 }

@@ -87,9 +87,12 @@ final public class CometChatUIKit {
     @discardableResult
     public init(uiKitSettings: UIKitSettings, result: @escaping (Result<Bool, Error>) -> Void) {
         CometChatUIKit.isInitializedFromSettings = false
+        // Read now: a set(layoutDirection:) made after this call must win over the settings below.
+        let runtimeSetCount = CometChatLayoutDirectionStore.runtimeSetCount
         CometChat.init(appId: uiKitSettings.appID, appSettings: AppSettings(builder: uiKitSettings.appSettingsBuilder)) { isSuccess  in
             CometChatUIKit.uiKitSettings = uiKitSettings
             if isSuccess {
+                CometChatUIKit.applyLayoutDirection(from: uiKitSettings, unlessRuntimeSetSince: runtimeSetCount)
                 CometChat.setSource(resource: "uikit-v5", platform: "ios", language: "swift", version: UIKitConstants.version)
                 // Registered at init, never gated on the offline switch and never removed on logout.
                 OfflineHub.shared.start()

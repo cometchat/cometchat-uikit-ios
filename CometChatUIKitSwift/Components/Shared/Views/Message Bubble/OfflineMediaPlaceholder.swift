@@ -61,11 +61,18 @@ internal enum OfflineMediaPlaceholder {
     }
 
     static func detail(forAttachment attachment: Attachment?) -> String? {
-        let name = attachment?.fileName ?? ""
         let bytes = attachment?.fileSize ?? 0
         let size = bytes > 0 ? ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file) : ""
+        return detail(name: attachment?.fileName ?? "", size: size)
+    }
+
+    /// `name · size`, or whichever of the two is not empty.
+    static func detail(name: String, size: String) -> String? {
         let parts = [name, size].filter { !$0.isEmpty }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        guard parts.count == 2 else { return parts.first }
+        // Each part keeps its own direction: an Arabic name next to a Latin size (or the reverse) would
+        // otherwise reorder, so "2 MB" read "MB 2" or ".pdf" moved next to the size.
+        return parts.map(\.bidiIsolated).joined(separator: " · ")
     }
 
     private final class TappablePlaceholder: UIView {

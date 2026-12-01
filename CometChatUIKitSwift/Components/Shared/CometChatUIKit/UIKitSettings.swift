@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import UIKit
 import CometChatSDK
 
 final public class UIKitSettings {
@@ -19,6 +20,8 @@ final public class UIKitSettings {
     var googleApiKey = ""
     var stripeKey = ""
     var isCallingDisabled: Bool = false
+    /// The kit-wide layout direction; nil means follow the app. Applied by `CometChatUIKit.init`.
+    var layoutDirection: UIUserInterfaceLayoutDirection?
     var enableIncomingCall = false
     var appSettingsBuilder:  AppSettings.AppSettingsBuilder!
     var extensions:  [ExtensionDataSource]?
@@ -55,6 +58,16 @@ final public class UIKitSettings {
     @discardableResult
     public func enable(threadSubscription: Bool) -> Self {
         CometChatUIKit.setThreadSubscriptionEnabled(threadSubscription)
+        return self
+    }
+
+    /// Sets the kit-wide layout direction. Not set means the kit follows the app.
+    ///
+    /// The value is stored here and applied by `CometChatUIKit.init`, so a settings object
+    /// that is built but never used, or an init that fails, changes nothing.
+    @discardableResult
+    public func set(layoutDirection: UIUserInterfaceLayoutDirection) -> Self {
+        self.layoutDirection = layoutDirection
         return self
     }
 

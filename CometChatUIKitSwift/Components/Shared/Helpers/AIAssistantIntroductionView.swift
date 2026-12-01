@@ -211,6 +211,15 @@ extension AIAssistantIntroductionView: UICollectionViewDataSource, UICollectionV
 // MARK: - Custom Cell
 
 class OptionCell: UICollectionViewCell {
+    /// Layout direction state (ENG-41328); the cell takes the direction of the component it sits in.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // Rows are created on dequeue and scrolled in without a parent layout pass.
+        kitApplyLayoutDirection()
+    }
+
     static let identifier = "OptionCell"
     
     // MARK: - UI Components
@@ -229,7 +238,7 @@ class OptionCell: UICollectionViewCell {
     private let arrowImageView: UIImageView = {
         let imageView = UIImageView()
         let config = UIImage.SymbolConfiguration(pointSize: 14, weight: .medium)
-        imageView.image = UIImage(systemName: "arrow.right", withConfiguration: config)
+        imageView.image = UIImage(systemName: "arrow.right", withConfiguration: config)?.imageFlippedForRightToLeftLayoutDirection()
         imageView.tintColor = CometChatTheme.iconColorSecondary
         // Use high priority instead of required to prevent constraint conflicts during iPad window resizing
         imageView.setContentHuggingPriority(.defaultHigh, for: .horizontal)
@@ -263,6 +272,14 @@ class OptionCell: UICollectionViewCell {
         contentView.addSubview(containerView)
         containerView.translatesAutoresizingMaskIntoConstraints = false
         containerView.addSubview(stackView)
+
+        // VoiceOver reads the whole chip as one button (label = suggestion text, set in
+        // configure). Without this it stops on the inner label and the arrow separately
+        // and gives no hint that the chip sends a message.
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+        accessibilityHint = "ai_assistant_suggestion_hint".localize()
+        arrowImageView.isAccessibilityElement = false
         
         NSLayoutConstraint.activate([
             containerView.topAnchor.constraint(equalTo: contentView.topAnchor),
@@ -285,10 +302,12 @@ class OptionCell: UICollectionViewCell {
     
     func configure(with text: String) {
         titleLabel.text = text
+        accessibilityLabel = text
     }
 
     func configure(with text: String, style: MessageListStyle) {
         titleLabel.text = text
+        accessibilityLabel = text
         if let font = style.aiAssistantSuggestedMessageTextFont { titleLabel.font = font }
         if let color = style.aiAssistantSuggestedMessageTextColor { titleLabel.textColor = color }
         if let color = style.aiAssistantSuggestedMessageIconColor { arrowImageView.tintColor = color }
@@ -339,12 +358,16 @@ final class CenteredCollectionViewFlowLayout: UICollectionViewFlowLayout {
         // Center each row horizontally
         let availableWidth = collectionView.bounds.width - (sectionInset.left + sectionInset.right)
         
+        // In RTL the first item of a row must sit on the right; placing the row's items in
+        // reverse order from the left edge gives that without changing the row's centring.
+        let isRTL = collectionView.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        
         for row in rows {
             let rowWidth = row.reduce(0) { $0 + $1.frame.width } + CGFloat(row.count - 1) * minimumInteritemSpacing
             let startX = sectionInset.left + max(0, (availableWidth - rowWidth) / 2.0)
             
             var x = startX
-            for attr in row {
+            for attr in (isRTL ? row.reversed() : row) {
                 var frame = attr.frame
                 frame.origin.x = x
                 attr.frame = frame

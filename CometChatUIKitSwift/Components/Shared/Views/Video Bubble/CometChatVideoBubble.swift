@@ -10,6 +10,18 @@ import AVFoundation
 import AVKit
 
 public class CometChatVideoBubble: UIStackView {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    /// A video player is LTR under every setting (ENG-41307), so the kit's and the app's RTL
+    /// never mirror its play control or thumbnail overlay.
+    let kitDirection = CometChatLayoutDirectionState(isMedia: true)
+
+    /// Applies the component's (or the global) direction to this view and its subviews.
+    public override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     
     /// Placeholder image view that displays a thumbnail for the video and overlays the play button.
     public lazy var placeHolderImageView: UIImageView = {

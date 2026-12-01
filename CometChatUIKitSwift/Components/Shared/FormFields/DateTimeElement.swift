@@ -67,7 +67,7 @@ public class DateTimeElement: ElementEntity {
                 dateFormater.dateFormat = "yyyy-MM-dd'T'HH:mm"
             }
             dateFormater.timeZone = TimeZone(identifier: dateTimePicker.timeZone)
-            dateFormater.locale = Locale(identifier: CometChatLocalize.getLocale())
+            dateFormater.locale = Locale(identifier: "en_US_POSIX") // parses the sender's ASCII ISO string
             dateTimePicker.defaultValue = Int(dateFormater.date(from: defaultValue)?.timeIntervalSince1970 ?? 0)
         }
 
@@ -81,7 +81,7 @@ public class DateTimeElement: ElementEntity {
                 dateFormater.dateFormat = "yyyy-MM-dd'T'HH:mm"
             }
             dateFormater.timeZone = TimeZone(identifier: dateTimePicker.timeZone)
-            dateFormater.locale = Locale(identifier: CometChatLocalize.getLocale())
+            dateFormater.locale = Locale(identifier: "en_US_POSIX") // parses the sender's ASCII ISO string
             dateTimePicker.fromDateTime = Int(dateFormater.date(from: fromDateTime)?.timeIntervalSince1970 ?? 0)
         }
         if let todateTime = data[InteractiveConstants.DateTimeConstants.TO] as? String {
@@ -94,7 +94,7 @@ public class DateTimeElement: ElementEntity {
                 dateFormater.dateFormat = "yyyy-MM-dd'T'HH:mm"
             }
             dateFormater.timeZone = TimeZone(identifier: dateTimePicker.timeZone)
-            dateFormater.locale = Locale(identifier: CometChatLocalize.getLocale())
+            dateFormater.locale = Locale(identifier: "en_US_POSIX") // parses the sender's ASCII ISO string
             dateTimePicker.toDateTime = Int(dateFormater.date(from: todateTime)?.timeIntervalSince1970 ?? 0)
         }
         
@@ -121,7 +121,7 @@ public class DateTimeElement: ElementEntity {
                 dateFormater.dateFormat = "yyyy-MM-dd'T'HH:mm"
             }
             dateFormater.timeZone = TimeZone(identifier: self.timeZone)
-            dateFormater.locale = Locale(identifier: CometChatLocalize.getLocale())
+            dateFormater.locale = Locale(identifier: "en_US_POSIX") // machine-written ISO string: ASCII digits
             let date = Date(timeIntervalSince1970: TimeInterval(value))
             let dateString = dateFormater.string(from: date)
             jsonRepresentation[InteractiveConstants.DateTimeConstants.DEFAULT_VALUE] = dateString
@@ -137,7 +137,7 @@ public class DateTimeElement: ElementEntity {
                 dateFormater.dateFormat = "yyyy-MM-dd'T'HH:mm"
             }
             dateFormater.timeZone = TimeZone(identifier: self.timeZone)
-            dateFormater.locale = Locale(identifier: CometChatLocalize.getLocale())
+            dateFormater.locale = Locale(identifier: "en_US_POSIX") // machine-written ISO string: ASCII digits
             let date = Date(timeIntervalSince1970: TimeInterval(self.fromDateTime))
             let dateString = dateFormater.string(from: date)
             jsonRepresentation[InteractiveConstants.DateTimeConstants.FROM] = dateString
@@ -153,7 +153,7 @@ public class DateTimeElement: ElementEntity {
                 dateFormater.dateFormat = "yyyy-MM-dd'T'HH:mm"
             }
             dateFormater.timeZone = TimeZone(identifier: self.timeZone)
-            dateFormater.locale = Locale(identifier: CometChatLocalize.getLocale())
+            dateFormater.locale = Locale(identifier: "en_US_POSIX") // machine-written ISO string: ASCII digits
             let date = Date(timeIntervalSince1970: TimeInterval(self.toDateTime))
             let dateString = dateFormater.string(from: date)
             jsonRepresentation[InteractiveConstants.DateTimeConstants.TO] = dateString
@@ -228,13 +228,13 @@ extension DateTimeElement {
             self.borderColor(color: style.getInputStrokeColor())
             self.isLayoutMarginsRelativeArrangement = true
             self.backgroundColor(color: self.traitCollection.userInterfaceStyle == .dark ? CometChatTheme_v4.palatte.accent50 : .clear)
-            self.layoutMargins = UIEdgeInsets(top: 0, left: 5, bottom: 0, right: 10)
+            self.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 5, bottom: 0, trailing: 10)
             
-            dateTextButton.setTitle("Tap here to select \(DateTimePickerView.getTextAccordingToMode(element: element))", for: .normal)
+            dateTextButton.setTitle(DateTimePickerView.hintTitle(element: element), for: .normal)
             dateTextButton.setTitleColor(style.getInputHintColor(), for: .normal)
             dateTextButton.titleLabel?.font = CometChatTheme_v4.typography.caption1
             dateTextButton.backgroundColor = .clear
-            dateTextButton.contentHorizontalAlignment = .left
+            dateTextButton.contentHorizontalAlignment = .leading
             dateTextButton.addTarget(self, action: #selector(self.onTapped), for: .primaryActionTriggered)
             dateTextButton.translatesAutoresizingMaskIntoConstraints = false
             dateTextButton.heightAnchor.constraint(equalToConstant: 30).isActive = true
@@ -270,18 +270,20 @@ extension DateTimeElement {
             dateChooserAlert.view.heightAnchor.constraint(
                 equalToConstant: dateTimePicker.datePickerMode == .time ? 300 : 480
             ).isActive = true
-            dateChooserAlert.addAction(UIAlertAction(title: "Done", style: .cancel, handler: { [weak self] action in
+            dateChooserAlert.addAction(UIAlertAction(title: "DONE".localize(), style: .cancel, handler: { [weak self] action in
                 guard let this = self else { return }
                 this.dateTextButton.setTitle("\(this.dateTimePicker.date.reduceTo(customFormate: this.element?.dateTimeFormat ?? "") )", for: .normal)
                 this.dateTextButton.setTitleColor(CometChatTheme_v4.palatte.accent900, for: .normal)
-                this.dateTextButton.contentHorizontalAlignment = .left
+                this.dateTextButton.contentHorizontalAlignment = .leading
                 this.datePickerIconButton.setImage(this.closeIcon, for: .normal)
                 this.isDateTimeSelected = true
                 this.borderColor(color: this.style.getInputStrokeColor())
                 dateChooserAlert.dismiss(animated: true)
                 this.setData()
             }))
-            controller?.present(dateChooserAlert, animated: true, completion: nil)
+            // Opens in the direction of the form's component, not the app's (ENG-41328).
+            CometChatLayoutDirectionStore.present(dateChooserAlert, from: controller,
+                                                  overlay: kitEnclosingHost?.kitOverlayDirection, animated: true)
         }
         
         @objc func onIconTapped() {
@@ -290,12 +292,23 @@ extension DateTimeElement {
                 onTapped()
             }
             
-            dateTextButton.setTitle("Tap here to select \(DateTimePickerView.getTextAccordingToMode(element: element))", for: .normal)
+            dateTextButton.setTitle(DateTimePickerView.hintTitle(element: element), for: .normal)
             dateTextButton.setTitleColor(style.getInputHintColor(), for: .normal)
-            dateTextButton.contentHorizontalAlignment = .left
+            dateTextButton.contentHorizontalAlignment = .leading
             self.datePickerIconButton.setImage(self.calendarIcon, for: .normal)
             isDateTimeSelected = false
             element?.selectedDateTime = nil
+        }
+        
+        /// The localized "Tap here to select …" hint. One whole-sentence key per mode, so a
+        /// translation can order the words its own way (a translated fragment can't).
+        static func hintTitle(element: DateTimeElement?) -> String {
+            switch element?.mode {
+            case .date: return "TAP_TO_SELECT_DATE".localize()
+            case .time: return "TAP_TO_SELECT_TIME".localize()
+            case .dateTime: return "TAP_TO_SELECT_DATE_TIME".localize()
+            default: return "TAP_TO_SELECT_DATE".localize()
+            }
         }
         
         static func getTextAccordingToMode(element: DateTimeElement?) -> String {
@@ -319,7 +332,7 @@ extension DateTimeElement {
             
             let dateFormatter = DateFormatter()
             dateFormatter.timeZone = TimeZone(identifier: "UTC")
-            dateFormatter.locale = Locale(identifier: CometChatLocalize.getLocale())
+            dateFormatter.locale = Locale(identifier: "en_US_POSIX") // machine-written ISO string: ASCII digits
             var selectedDateData = [String: Any]()
             
             if element?.mode != .time {

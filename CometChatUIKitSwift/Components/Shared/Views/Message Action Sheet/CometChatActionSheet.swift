@@ -25,6 +25,15 @@ protocol CometChatActionSheetDelegate: AnyObject {
 
  
 public class CometChatActionSheet: UIViewController{
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Keeps the layout direction pushed to views added since the last pass (ENG-41328).
+    public override func viewDidLayoutSubviews() {
+        kitApplyLayoutDirection()
+        super.viewDidLayoutSubviews()
+    }
+
      
     var isShortFormEnabled = true
     var actionItems: [ActionItem]?

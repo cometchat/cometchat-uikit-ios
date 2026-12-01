@@ -9,6 +9,15 @@
 import UIKit
 
 public class ListModeCell: UITableViewCell {
+    /// Layout direction state (ENG-41328); the cell takes the direction of the component it sits in.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    public override func layoutSubviews() {
+        super.layoutSubviews()
+        // Rows are created on dequeue and scrolled in without a parent layout pass.
+        kitApplyLayoutDirection()
+    }
+
  
     @IBOutlet weak var background: UIView!
     @IBOutlet weak var name: UILabel!

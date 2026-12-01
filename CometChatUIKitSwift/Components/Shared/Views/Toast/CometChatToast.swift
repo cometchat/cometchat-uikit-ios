@@ -9,6 +9,8 @@ import UIKit
 /// Transient, non-blocking confirmation. Unlike an alert it carries no title and
 /// no action, so it must never be used to report something the user has to act on.
 public class CometChatToast: UIView {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
 
     public static var style = CometChatToastStyle()
 
@@ -64,13 +66,19 @@ public class CometChatToast: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 
+    public override func layoutSubviews() {
+        super.layoutSubviews()
+        kitApplyLayoutDirection()
+    }
+
     /// Shows `message` over `controller`'s view, above the keyboard/composer.
     /// Safe to call from any thread.
     public static func show(message: String,
                             on controller: UIViewController?,
                             duration: TimeInterval = 3,
                             style: CometChatToastStyle = CometChatToast.style) {
-        show(message: message, on: controller, duration: duration, style: style, contractIdentifier: nil)
+        show(message: message, on: controller, duration: duration, style: style,
+             contractIdentifier: nil, overlayDirection: nil)
     }
 
     /// As `show(message:on:duration:style:)`, with a state-contract automation identifier
@@ -80,6 +88,28 @@ public class CometChatToast: UIView {
                               duration: TimeInterval = 3,
                               style: CometChatToastStyle = CometChatToast.style,
                               contractIdentifier: String?) {
+        show(message: message, on: controller, duration: duration, style: style,
+             contractIdentifier: contractIdentifier, overlayDirection: nil)
+    }
+
+    /// Same toast, shown in the direction of the kit component that opens it (nil: no component
+    /// opens it, so the global setting, then the app). Internal, so the public signature is unchanged.
+    static func show(message: String,
+                     on controller: UIViewController?,
+                     duration: TimeInterval = 3,
+                     style: CometChatToastStyle = CometChatToast.style,
+                     overlayDirection: CometChatOverlayDirection?) {
+        show(message: message, on: controller, duration: duration, style: style,
+             contractIdentifier: nil, overlayDirection: overlayDirection)
+    }
+
+    /// The toast with both an automation identifier and the opening component's direction.
+    internal static func show(message: String,
+                              on controller: UIViewController?,
+                              duration: TimeInterval = 3,
+                              style: CometChatToastStyle = CometChatToast.style,
+                              contractIdentifier: String?,
+                              overlayDirection: CometChatOverlayDirection?) {
         guard !message.isEmpty else { return }
 
         DispatchQueue.main.async {
@@ -89,6 +119,7 @@ public class CometChatToast: UIView {
 
             let toast = CometChatToast(message: message, style: style)
             if let contractIdentifier = contractIdentifier { toast.accessibilityIdentifier = contractIdentifier }
+            if let overlayDirection { toast.kitAdopt(overlayDirection) }
             toast.alpha = 0
             host.addSubview(toast)
             visibleToast = toast

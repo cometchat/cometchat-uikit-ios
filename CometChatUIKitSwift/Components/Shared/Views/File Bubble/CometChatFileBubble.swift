@@ -12,6 +12,16 @@ import CometChatSDK
 
 /// A custom UI component representing a file bubble in CometChat messages.
 public class CometChatFileBubble: UIStackView {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Applies the component's (or the global) direction to this view and its subviews.
+    public override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     
     /// The title label displayed in the file bubble.
     public lazy var title: UILabel = {
@@ -418,7 +428,7 @@ extension Int {
         // Create a DateFormatter
         let dateFormatter = DateFormatter()
         dateFormatter.dateFormat = "d MMM, yyyy"
-        dateFormatter.locale = Locale(identifier: CometChatLocalize.getLocale())
+        dateFormatter.locale = CometChatLocalize.formattingLocale
         
         // Convert the date to the desired string format
         return dateFormatter.string(from: date)

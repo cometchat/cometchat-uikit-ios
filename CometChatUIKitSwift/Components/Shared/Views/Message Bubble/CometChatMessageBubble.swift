@@ -9,6 +9,9 @@ import UIKit
 import CometChatSDK
 
 open class CometChatMessageBubble: UITableViewCell {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
     
     // top most container
     public lazy var containerStackView: UIStackView = {
@@ -67,7 +70,15 @@ open class CometChatMessageBubble: UITableViewCell {
     
     public lazy var footerView: UIView = UIView()
         .withoutAutoresizingMaskConstraints()
-    
+
+    /// Offline ON: the line under an unsent own row ("Not sent yet" / "Not sent. Tap to retry").
+    /// It sits under the bubble and its footer (reactions), across the column, so it reads on the
+    /// chat background. Inside the bubble (its `bottomView`) it was drawn over the bubble colour and
+    /// cut at the bubble's rounded bottom edge (ENG-57980). Added to `middleStackView` the first
+    /// time a row needs it (`set(offlineStatus:)`), so a subclass's own `buildMiddleStackView` still gets it.
+    lazy var offlineStatusView: UIView = UIView()
+        .withoutAutoresizingMaskConstraints()
+
     // For threaded message indicator
     public lazy var viewReplyView: UIView = UIView()
         .withoutAutoresizingMaskConstraints()
@@ -373,6 +384,25 @@ open class CometChatMessageBubble: UITableViewCell {
         return self
     }
     
+    /// Shows `view` under the bubble (after its footer), or removes the offline status line when nil.
+    func set(offlineStatus view: UIView?) {
+        offlineStatusView.subviews.forEach { $0.removeFromSuperview() }
+        guard let view = view else {
+            offlineStatusView.isHidden = true
+            return
+        }
+        if offlineStatusView.superview !== middleStackView {
+            let arranged = middleStackView.arrangedSubviews
+            let anchor = arranged.firstIndex(of: footerView) ?? arranged.firstIndex(of: bubbleStackView)
+            middleStackView.insertArrangedSubview(offlineStatusView, at: anchor.map { $0 + 1 } ?? arranged.count)
+            // Across the whole column, so the line can sit at the bubble's end edge (where its time
+            // and receipt are) whichever side of the column the bubble is aligned to.
+            offlineStatusView.pin(anchors: [.leading, .trailing], to: middleStackView)
+        }
+        offlineStatusView.isHidden = false
+        offlineStatusView.embed(view, insets: .init(top: CometChatSpacing.Padding.p1, leading: 0, bottom: 0, trailing: 0))
+    }
+
     @discardableResult
     public func set(statusInfoView: UIView) -> Self {
         self.statusInfoView.embed(statusInfoView)
@@ -425,15 +455,15 @@ open class CometChatMessageBubble: UITableViewCell {
         if let txt = message as? TextMessage { return txt.text }
         if let media = message as? MediaMessage {
             switch media.messageType {
-            case .image: return "Image"
-            case .video: return "Video"
-            case .audio: return "Audio"
-            case .file:  return media.attachment?.fileName ?? "File"
-            default: return "Media"
+            case .image: return "MESSAGE_IMAGE".localize()
+            case .video: return "MESSAGE_VIDEO".localize()
+            case .audio: return "MESSAGE_AUDIO".localize()
+            case .file:  return media.attachment?.fileName ?? "MESSAGE_FILE".localize()
+            default: return "MESSAGE_MEDIA".localize()
             }
         }
-        if let action = message as? ActionMessage { return action.message ?? "Action" }
-        return "Message"
+        if let action = message as? ActionMessage { return action.message ?? "MESSAGE_GENERIC".localize() }
+        return "MESSAGE_GENERIC".localize()
     }
 
     
@@ -532,6 +562,15 @@ open class CometChatMessageBubble: UITableViewCell {
         set(cornerRadius: callActionStyle.cornerRadius ?? .init(cornerRadius: 16))
     }
 
+    open override func layoutSubviews() {
+        // A cell is created on dequeue, so it takes its direction from the list it sits in.
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+        // The cell is configured before it sits in the list, so its direction is only known now.
+        // Without this, swipe-to-reply keeps swiping right in RTL.
+        updateSwipeDirection()
+    }
+
     public override func prepareForReuse() {
         super.prepareForReuse()
         
@@ -552,6 +591,7 @@ open class CometChatMessageBubble: UITableViewCell {
         self.replayView.subviews.forEach({ $0.removeFromSuperview() })
         self.statusInfoView.subviews.forEach({ $0.removeFromSuperview() })
         self.bottomView.subviews.forEach({ $0.removeFromSuperview() }) // Clear moderation view on reuse
+        self.set(offlineStatus: nil) // An unsent row's line never carries over to the next message
         self.bubbleStackView.setCustomSpacing(0, after: messageContentView) //reseting spacing for x statusInfoView
         self.messageContentView.subviews.forEach({ $0.removeFromSuperview() })
         self.avatar.layer.sublayers?.forEach({ $0.removeFromSuperlayer() })
@@ -597,14 +637,22 @@ open class CometChatMessageBubble: UITableViewCell {
             bubbleStackView.removeGestureRecognizer(existing)
         }
 
-        // Decide direction based on alignment
-        let direction: UISwipeGestureRecognizer.Direction = .right
         let swipe = UISwipeGestureRecognizer(target: self, action: #selector(handleSwipeReply(_:)))
-        swipe.direction = direction
+        swipe.direction = swipeReplyDirection
         bubbleStackView.addGestureRecognizer(swipe)
         swipeGesture = swipe
     }
     
+    /// Swipe-to-reply goes toward the end edge: right in LTR, left in RTL.
+    private var swipeReplyDirection: UISwipeGestureRecognizer.Direction {
+        bubbleStackView.effectiveUserInterfaceLayoutDirection == .rightToLeft ? .left : .right
+    }
+
+    private func updateSwipeDirection() {
+        guard let swipe = swipeGesture, swipe.direction != swipeReplyDirection else { return }
+        swipe.direction = swipeReplyDirection
+    }
+
     @objc private func handleSwipeReply(_ gesture: UISwipeGestureRecognizer) {
         guard gesture.state == .ended else { return }
         // Animate slight movement for visual feedback

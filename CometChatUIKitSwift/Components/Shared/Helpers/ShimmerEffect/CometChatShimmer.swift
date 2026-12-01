@@ -9,6 +9,16 @@ import UIKit
 import Foundation
 
 open class CometChatShimmerView: UIView, UITableViewDelegate, UITableViewDataSource {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Applies the component's (or the global) direction to this view and its subviews.
+    open override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     
     public var colorGradient1: UIColor = CometChatTheme.backgroundColor04
     public var colorGradient2: UIColor = CometChatTheme.backgroundColor03

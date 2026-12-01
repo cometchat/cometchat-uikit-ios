@@ -102,7 +102,7 @@ class CameraHandler: NSObject{
         currentVC = vc
         let actionSheet = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
         
-        actionSheet.addAction(UIAlertAction(title: "Gallery", style: .default, handler: { [weak self] (alert:UIAlertAction!) -> Void in
+        actionSheet.addAction(UIAlertAction(title: "GALLERY".localize(), style: .default, handler: { [weak self] (alert:UIAlertAction!) -> Void in
             guard let this = self else { return }
             this.presentPhotoLibrary(for: vc)
         }))

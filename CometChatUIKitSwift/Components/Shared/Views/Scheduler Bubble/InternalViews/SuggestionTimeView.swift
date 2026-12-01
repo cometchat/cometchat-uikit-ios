@@ -141,7 +141,7 @@ class SuggestionTimeView: UIView {
         if let title = message?.title {
             titleLabel.text = title
         } else {
-            titleLabel.text = "MEETING_WITH".localize() + " " + (message?.sender?.name ?? "")
+            titleLabel.text = "MEETING_WITH".localize() + " " + (message?.sender?.name ?? "").bidiIsolated
         }
         headerView.addSubview(titleLabel)
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -202,6 +202,7 @@ class SuggestionTimeView: UIView {
         noSlotsAvailableLabel.textAlignment = .center
         let dateFormatter = DateFormatter()
         dateFormatter.dateFormat = "dd MMMM yyyy"
+        dateFormatter.locale = CometChatLocalize.formattingLocale // not shown today; keeps a future use on the kit language
         noSlotsAvailableLabel.text = "\("NO_TIME_SLOTS_AVAILABLE".localize())"
         containerView.addArrangedSubview(noSlotsAvailableLabel)
         
@@ -254,7 +255,7 @@ class SuggestionTimeView: UIView {
         suggestButtonContainerView.trailingAnchor.constraint(equalTo: midView.trailingAnchor, constant: -25).isActive = true
         
         let durationLabel = UILabel()
-        durationLabel.text = "\((message.duration))min meeting • \(TimeZone.current.getFullForm())"
+        durationLabel.text = String(format: "SCHEDULER_MEETING_DURATION".localize(), "\(message.duration)", TimeZone.current.getFullForm()).withKitDigits
         durationLabel.textColor = CometChatTheme_v4.palatte.accent700
         durationLabel.font = CometChatTheme_v4.typography.caption2
         durationLabel.adjustsFontForContentSizeCategory = true
@@ -290,11 +291,13 @@ class SuggestionTimeView: UIView {
         let dateFormatter = DateFormatter()
 
         dateFormatter.dateFormat = "EEE, MMM d"
+        dateFormatter.locale = CometChatLocalize.formattingLocale // month and digits follow the kit language, not the device
         let formattedDate = dateFormatter.string(from: date)
         // Malformed times come back unchanged rather than trapping.
         let formattedTime = timeString.to12HFormattedTime()
 
-        return formattedDate + " at " + formattedTime
+        // One whole-sentence format key: a translation can reorder the date and the time.
+        return String(format: "SCHEDULER_DATE_AT_TIME".localize(), formattedDate, formattedTime)
     }
 
 }

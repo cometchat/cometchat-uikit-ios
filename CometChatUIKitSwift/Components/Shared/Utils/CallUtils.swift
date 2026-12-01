@@ -161,6 +161,7 @@ extension CallUtils {
             )
                                                 
             let callStatusIcon = UIImageView(image: callStatus.icon)
+            redrawOnDirectionChange(callStatusIcon)
             callStatusIcon.translatesAutoresizingMaskIntoConstraints = false
             callStatusIcon.widthAnchor.constraint(equalToConstant: 16).isActive = true
             callStatusIcon.heightAnchor.constraint(equalToConstant: 16).isActive = true
@@ -186,6 +187,22 @@ extension CallUtils {
         
     }
     
+    /// An image view draws a flipped image (`imageFlippedForRightToLeftLayoutDirection()`) for the direction it
+    /// had when it was first laid out, and does not redraw when its `semanticContentAttribute` changes later.
+    /// The kit pushes its resolved direction into a row after the row is built, so without this the
+    /// call-direction arrow would stay as drawn when the direction turns out to be RTL. Setting the image
+    /// again after a direction change makes the view draw it for the new direction.
+    private func redrawOnDirectionChange(_ imageView: UIImageView) {
+        let observation = imageView.observe(\.semanticContentAttribute) { view, _ in
+            guard let current = view.image else { return }
+            view.image = nil
+            view.image = current
+        }
+        objc_setAssociatedObject(imageView, &CallUtils.directionObservationKey, observation, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+    }
+
+    private static var directionObservationKey: UInt8 = 0
+
     public func setupCallLogStatus(
         call: Any,
         style: CallLogStyle? = nil,
@@ -282,9 +299,12 @@ extension CallUtils {
         }else{
             let formatter = DateFormatter()
             formatter.dateFormat = "d MMMM, h:mm a"
-            formatter.amSymbol = "am"
-            formatter.pmSymbol = "pm"
-            formatter.locale = Locale(identifier: CometChatLocalize.getLocale())
+            // Locale first, then lowercase the locale's own AM/PM symbols: hardcoding "am"/"pm"
+            // showed a Latin "pm" next to Arabic-Indic digits in Arabic (ENG-57125). Lowercasing
+            // keeps English "am"/"pm" and is a no-op for م/ص.
+            formatter.locale = CometChatLocalize.formattingLocale
+            formatter.amSymbol = formatter.amSymbol.lowercased()
+            formatter.pmSymbol = formatter.pmSymbol.lowercased()
 
             let formattedDate = formatter.string(from: date)
             return formattedDate

@@ -18,6 +18,10 @@ import CometChatSDK
 /*  ----------------------------------------------------------------------------------------- */
 
 @objc @IBDesignable public class CometChatStatusIndicator: UIView {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
         
     public static var style = StatusIndicatorStyle() //global styling
     public lazy var style = CometChatStatusIndicator.style //component level styling
@@ -49,6 +53,7 @@ import CometChatSDK
     }
     
     public override func layoutSubviews() {
+        kitApplyLayoutDirection()
         super.layoutSubviews()
         self.setup()
     }

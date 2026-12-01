@@ -10,6 +10,9 @@ import AVFoundation
 
 /// A custom UIView for displaying and interacting with audio messages in a CometChat message bubble.
 public class CometChatAudioBubble: UIView {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState(isMedia: true)
+
     
     /// A view that acts as the play/pause button for the audio player.
     public lazy var playView: UIView = {
@@ -42,7 +45,7 @@ public class CometChatAudioBubble: UIView {
     /// A label that shows the audio timeline in "currentTime/totalTime" format.
     public lazy var audioTimeLineLabel: UILabel = {
         let label = UILabel().withoutAutoresizingMaskConstraints()
-        label.text = "00:00/00:00"
+        label.text = "00:00/00:00".withKitDigits
         return label
     }()
     
@@ -80,6 +83,14 @@ public class CometChatAudioBubble: UIView {
         NotificationCenter.default.addObserver(self, selector: #selector(handleRecordingStarted), name: Notification.Name("RecordingStarted"), object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleThemeChange), name: NSNotification.Name("CometChatThemeChanged"), object: nil)
         buildUI()
+        kitApplyLayoutDirection()
+    }
+    
+    /// The player controls stay LTR under every direction setting (a seek bar and a
+    /// waveform read left to right in every language).
+    public override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
     }
     
     public override func removeFromSuperview() {
@@ -106,6 +117,7 @@ public class CometChatAudioBubble: UIView {
     
     /// Called when the view is about to be added to a window. This sets up the style if the window exists.
     public override func willMove(toWindow newWindow: UIWindow?) {
+        kitApplyLayoutDirection()
         if newWindow != nil {
             setUpStyle()
         } else {
@@ -180,21 +192,21 @@ public class CometChatAudioBubble: UIView {
         if let audioDuration = audioDuration, audioDuration > 0 {
             let duration = formatTime(seconds: Double(audioDuration))
             self.duration = duration
-            self.audioTimeLineLabel.text = "00:00/\(duration)"
+            self.audioTimeLineLabel.text = "00:00/\(duration)".withKitDigits
             CometChatAudioBubble.durationCache[fileURL] = duration
             return
         }
         
         if let cached = CometChatAudioBubble.durationCache[fileURL] {
             self.duration = cached
-            self.audioTimeLineLabel.text = "00:00/\(cached)"
+            self.audioTimeLineLabel.text = "00:00/\(cached)".withKitDigits
             return
         }
         
         // Also check cache with local file URL key
         if let localFileURL = localFileURL, let cached = CometChatAudioBubble.durationCache[localFileURL] {
             self.duration = cached
-            self.audioTimeLineLabel.text = "00:00/\(cached)"
+            self.audioTimeLineLabel.text = "00:00/\(cached)".withKitDigits
             CometChatAudioBubble.durationCache[fileURL] = cached
             return
         }
@@ -205,6 +217,8 @@ public class CometChatAudioBubble: UIView {
             while path.hasPrefix("file://") {
                 path = String(path.dropFirst(7))
             }
+            // The path may be percent-encoded (e.g. an Arabic-Indic digit file name); decode it so the file is found.
+            if !FileManager.default.fileExists(atPath: path), let decoded = path.removingPercentEncoding { path = decoded }
             if path.hasPrefix("/") {
                 let localURL = URL(fileURLWithPath: path)
                 if FileManager.default.fileExists(atPath: path) {
@@ -214,7 +228,7 @@ public class CometChatAudioBubble: UIView {
                         if seconds > 0 {
                             let duration = formatTime(seconds: seconds)
                             self.duration = duration
-                            self.audioTimeLineLabel.text = "00:00/\(duration)"
+                            self.audioTimeLineLabel.text = "00:00/\(duration)".withKitDigits
                             CometChatAudioBubble.durationCache[fileURL] = duration
                             CometChatAudioBubble.durationCache[localFileURL] = duration
                             return
@@ -238,7 +252,7 @@ public class CometChatAudioBubble: UIView {
 
                 DispatchQueue.main.async {
                     self?.duration = duration
-                    self?.audioTimeLineLabel.text = "00:00/\(duration)"
+                    self?.audioTimeLineLabel.text = "00:00/\(duration)".withKitDigits
                     CometChatAudioBubble.durationCache[fileURL] = duration
                 }
             }
@@ -248,7 +262,7 @@ public class CometChatAudioBubble: UIView {
     
     public func set(fileSize: Double) {
         DispatchQueue.main.async { [weak self] in
-            self?.audioTimeLineLabel.text = "\(String(format: "%.2f", fileSize/1_048_576)) MB"
+            self?.audioTimeLineLabel.text = String(format: "FILE_SIZE_MB".localize(), String(format: "%.2f", fileSize/1_048_576)).withKitDigits
         }
     }
     
@@ -263,6 +277,9 @@ public class CometChatAudioBubble: UIView {
             while path.hasPrefix("file://") {
                 path = String(path.dropFirst(7))
             }
+            // The path is often percent-encoded (the recorder's Arabic-Indic digit file names become %D9%A2...),
+            // so decode it; otherwise the player opens a file that does not exist and the clock stays at 00:00.
+            if !FileManager.default.fileExists(atPath: path), let decoded = path.removingPercentEncoding { path = decoded }
             url = URL(fileURLWithPath: path)
         } else {
             url = URL(string: fileURL)
@@ -272,13 +289,19 @@ public class CometChatAudioBubble: UIView {
         let item = AVPlayerItem(url: playerURL)
 
         player = AVPlayer(playerItem: item)
+        // `.playback` already plays through the speaker. The speaker override it used to ask for is
+        // only valid for `.playAndRecord`, so on a device it threw, and the throw skipped
+        // `setActive(true)` (ENG-57986). Each step now runs on its own.
         let session = AVAudioSession.sharedInstance()
-        do{
+        do {
             try session.setCategory(.playback)
-            try session.overrideOutputAudioPort(AVAudioSession.PortOverride.speaker)
+        } catch {
+            CometChatLogger.error("Audio bubble: could not set the playback category: \(error.localizedDescription)")
+        }
+        do {
             try session.setActive(true)
         } catch {
-            print ("\(#file) - \(#function) error: \(error.localizedDescription)")
+            CometChatLogger.error("Audio bubble: could not activate the audio session: \(error.localizedDescription)")
         }
         
         // Observe when the audio finishes playing.
@@ -298,7 +321,7 @@ public class CometChatAudioBubble: UIView {
                 }
             }
             
-            this.audioTimeLineLabel.text = "\(currentTimeInSeconds)/\(this.duration)"
+            this.audioTimeLineLabel.text = "\(currentTimeInSeconds)/\(this.duration)".withKitDigits
         }
         
     }

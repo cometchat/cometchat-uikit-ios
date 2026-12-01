@@ -210,8 +210,15 @@ final class GalleryGridView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         let rects = frames(forVisible: visibleCount, in: bounds.size)
+        // `frames(forVisible:in:)` measures from the left edge. Frames are physical, so the
+        // system never mirrors them: in an RTL chat the grid has to start at the right edge,
+        // or tile 1, the 3-up lead tile and the "+N" tile sit where they do in LTR
+        // (ENG-41502). Keyed on the grid's own direction, because each tile is forced LTR.
+        let mirrored = isRtl
         for (index, tile) in tiles.enumerated() where index < rects.count {
-            tile.frame = rects[index]
+            var rect = rects[index]
+            if mirrored { rect.origin.x = bounds.width - rect.maxX }
+            tile.frame = rect
         }
     }
 
@@ -447,6 +454,13 @@ final class GalleryMediaTile: UIView {
 
         addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(handleTap)))
         isUserInteractionEnabled = true
+
+        // A video tile's play overlay and duration are player controls, so they stay LTR in an
+        // RTL chat (ENG-41307, ENG-41498). Everything else in a tile is centred or fills it, so
+        // the tile resolves LTR and the bubble's push skips it. The tile order is not the tile's
+        // to keep: `GalleryGridView.layoutSubviews` mirrors the tile frames by the grid's own
+        // direction.
+        CometChatLayoutDirectionStore.keepLeftToRight(self)
     }
 
     /// Id of the message this tile belongs to (a placeholder tap asks the SDK for the file).
@@ -482,7 +496,7 @@ final class GalleryMediaTile: UIView {
 
         if overflowCount > 0 {
             overflowOverlay.isHidden = false
-            overflowLabel.text = String(format: "attachment_overflow".localize(), "\(overflowCount)")
+            overflowLabel.text = String(format: "attachment_overflow".localize(), CometChatLocalize.isolatedNumber(overflowCount))
         } else {
             overflowOverlay.isHidden = true
             overflowLabel.text = nil
@@ -640,6 +654,40 @@ final class GalleryMediaTile: UIView {
 
 // MARK: - Files section (connected card stack + expand/collapse)
 
+/// The "+N more" / "Show less" row. A button puts its image before the title in reading
+/// order, so to keep the chevron after the title it needs the opposite of the row's
+/// direction: forced right-to-left in an LTR row, forced left-to-right in an RTL one.
+/// A fixed `.forceRightToLeft` put the chevron before the title in an RTL row.
+/// The kit's direction push (`CometChatLayoutDirectionStore.push`) rewrites the attribute
+/// of every subview on each layout pass, so the button ignores a pushed value and derives
+/// its own from its superview, which the push (or the app) has already resolved.
+/// The edge insets are physical (never mirrored by the system), so they mirror with it.
+private final class GalleryExpandButton: UIButton {
+
+    private static let gap: CGFloat = 6
+
+    override var semanticContentAttribute: UISemanticContentAttribute {
+        get { super.semanticContentAttribute }
+        set { /* derived from the superview in layoutSubviews */ }
+    }
+
+    override func layoutSubviews() {
+        let rowDirection = superview?.effectiveUserInterfaceLayoutDirection
+            ?? UIView.userInterfaceLayoutDirection(for: .unspecified)
+        let rtl = rowDirection == .rightToLeft
+        let gap = Self.gap
+        let attribute: UISemanticContentAttribute = rtl ? .forceLeftToRight : .forceRightToLeft
+        if super.semanticContentAttribute != attribute {
+            super.semanticContentAttribute = attribute
+        }
+        let imageInsets = UIEdgeInsets(top: 0, left: rtl ? -gap : gap, bottom: 0, right: rtl ? gap : -gap)
+        let contentInsets = UIEdgeInsets(top: 0, left: rtl ? gap : 0, bottom: 0, right: rtl ? 0 : gap)
+        if imageEdgeInsets != imageInsets { imageEdgeInsets = imageInsets }
+        if contentEdgeInsets != contentInsets { contentEdgeInsets = contentInsets }
+        super.layoutSubviews()
+    }
+}
+
 final class GalleryFileListView: UIView {
 
     var style = GalleryBubbleStyle()
@@ -661,14 +709,12 @@ final class GalleryFileListView: UIView {
     }()
 
     private lazy var expandButton: UIButton = {
-        let button = UIButton(type: .system)
+        let button = GalleryExpandButton(type: .system)
         button.translatesAutoresizingMaskIntoConstraints = false
         // Full-width row styled like a file card: centered "+N more" with the chevron
-        // sitting right after the text (image placed on the trailing side).
+        // sitting right after the text (image placed on the trailing side). The button
+        // picks the opposite of its row's direction itself, see `GalleryExpandButton`.
         button.contentHorizontalAlignment = .center
-        button.semanticContentAttribute = .forceRightToLeft
-        button.imageEdgeInsets = UIEdgeInsets(top: 0, left: 6, bottom: 0, right: -6)
-        button.contentEdgeInsets = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 6)
         button.heightAnchor.constraint(equalToConstant: 44).isActive = true
         button.addTarget(self, action: #selector(toggleExpanded), for: .touchUpInside)
         return button
@@ -728,7 +774,7 @@ final class GalleryFileListView: UIView {
             let remaining = attachments.count - collapsedLimit
             let title = expanded
                 ? "file_list_show_less".localize()
-                : String(format: "file_list_show_more".localize(), "\(remaining)")
+                : String(format: "file_list_show_more".localize(), CometChatLocalize.isolatedNumber(remaining))
             let tint = isOutgoing ? UIColor.white : style.expandButtonColor
             expandButton.setTitle(title, for: .normal)
             expandButton.setTitleColor(tint, for: .normal)
@@ -882,7 +928,7 @@ final class GalleryFileCardView: UIView {
         nameLabel.adjustsFontForContentSizeCategory = true
         nameLabel.textColor = isOutgoing ? .white : style.fileNameColor
         nameLabel.text = attachment.fileName.isEmpty
-            ? (URL(string: attachment.fileUrl)?.lastPathComponent ?? "File")
+            ? (URL(string: attachment.fileUrl)?.lastPathComponent ?? "MESSAGE_FILE".localize())
             : attachment.fileName
 
         metaLabel.font = style.fileMetaFont
@@ -1066,6 +1112,16 @@ final class FileTypeIconView: UIView {
 /// Shared base: a vertical bubble with an optional caption row (1px divider) pinned at
 /// the bottom. Subclasses insert their content above the caption.
 public class CometChatMultiAttachmentBubble: UIStackView {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Applies the component's (or the global) direction to this view and its subviews.
+    public override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
 
     /// Global style for every gallery bubble (images, videos, audios, files). Each new
     /// bubble starts from it; `MessagesDataSource` builds its gallery bubbles this way.
@@ -1385,6 +1441,9 @@ public final class AudiosBubble: CometChatMultiAttachmentBubble {
 /// Functional AVPlayer playback with seek; only one row plays at a time.
 final class AudioFileRowView: UIView {
 
+    /// Layout direction state (ENG-41328): a player row is LTR under every setting.
+    let kitDirection = CometChatLayoutDirectionState(isMedia: true)
+
     // Only one audio row plays at a time.
     private static weak var currentlyPlaying: AudioFileRowView?
 
@@ -1414,10 +1473,27 @@ final class AudioFileRowView: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         buildUI()
+        kitApplyLayoutDirection()
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        alignFileNameToBubbleDirection()
+        super.layoutSubviews()
+    }
+
+    /// The row's transport (play, slider, time, download) is LTR under every setting, and the
+    /// direction push forces the file name label LTR with it, so in an RTL bubble the name sat
+    /// at the left edge. The name is UI text: it aligns to the start edge of the bubble the row
+    /// sits in. The label's own attribute stays as pushed; only its alignment follows the bubble.
+    private func alignFileNameToBubbleDirection() {
+        guard let container = superview else { return }
+        let alignment: NSTextAlignment = container.effectiveUserInterfaceLayoutDirection == .rightToLeft ? .right : .natural
+        if fileNameLabel.textAlignment != alignment { fileNameLabel.textAlignment = alignment }
     }
 
     deinit {
@@ -1461,7 +1537,7 @@ final class AudioFileRowView: UIView {
         timeLabel.translatesAutoresizingMaskIntoConstraints = false
         timeLabel.font = .systemFont(ofSize: 11)
         timeLabel.adjustsFontForContentSizeCategory = true
-        timeLabel.text = "00:00/00:00"
+        timeLabel.text = "00:00/00:00".withKitDigits
 
         textStack.axis = .vertical
         textStack.alignment = .fill
@@ -1636,7 +1712,7 @@ final class AudioFileRowView: UIView {
 
     private static func format(_ seconds: Double) -> String {
         let total = Int(seconds.rounded())
-        return String(format: "%02d:%02d", total / 60, total % 60)
+        return String(format: "%02d:%02d", total / 60, total % 60).withKitDigits
     }
 }
 
@@ -1880,7 +1956,7 @@ final class FileDownloadControl: UIView {
             present(file)
             return true
         case .unavailableOffline?:
-            GalleryMedia.showUnavailableNotice(on: controller)
+            GalleryMedia.showUnavailableNotice(on: controller, overlay: kitEnclosingHost?.kitOverlayDirection)
             return true
         default:
             return false

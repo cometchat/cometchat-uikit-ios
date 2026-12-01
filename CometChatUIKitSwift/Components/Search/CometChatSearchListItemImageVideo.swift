@@ -10,6 +10,9 @@ import UIKit
 import AVFoundation
 
 final class CometChatSearchListItemImageVideo: UITableViewCell {
+    /// Layout direction state (ENG-41328); the cell takes the direction of the list it sits in.
+    let kitDirection = CometChatLayoutDirectionState()
+
     
     static let identifier = "CometChatSearchListItemImageVideo"
     
@@ -78,6 +81,13 @@ final class CometChatSearchListItemImageVideo: UITableViewCell {
         buildUI()
     }
     
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // Rows are created on dequeue and scrolled in without a parent layout pass.
+        kitApplyLayoutDirection()
+        CometChatSearchListItemImageVideo.applyBaseDirection(to: subtitleLabel)
+    }
+
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
@@ -152,11 +162,39 @@ final class CometChatSearchListItemImageVideo: UITableViewCell {
             range: NSRange(location: 0, length: parsedSummary.length)
         )
         result.append(parsedSummary)
+        result.addAttribute(subtitleRowKey, value: true, range: NSRange(location: 0, length: result.length))
         return result
     }
 
+    private static let subtitleRowKey = NSAttributedString.Key("CometChatSearchSubtitleRow")
+
+    /// Gives the subtitle the row's own base writing direction. Without it the line takes its
+    /// direction from its first strong character, so a Latin sender name (or the English "You")
+    /// lays an Arabic row out left to right, with the sender at the far left. Runs again from
+    /// `layoutSubviews`, because a row's direction is only pushed down after it is configured.
+    static func applyBaseDirection(to label: UILabel) {
+        // Only the "<sender>: <glyph> <summary>" lines `subtitleText` builds; a link row's URL is not one.
+        guard let text = label.attributedText, text.length > 0,
+              text.attribute(Self.subtitleRowKey, at: 0, effectiveRange: nil) != nil else { return }
+        let direction: NSWritingDirection = label.effectiveUserInterfaceLayoutDirection == .rightToLeft
+            ? .rightToLeft : .leftToRight
+        let current = text.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle
+        guard current?.baseWritingDirection != direction else { return }
+        // Start from the existing style and keep the label's line break mode: a fresh style defaults to
+        // word wrapping, which clips an overflowing subtitle mid-word instead of ending it with "…".
+        let style = (current?.mutableCopy() as? NSMutableParagraphStyle) ?? NSMutableParagraphStyle()
+        style.lineBreakMode = label.lineBreakMode
+        style.baseWritingDirection = direction
+        // An explicit paragraph style stops the label's own natural alignment: the line sat at the
+        // left edge in an RTL row. Align it to the start edge of the direction resolved above.
+        style.alignment = direction == .rightToLeft ? .right : .left
+        let result = NSMutableAttributedString(attributedString: text)
+        result.addAttribute(.paragraphStyle, value: style, range: NSRange(location: 0, length: result.length))
+        label.attributedText = result
+    }
+
     // MARK: Configure
-    /// `title`: the chat (group / peer) name. `senderPrefix`: "You" or the sender's
+    /// `title`: the chat (group / peer) name. `senderPrefix`: the localized "You" or the sender's
     /// name. `summary`: caption → "N Images/Videos". `extraCount`: attachments beyond
     /// the previewed one — shown as a "+N" scrim.
     func configure(title: String, senderPrefix: String, summary: String, thumbnailURL: URL?, isVideo: Bool, extraCount: Int = 0) {
@@ -168,9 +206,10 @@ final class CometChatSearchListItemImageVideo: UITableViewCell {
             font: subtitleLabel.font,
             color: .secondaryLabel
         )
+        CometChatSearchListItemImageVideo.applyBaseDirection(to: subtitleLabel)
 
         overflowScrim.isHidden = extraCount <= 0
-        overflowLabel.text = "+\(extraCount)"
+        overflowLabel.text = "+" + CometChatLocalize.localizedNumber(extraCount)
 
         if let url = thumbnailURL {
             if isVideo {

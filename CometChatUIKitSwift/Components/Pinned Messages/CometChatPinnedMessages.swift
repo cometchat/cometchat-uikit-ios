@@ -200,7 +200,7 @@ open class CometChatPinnedMessages: CometChatListBase {
     /// message header draws. A no-op on earlier versions, which never draw the capsule.
     func makeBackItem() -> UIBarButtonItem {
         let item = UIBarButtonItem(
-            image: UIImage(systemName: "chevron.left")?.withRenderingMode(.alwaysTemplate),
+            image: UIImage(systemName: "chevron.backward")?.withRenderingMode(.alwaysTemplate),
             style: .plain,
             target: self,
             action: #selector(addBackPress)
@@ -315,7 +315,7 @@ open class CometChatPinnedMessages: CometChatListBase {
             guard let this = self else { return }
             DispatchQueue.main.async {
                 this.onError?(error)
-                CometChatToast.show(message: this.unpinErrorMessage(for: error), on: this)
+                CometChatToast.show(message: this.unpinErrorMessage(for: error), on: this, overlayDirection: this.kitOverlayDirection)
             }
         }
     }
@@ -652,7 +652,7 @@ extension CometChatPinnedMessages {
             // `false` closes the swipe without deleting the row: the row leaves only once the
             // unpin is confirmed, and stays put on cancel.
             completion(false)
-            PinSaveConfirmation.present(.unpinMessage, on: self) {
+            PinSaveConfirmation.present(.unpinMessage, on: self, overlayDirection: self?.kitOverlayDirection) {
                 self?.viewModel.unpin(message: message)
             }
         }

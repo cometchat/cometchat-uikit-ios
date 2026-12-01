@@ -125,12 +125,15 @@ open class CometChatUsers: CometChatListBase {
         }else{
             let button = UIButton(type: .custom)
             button.widthAnchor.constraint(equalToConstant: 50).isActive = true
-            button.setTitle("\(selectedCellCount)", for: .normal)
+            button.setTitle(CometChatLocalize.localizedNumber(selectedCellCount), for: .normal)
             button.setImage(UIImage(systemName: "xmark"), for: .normal)
             button.imageView?.tintColor = CometChatTheme.iconColorPrimary
             button.titleLabel?.font = CometChatTypography.Heading4.bold
             button.setTitleColor(CometChatTheme.textColorPrimary, for: .normal)
-            button.titleEdgeInsets = UIEdgeInsets(top: 0, left: 10, bottom: 0, right: 0)
+            // titleEdgeInsets is absolute (left/right): in RTL the icon is on the right of the
+            // count, so the gap goes on the title's right.
+            let isRTL = (kitResolvedDirection ?? UIView.userInterfaceLayoutDirection(for: view.semanticContentAttribute)) == .rightToLeft
+            button.titleEdgeInsets = UIEdgeInsets(top: 0, left: isRTL ? 0 : 10, bottom: 0, right: isRTL ? 10 : 0)
             button.addTarget(self, action: #selector(crossButtonTapped), for: .touchUpInside)
             // The title is the selection count, not a description of the action —
             // VoiceOver reading "3" does not say this button cancels selection.
@@ -143,6 +146,8 @@ open class CometChatUsers: CometChatListBase {
             rightBarButtonItem.first?.accessibilityLabel = "a11y_confirm_selection".localize()
             navigationItem.rightBarButtonItems = rightBarButtonItem
         }
+        // The close button is a new custom view in the navigation bar, outside the view tree.
+        kitApplyLayoutDirection()
     }
 
     // MARK: - Tick Button Action
@@ -507,11 +512,22 @@ extension CometChatUsers {
         label.adjustsFontForContentSizeCategory = true
         label.textColor = style.headerTitleColor
         label.backgroundColor = .clear
-        label.frame = CGRect(x: 20, y: 0, width: tableView.frame.width, height: 19)
 
         let headerView = UIView()
         headerView.addSubview(label)
         headerView.backgroundColor = .clear
+
+        // Pin the label's start edge with a leading anchor instead of a fixed frame at x = 20.
+        // A frame is never mirrored, so in RTL the full-width label ran 20 pt past the table's
+        // right edge and the initial was drawn off-screen. The width stays the header's width,
+        // so the LTR frame (20, 0, table width, 19) is unchanged.
+        label.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: headerView.leadingAnchor, constant: 20),
+            label.widthAnchor.constraint(equalTo: headerView.widthAnchor),
+            label.topAnchor.constraint(equalTo: headerView.topAnchor),
+            label.heightAnchor.constraint(equalToConstant: 19)
+        ])
 
         return headerView
     }

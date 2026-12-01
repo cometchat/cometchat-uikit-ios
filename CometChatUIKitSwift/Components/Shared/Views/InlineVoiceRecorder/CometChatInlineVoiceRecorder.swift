@@ -20,6 +20,21 @@ public enum InlineVoiceRecorderState {
 
 /// A compact inline voice recorder view that displays in the message composer area
 public class CometChatInlineVoiceRecorder: UIView {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Applies the component's (or the global) direction to this view and its subviews.
+    /// The row (delete, record/play, waveform, duration, pause/resume, send) mirrors with the
+    /// recorder, as the RTL design does (ENG-57461): send at the left, delete at the right, and
+    /// the send arrow points left. The playback parts keep their own LTR direction (ENG-41307):
+    /// the waveform is a media view, and `buildUI` keeps the record/play and pause/resume
+    /// controls and the clock left to right.
+    public override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     
     // MARK: - UI Components
     
@@ -63,7 +78,7 @@ public class CometChatInlineVoiceRecorder: UIView {
     
     private lazy var durationLabel: UILabel = {
         let label = UILabel().withoutAutoresizingMaskConstraints()
-        label.text = "0:00"
+        label.text = "0:00".withKitDigits
         label.textAlignment = .center
         return label
     }()
@@ -92,6 +107,9 @@ public class CometChatInlineVoiceRecorder: UIView {
     private(set) var onCancel: (() -> Void)?
     
     private var currentState: InlineVoiceRecorderState = .recording
+    /// Set once Send has handed the recording to the composer. The voice note still points at
+    /// that file, so `deinit` must not delete it (offline it would show "Available when online").
+    private var hasSubmittedRecording = false
     private var audioViewModel = ViewModel()
     private var timer: Timer?
     private var totalSeconds: Int = 0
@@ -131,9 +149,9 @@ public class CometChatInlineVoiceRecorder: UIView {
             }
         }
         
-        // Reset the recorder
+        // Reset the recorder; keep the file when it was sent as a voice note.
         do {
-            try audioViewModel.resetRecording()
+            try audioViewModel.resetRecording(deletingFile: !hasSubmittedRecording)
         } catch {
             CometChatLogger.error("Error resetting recording in deinit: \(error)")
         }
@@ -215,6 +233,9 @@ public class CometChatInlineVoiceRecorder: UIView {
         containerStackView.addArrangedSubview(durationLabel)
         containerStackView.addArrangedSubview(pauseResumeButton)
         containerStackView.addArrangedSubview(sendButton)
+        // The row mirrors (ENG-57461); its playback controls and clock stay as drawn, and a
+        // push from the composer skips them from now on (ENG-41307, ENG-41498).
+        [recordPlayButton, durationLabel, pauseResumeButton].forEach(CometChatLayoutDirectionStore.keepLeftToRight)
         
         // Add recording indicator to recordPlayButton
         recordPlayButton.addSubview(recordingIndicatorView)
@@ -377,7 +398,7 @@ public class CometChatInlineVoiceRecorder: UIView {
                     self?.currentState = .idle
                     self?.updateUIForState()
                     self?.stopTimer()
-                    self?.parentViewController?.showAlert(error: error)
+                    self?.showError(error)
                 }
                 return
             }
@@ -408,7 +429,7 @@ public class CometChatInlineVoiceRecorder: UIView {
                 currentState = .idle
                 updateUIForState()
             } else {
-                parentViewController?.showAlert(error: error)
+                showError(error)
             }
         }
     }
@@ -434,7 +455,7 @@ public class CometChatInlineVoiceRecorder: UIView {
             if !AudioRecorderManager.shared.isRunning && AudioRecorderManager.shared.currentRecordPath == nil {
                 reRecord()
             } else {
-                parentViewController?.showAlert(error: error)
+                showError(error)
             }
         }
     }
@@ -447,7 +468,7 @@ public class CometChatInlineVoiceRecorder: UIView {
             updateUIForState()
             setupPlayback()
         } catch {
-            parentViewController?.showAlert(error: error)
+            showError(error)
         }
     }
     
@@ -609,7 +630,7 @@ public class CometChatInlineVoiceRecorder: UIView {
     private func updateDurationLabel(seconds: Int) {
         let minutes = seconds / 60
         let secs = seconds % 60
-        durationLabel.text = String(format: "%d:%02d", minutes, secs)
+        durationLabel.text = String(format: "%d:%02d", minutes, secs).withKitDigits
     }
     
     // MARK: - Button Actions
@@ -709,6 +730,7 @@ public class CometChatInlineVoiceRecorder: UIView {
         if let audioRecord = audioViewModel.currentAudioRecord,
            let audioFilePath = audioRecord.audioFilePathLocal?.absoluteURL {
             let fileURLString = "file://" + audioFilePath.absoluteString
+            hasSubmittedRecording = true
             onSubmit?(fileURLString)
         }
     }
@@ -729,7 +751,7 @@ public class CometChatInlineVoiceRecorder: UIView {
             currentState = .idle
             startRecording()
         } catch {
-            parentViewController?.showAlert(error: error)
+            showError(error)
         }
     }
     
@@ -759,28 +781,35 @@ public class CometChatInlineVoiceRecorder: UIView {
             amplitudes = previousAmplitudes
             startRecording()
         } catch {
-            parentViewController?.showAlert(error: error)
+            showError(error)
         }
     }
     
     // MARK: - Permission Alert
     
+    /// Shows an error alert in the direction of the composer this recorder sits in.
+    private func showError(_ error: Error) {
+        parentViewController?.showAlert(error: error, overlay: kitEnclosingHost?.kitOverlayDirection)
+    }
+
     private func showPermissionDeniedAlert() {
         let alert = UIAlertController(
-            title: "Permission Denied",
-            message: "You need to enable audio recording permissions in Settings.",
+            title: "PERMISSION_DENIED".localize(),
+            message: "AUDIO_RECORDING_PERMISSION_MESSAGE".localize(),
             preferredStyle: .alert
         )
-        alert.addAction(UIAlertAction(title: "Settings", style: .default) { _ in
+        alert.addAction(UIAlertAction(title: "SETTINGS".localize(), style: .default) { _ in
             if let settingsUrl = URL(string: UIApplication.openSettingsURLString),
                UIApplication.shared.canOpenURL(settingsUrl) {
                 UIApplication.shared.open(settingsUrl)
             }
         })
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: "CANCEL".localize(), style: .cancel) { [weak self] _ in
             self?.onCancel?()
         })
-        parentViewController?.present(alert, animated: true)
+        // Opens in the direction of the composer this recorder sits in (ENG-41328).
+        CometChatLayoutDirectionStore.present(alert, from: parentViewController,
+                                              overlay: kitEnclosingHost?.kitOverlayDirection, animated: true)
     }
     
     // MARK: - Public API

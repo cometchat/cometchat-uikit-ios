@@ -23,7 +23,8 @@ public class ConversationsUtils {
         let tailView = UIView().withoutAutoresizingMaskConstraints()
         
         let dateLabel = CometChatDate().withoutAutoresizingMaskConstraints()
-        dateLabel.textAlignment = .right
+        dateLabel.textAlignment = .natural
+        dateLabel.alignedToEnd = true // trailing timestamp: end edge in either direction (ENG-57144)
         dateLabel.dateTimeFormatter = dateTimeFormatter
         if let datePattern = datePattern, !datePattern.isEmpty {
             dateLabel.text = datePattern
@@ -96,7 +97,7 @@ public class ConversationsUtils {
         if conversation.lastMessage?.receiverType == .user {
             typing.text = ConversationConstants.typingText
         } else {
-            typing.text = (typingIndicator?.sender?.name ?? "") + " " + ConversationConstants.isTyping
+            typing.text = (typingIndicator?.sender?.name ?? "").bidiIsolated + " " + ConversationConstants.isTyping
         }
         typing.heightAnchor.constraint(equalToConstant: conversationStyle.listItemSubTitleFont.lineHeight).isActive = true
                 
@@ -134,6 +135,7 @@ public class ConversationsUtils {
         additionalConfiguration.conversationsStyle = conversationStyle
         additionalConfiguration.textFormatter = textFormatter
         lastMessage.attributedText = ChatConfigurator.getDataSource().getLastConversationMessage(conversation: conversation, additionalConfiguration: additionalConfiguration)
+        markFlaggedAttachments(of: lastMessage.attributedText, on: lastMessage)
         
         if let lastMessage = conversation.lastMessage, lastMessage.parentMessageId != 0 {
             subTitleImage.image = UIImage(

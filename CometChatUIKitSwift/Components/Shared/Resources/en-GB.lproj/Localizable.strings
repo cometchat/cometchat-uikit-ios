@@ -414,6 +414,7 @@
 "card_message_fallback" = "Card Message";
 "ai_assistant_greeting" = "Hey, How can I help?";
 "ai_assistant_prompt_hint" = "You can ask me anything...";
+"ai_assistant_suggestion_hint" = "Sends this message";
 "a11y_send" = "Send";
 "a11y_attachment" = "Attachment";
 "a11y_voice_recording" = "Voice recording";
@@ -447,6 +448,8 @@
 "a11y_image_message" = "Image message";
 "a11y_video_message" = "Video message";
 "AGENT_BADGE_LABEL" = "AI";
+"AGENT_FAILURE" = "Agent couldn't respond. Try again.";
+"AGENT_HANDOFF_MESSAGE" = "Connecting you with a team member…";
 "AGENT_MESSAGE_PREVIEW" = "AI Response";
 "AVIALABLE" = "Available";
 "BAN" = "Ban";
@@ -504,3 +507,70 @@
 "MEDIA_AVAILABLE_WHEN_ONLINE" = "Available when online";
 "JUMP_TO_LATEST" = "Jump to latest";
 "SEND_IN_FLIGHT" = "Sending… try again in a moment";
+
+// --- localization parity backfill -------------------------------------------
+// Added by scripts/check-localization.py --fix. These keys are referenced from
+// Swift but were absent from this locale, so localize() was returning the KEY
+// ITSELF and users saw a raw identifier on screen.
+// The values below are ENGLISH placeholders — they stop the leak, they are not a
+// translation. TRANSLATORS: replace them.
+"AI_LOADING_CARD" = "Loading card...";
+"AI_THINKING" = "Thinking";
+"AUDIO_CALL" = "Voice Call";
+"AUDIO_RECORDING_PERMISSION_MESSAGE" = "You need to enable audio recording permissions in Settings.";
+"CANT_JOIN_GROUP" = "Can't join group";
+"FILE_SIZE_MB" = "%@ MB";
+"FORMAT" = "Format";
+"FORMAT_BLOCKQUOTE" = "Blockquote";
+"FORMAT_BOLD" = "Bold";
+"FORMAT_BULLET_LIST" = "Bullet List";
+"FORMAT_CODE" = "Code";
+"FORMAT_CODE_BLOCK" = "Code Block";
+"FORMAT_INLINE_CODE" = "Inline Code";
+"FORMAT_INSERT_LINK" = "Insert Link";
+"FORMAT_ITALIC" = "Italic";
+"FORMAT_NUMBERED_LIST" = "Numbered List";
+"FORMAT_STRIKETHROUGH" = "Strikethrough";
+"FORMAT_UNDERLINE" = "Underline";
+"GALLERY" = "Gallery";
+"INTERACTIVE_MESSAGE" = "Interactive Message";
+"NOTIFICATION_FEED_EMPTY_SUBTITLE" = "New activity will appear here when available.";
+"NOTIFICATION_FEED_EMPTY_TITLE" = "Nothing here yet";
+"NOTIFICATION_FEED_ERROR_SUBTITLE" = "Looks like something went wrong. Please try again.";
+"PARTICIPANT_INFORMATION" = "Participant Information";
+"PERMISSION_DENIED" = "Permission Denied";
+"SCHEDULER_DURATION_MINUTES" = "%@ min";
+"SCHEDULER_MEETING_DURATION" = "%@ min meeting • %@";
+"SEARCH_FILTER_CONVERSATIONS" = "Conversations";
+"SEARCH_FILTER_DOCUMENTS" = "Documents";
+"SEARCH_FILTER_LINKS" = "Links";
+"SEARCH_FILTER_MESSAGES" = "Messages";
+"SEARCH_FILTER_PHOTOS" = "Photos";
+"SEARCH_FILTER_UNREAD" = "Unread";
+"SEARCH_FILTER_VIDEOS" = "Videos";
+"SETTINGS" = "Settings";
+"SOMETHING_WENT_WRONG_TRY_LATER" = "Something went wrong. Please try again later.";
+"TAP_TO_SELECT_DATE" = "Tap here to select date";
+"TAP_TO_SELECT_DATE_TIME" = "Tap here to select date & time";
+"TAP_TO_SELECT_TIME" = "Tap here to select time";
+"VIDEO_CALL" = "Video Call";
+"SCHEDULER_DATE_AT_TIME" = "%@ at %@";
+"NOTIFY_EVERYONE_IN_GROUP" = "(Notify everyone in this group)";
+"EMOJI_CATEGORY_PEOPLE" = "Smileys";
+"EMOJI_CATEGORY_ANIMALS_AND_NATURE" = "Animals & Nature";
+"EMOJI_CATEGORY_FOOD_AND_DRINK" = "Food";
+"EMOJI_CATEGORY_ACTIVITY" = "Activity";
+"EMOJI_CATEGORY_TRAVEL_AND_PLACES" = "Travel & Places";
+"EMOJI_CATEGORY_OBJECTS" = "Objects";
+"EMOJI_CATEGORY_SYMBOLS" = "Symbols";
+"EMOJI_CATEGORY_FLAGS" = "Flags";
+"MARK_AS_UNREAD" = "Mark as Unread";
+"CALL_BUSY" = "Call Busy";
+"CHAT_HISTORY" = "Chat History";
+
+// Ban, kick and unban confirmations: one format string each, %@ = the member's name (ENG-57361)
+"BAN_MEMBER_CONFIRM_TITLE" = "Ban %@";
+"BAN_MEMBER_CONFIRM_MESSAGE" = "Are you sure you want to ban %@ from this group?";
+"KICK_MEMBER_CONFIRM_TITLE" = "Kick %@";
+"KICK_MEMBER_CONFIRM_MESSAGE" = "Are you sure you want to kick %@ from this group?";
+"UNBAN_MEMBER_CONFIRM_MESSAGE" = "Are you sure you want to unban %@?";

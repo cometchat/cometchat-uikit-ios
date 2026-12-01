@@ -59,8 +59,8 @@ final class ViewModel {
         try AudioRecorderManager.shared.stopRecording()
     }
 
-    func resetRecording() throws {
-        try AudioRecorderManager.shared.reset()
+    func resetRecording(deletingFile: Bool = true) throws {
+        try AudioRecorderManager.shared.reset(deletingFile: deletingFile)
         self.isRecording = false
         self.currentAudioRecord = nil
     }

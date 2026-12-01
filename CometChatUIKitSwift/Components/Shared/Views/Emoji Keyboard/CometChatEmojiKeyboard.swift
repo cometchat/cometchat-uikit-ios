@@ -15,7 +15,9 @@ protocol CometChatEmojiKeyboardPresentable {
 
 
 public class CometChatEmojiKeyboard: UIViewController, PanModalPresentable {
-    
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
     // MARK: - Properties
     var cancel: UIButton!
     var header: UILabel!
@@ -36,6 +38,11 @@ public class CometChatEmojiKeyboard: UIViewController, PanModalPresentable {
     var emojiCategories: [CometChatEmojiCategory] = []
     
     // MARK: - Lifecycle
+    public override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        kitApplyLayoutDirection()
+    }
+
     public override func viewDidLoad() {
         super.viewDidLoad()
         setupUI()
@@ -219,7 +226,7 @@ extension CometChatEmojiKeyboard: UICollectionViewDelegate, UICollectionViewData
             switch kind {
             case UICollectionView.elementKindSectionHeader:
                 let headerView = collectionView.dequeueReusableSupplementaryView(ofKind: kind, withReuseIdentifier: CometChatEmojiHeader.identifier, for: indexPath) as! CometChatEmojiHeader
-                headerView.category.text = emojiCategories[indexPath.section].name
+                headerView.category.text = emojiCategories[indexPath.section].localizedName
                 headerView.category.textColor = style.sectionHeaderColor
                 headerView.category.font = style.sectionHeaderFont
                 return headerView

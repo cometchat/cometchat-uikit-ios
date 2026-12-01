@@ -36,6 +36,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         
         currentScene = scene
 
+        // Before any UI exists: the saved language and the app direction it implies.
+        AppLanguageSetting.applyStored()
+
         #if DEBUG
         injectTestCredentialsIfNeeded()
         #endif
@@ -48,11 +51,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             }
             #endif
             if CometChat.getLoggedInUser() != nil {
-                if UIDevice.current.userInterfaceIdiom == .pad {
-                    self.setRootViewController(SplitViewController())
-                } else {
-                    self.setRootViewController(UINavigationController(rootViewController: HomeScreenViewController()))
-                }
+                self.setRootViewController(self.makeChatRoot())
             } else {
                 
                 if AppConstants.APP_ID.isEmpty || AppConstants.AUTH_KEY.isEmpty || AppConstants.REGION.isEmpty {
@@ -94,6 +93,32 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // to restore the scene back to its current state.
     }
     
+    /// The signed-in root. Built again after a language change, so every screen opens in the new language and direction.
+    func makeChatRoot() -> UIViewController {
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            return SplitViewController()
+        }
+        return UINavigationController(rootViewController: HomeScreenViewController())
+    }
+
+    /// Rebuilds the signed-in root so the screens opened from now on use the current language.
+    func rebuildChatRoot() {
+        guard CometChat.getLoggedInUser() != nil else { return }
+        homeScreen(in: window?.rootViewController)?.disconnectKitListeners()
+        setRootViewController(makeChatRoot())
+    }
+
+    /// The home screen inside a chat root (a navigation controller on iPhone, the split view's primary column on iPad).
+    private func homeScreen(in root: UIViewController?) -> HomeScreenViewController? {
+        if let navigation = root as? UINavigationController {
+            return navigation.viewControllers.compactMap { $0 as? HomeScreenViewController }.first
+        }
+        if let split = root as? UISplitViewController {
+            return split.viewControllers.lazy.compactMap { self.homeScreen(in: $0) }.first
+        }
+        return nil
+    }
+
     func setRootViewController(_ viewController: UIViewController){
       
       guard let scene = (currentScene as? UIWindowScene) else { return }

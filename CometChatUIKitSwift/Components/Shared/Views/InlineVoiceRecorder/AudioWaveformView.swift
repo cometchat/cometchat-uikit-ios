@@ -10,6 +10,9 @@ import UIKit
 /// A view that displays audio waveform visualization with animated bars
 public class AudioWaveformView: UIView {
     
+    /// Layout direction state (ENG-41328): a waveform and its seek are LTR under every setting.
+    let kitDirection = CometChatLayoutDirectionState(isMedia: true)
+    
     // MARK: - Properties
     
     /// Color for inactive/unplayed bars
@@ -103,6 +106,7 @@ public class AudioWaveformView: UIView {
     }
     
     public override func layoutSubviews() {
+        kitApplyLayoutDirection()
         super.layoutSubviews()
         // Redraw when bounds change
         setNeedsDisplay()

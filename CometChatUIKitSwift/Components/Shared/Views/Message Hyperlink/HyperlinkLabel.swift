@@ -17,6 +17,12 @@ public typealias ConfigureLinkAttribute = (HyperlinkType, [NSAttributedString.Ke
 typealias ElementTuple = (range: NSRange, element: HyperlinkElement, type: HyperlinkType)
 
 @IBDesignable public class HyperlinkLabel: UILabel {
+
+    // Only calls super now: message text follows its own language (ENG-41306), so the kit no
+    // longer sets alignment here. Kept because removing a public override changes the API baseline.
+    public override func layoutSubviews() {
+        super.layoutSubviews()
+    }
     
     // MARK: - public properties
     public weak var delegate: HyperlinkLabelDelegate?
@@ -393,6 +399,9 @@ typealias ElementTuple = (range: NSRange, element: HyperlinkElement, type: Hyper
         let paragraphStyle = attributes[NSAttributedString.Key.paragraphStyle] as? NSMutableParagraphStyle ?? NSMutableParagraphStyle()
         paragraphStyle.lineBreakMode = NSLineBreakMode.byWordWrapping
         paragraphStyle.alignment = textAlignment
+        // The text follows its own language (ENG-41306): `kitParagraphsFollowingTheirOwnLanguage`
+        // below sets each paragraph's alignment and direction from its first strong letter.
+        paragraphStyle.baseWritingDirection = .natural
         paragraphStyle.lineSpacing = lineSpacing
         paragraphStyle.minimumLineHeight = minimumLineHeight > 0 ? minimumLineHeight: self.font.pointSize * 1.14
         attributes[NSAttributedString.Key.paragraphStyle] = paragraphStyle
@@ -412,6 +421,11 @@ typealias ElementTuple = (range: NSRange, element: HyperlinkElement, type: Hyper
             // Always apply paragraph style
             mutAttrString.addAttribute(.paragraphStyle, value: paragraphStyle, range: subRange)
         }
+        
+        // Each paragraph aligns and reads by its own first strong letter (ENG-41306).
+        mutAttrString.setAttributedString(mutAttrString.kitParagraphsFollowingTheirOwnLanguage())
+        
+        addLeftToRightRuns(mutAttrString)
         
         //attributes[NSAttributedString.Key.foregroundColor] = mentionColor
         
@@ -447,6 +461,21 @@ typealias ElementTuple = (range: NSRange, element: HyperlinkElement, type: Hyper
                     mutAttrString.addAttributes(linkAttributes, range: element.range)
                 }
             }
+        }
+    }
+    
+    private static let linkDetector = try? NSDataDetector(types: NSTextCheckingResult.CheckingType.link.rawValue)
+    
+    /// URLs and email addresses read left to right, also inside Arabic or Hebrew text (ENG-41306).
+    /// Without it the bidi algorithm moves a URL's trailing "/" or an email's "@" to the wrong side
+    /// of the run. A left-to-right embedding keeps each run together and in order.
+    fileprivate func addLeftToRightRuns(_ mutAttrString: NSMutableAttributedString) {
+        guard let detector = HyperlinkLabel.linkDetector else { return }
+        let text = mutAttrString.string
+        let direction = NSWritingDirection.leftToRight.rawValue | NSTextWritingDirection.embedding.rawValue
+        detector.enumerateMatches(in: text, options: [], range: NSRange(location: 0, length: (text as NSString).length)) { match, _, _ in
+            guard let range = match?.range, range.length > 0 else { return }
+            mutAttrString.addAttribute(.writingDirection, value: [direction], range: range)
         }
     }
     
@@ -488,6 +517,7 @@ typealias ElementTuple = (range: NSRange, element: HyperlinkElement, type: Hyper
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.lineBreakMode = NSLineBreakMode.byWordWrapping
         paragraphStyle.alignment = textAlignment
+        paragraphStyle.baseWritingDirection = .natural
         paragraphStyle.lineSpacing = lineSpacing
         paragraphStyle.minimumLineHeight = minimumLineHeight > 0 ? minimumLineHeight: self.font.pointSize * 1.14
         

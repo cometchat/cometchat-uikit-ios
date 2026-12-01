@@ -30,6 +30,9 @@ public enum SearchState {
  - Copyright:  ©  2022 CometChat Inc.
  */
 open class CometChatListBase: UIViewController, StateManagement {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
     
     /// Subclasses assign their own component style here (usually in `setupStyle`). The
     /// default is a neutral, theme-based style rather than another component's.
@@ -141,6 +144,9 @@ open class CometChatListBase: UIViewController, StateManagement {
         stateView.titleLabel.font = listBaseStyle.emptyTitleTextFont
         stateView.titleLabel.adjustsFontForContentSizeCategory = true
         stateView.titleLabel.textColor = listBaseStyle.emptyTitleTextColor
+        // The state view is two thirds of the screen wide: a longer notice ("Connect to load
+        // users" in Arabic) wraps instead of being cut off with "…" (ENG-57984).
+        stateView.titleLabel.numberOfLines = 0
         stateView.subtitleLabel.font = listBaseStyle.emptySubTitleFont
         stateView.subtitleLabel.adjustsFontForContentSizeCategory = true
         stateView.subtitleLabel.textColor = listBaseStyle.emptySubTitleTextColor
@@ -216,6 +222,13 @@ open class CometChatListBase: UIViewController, StateManagement {
     open override func viewDidLoad() {
         super.viewDidLoad()
         buildUI()
+        kitApplyLayoutDirection()
+    }
+
+    open override func viewDidLayoutSubviews() {
+        // Keeps the direction pushed to views added since the last pass (slot views, cells).
+        kitApplyLayoutDirection()
+        super.viewDidLayoutSubviews()
     }
     
     open override func viewWillAppear(_ animated: Bool) {
@@ -496,7 +509,7 @@ open class CometChatListBase: UIViewController, StateManagement {
                         self?.onBack?()
                     }
                 } else {
-                    navigationItem.backBarButtonItem = { let item = UIBarButtonItem(image: UIImage(systemName: "arrow.left"), style: .plain, target: self, action: #selector(addBackPress)); item.accessibilityLabel = "a11y_back".localize(); return item }()
+                    navigationItem.backBarButtonItem = { let item = UIBarButtonItem(image: UIImage(systemName: "arrow.backward"), style: .plain, target: self, action: #selector(addBackPress)); item.accessibilityLabel = "a11y_back".localize(); return item }()
                 }
             }
             if prefersLargeTitles {
@@ -582,6 +595,8 @@ extension CometChatListBase : UISearchBarDelegate, UISearchResultsUpdating {
     
     public func searchBarTextDidBeginEditing(_ searchBar: UISearchBar) {
         DispatchQueue.main.async { [weak self] in
+            // The cancel button exists now; give it the kit's localized title whatever the tint.
+            self?.searchController.searchBar.applyKitCancelTitle()
             if let cancelButton = self?.searchController.searchBar.value(forKey: "cancelButton") as? UIButton, let searchBarCancelIconTintColor = self?.searchStyle?.searchBarCancelIconTintColor {
                 cancelButton.setTitleColor(searchBarCancelIconTintColor, for: .normal)
             }

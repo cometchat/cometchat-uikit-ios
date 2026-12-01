@@ -154,7 +154,7 @@ open class CometChatSavedMessages: CometChatListBase {
     /// message header draws. A no-op on earlier versions, which never draw the capsule.
     func makeBackItem() -> UIBarButtonItem {
         let item = UIBarButtonItem(
-            image: UIImage(systemName: "chevron.left")?.withRenderingMode(.alwaysTemplate),
+            image: UIImage(systemName: "chevron.backward")?.withRenderingMode(.alwaysTemplate),
             style: .plain,
             target: self,
             action: #selector(addBackPress)
@@ -267,7 +267,7 @@ open class CometChatSavedMessages: CometChatListBase {
         viewModel.unsaveSuccess = { [weak self] in
             guard let this = self else { return }
             DispatchQueue.main.async {
-                CometChatToast.show(message: "MESSAGE_UNSAVED_TOAST".localize(), on: this)
+                CometChatToast.show(message: "MESSAGE_UNSAVED_TOAST".localize(), on: this, overlayDirection: this.kitOverlayDirection)
             }
         }
 
@@ -276,7 +276,7 @@ open class CometChatSavedMessages: CometChatListBase {
             guard let this = self else { return }
             DispatchQueue.main.async {
                 this.onError?(error)
-                CometChatToast.show(message: this.unsaveErrorMessage(for: error), on: this)
+                CometChatToast.show(message: this.unsaveErrorMessage(for: error), on: this, overlayDirection: this.kitOverlayDirection)
             }
         }
     }
@@ -379,7 +379,7 @@ extension CometChatSavedMessages {
             // `false` closes the swipe without deleting the row: the row leaves only once the
             // unsave is confirmed, and stays put on cancel.
             completion(false)
-            PinSaveConfirmation.present(.unsaveMessage, on: self) {
+            PinSaveConfirmation.present(.unsaveMessage, on: self, overlayDirection: self?.kitOverlayDirection) {
                 self?.viewModel.unsave(message: message)
             }
         }

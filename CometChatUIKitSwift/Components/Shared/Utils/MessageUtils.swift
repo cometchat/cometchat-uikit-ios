@@ -142,11 +142,17 @@ open class MessageUtils {
         statusInfoContainerView.backgroundColor = .clear
         statusInfoContainerView.spacing = CometChatSpacing.Padding.p1
         statusInfoContainerView.isLayoutMarginsRelativeArrangement = true
-        statusInfoContainerView.layoutMargins = UIEdgeInsets(
+        // The margins are the design's own padding. Left on, UIKit adds the window's safe-area
+        // inset to them for a row that sits under the status bar or the home indicator, and the
+        // footer then takes the bubble's height: the text above it is laid out at zero height.
+        statusInfoContainerView.insetsLayoutMarginsFromSafeArea = false
+        // Directional, so in RTL the footer keeps 20 on the leading side and p2 at the end edge
+        // instead of sitting ~24 pt from the end edge.
+        statusInfoContainerView.directionalLayoutMargins = NSDirectionalEdgeInsets(
             top: CometChatSpacing.Padding.p1,
-            left: 20,
+            leading: 20,
             bottom: CometChatSpacing.Padding.p1,
-            right: CometChatSpacing.Padding.p2
+            trailing: CometChatSpacing.Padding.p2
         )
         
         let statusInfoView = UIView().withoutAutoresizingMaskConstraints()

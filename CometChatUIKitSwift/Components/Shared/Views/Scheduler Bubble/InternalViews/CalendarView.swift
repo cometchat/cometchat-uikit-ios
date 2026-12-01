@@ -82,7 +82,7 @@ class CalendarView: UIView {
         
         selectDateContainer.addArrangedSubview(selectDateLabel)
         selectDateContainer.isLayoutMarginsRelativeArrangement = true
-        selectDateContainer.layoutMargins = UIEdgeInsets(top: 0, left: 5, bottom: 0, right: 0)
+        selectDateContainer.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 5, bottom: 0, trailing: 0)
         middleView.addArrangedSubview(selectDateContainer)
         middleView.setCustomSpacing(-10, after: selectDateContainer)
         

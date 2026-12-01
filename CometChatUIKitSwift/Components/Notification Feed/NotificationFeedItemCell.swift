@@ -10,6 +10,15 @@ import CometChatSDK
 import CometChatCardsSwift
 
 public class NotificationFeedItemCell: UITableViewCell {
+    /// Layout direction state (ENG-41328); the cell takes the direction of the component it sits in.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    public override func layoutSubviews() {
+        super.layoutSubviews()
+        // Rows are created on dequeue and scrolled in without a parent layout pass.
+        kitApplyLayoutDirection()
+    }
+
     
     public static let identifier = "NotificationFeedItemCell"
     

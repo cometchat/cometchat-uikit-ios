@@ -115,13 +115,18 @@ final class AudioRecorderManager: NSObject {
         }	
 	}
 
-	func reset() throws {
+	/// - Parameter deletingFile: pass `false` once the recording has been handed off (for example
+	///   sent as a voice note): the message still points at that file, and the offline bubble and
+	///   the SDK's upload read it from there.
+	func reset(deletingFile: Bool = true) throws {
 		if self.isRunning {
 			CometChatLogger.debug("Audio Recorder tried to remove recording before stopping it")
 			throw AudioErrorType.alreadyRecording
 		}
 		
-		self.recorder?.deleteRecording()
+		if deletingFile {
+			self.recorder?.deleteRecording()
+		}
 		self.recorder = nil
 		self.currentRecordPath = nil
 		

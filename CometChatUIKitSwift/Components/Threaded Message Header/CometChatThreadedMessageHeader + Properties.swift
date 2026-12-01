@@ -81,7 +81,7 @@ extension CometChatThreadedMessageHeader {
             } else if count == 1 {
                 this.threadCountLabel.text = this.singleNewMessageText
             } else {
-                this.threadCountLabel.text = String(count) + " " +  "REPLIES_R".localize()
+                this.threadCountLabel.text = CometChatLocalize.localizedNumber(count) + " " + "REPLIES_R".localize()
             }
         }
         

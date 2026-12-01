@@ -47,8 +47,17 @@ internal enum OfflineMediaSource {
     /// A path AVFoundation's player can open for `path` (iOS-VOICE-1). The SDK keeps its cached copy
     /// of a hosted file under a hashed name with no extension, and `AVPlayerItem` / `AVURLAsset`
     /// refuse such a file ("Cannot Open"), so a voice note showed `00:00/00:00` and never advanced.
-    /// For a file with no extension this returns a symbolic link to it, named with `fileExtension`,
-    /// in the app's temporary folder; any other path, or a failure, returns `path` unchanged.
+    /// For a file with no extension this returns a second name for the same bytes, with
+    /// `fileExtension`, in the app's temporary folder; any other path, or a failure, returns `path`
+    /// unchanged.
+    ///
+    /// The second name is a hard link (a copy when the two folders are on different volumes), never
+    /// a symbolic link (ENG-57986). On a device the player reads the file in a media server process
+    /// whose access is granted for the path it is given; through a symbolic link in `tmp` it has to
+    /// read the target in Application Support, so a just-sent voice note never loaded: the button
+    /// turned to pause and the time stayed at 00:00. The simulator has no such sandbox, so the link
+    /// played there. A hard link is a real file in `tmp`, and keeps the bytes when the SDK renames
+    /// its copy on the ack.
     static func playablePath(_ path: String,
                              fileExtension: String?,
                              linkDirectory: URL = FileManager.default.temporaryDirectory
@@ -59,15 +68,35 @@ internal enum OfflineMediaSource {
               ext.unicodeScalars.allSatisfy({ CharacterSet.alphanumerics.contains($0) }) else { return path }
         let link = linkDirectory.appendingPathComponent(file.lastPathComponent).appendingPathExtension(ext)
         let manager = FileManager.default
-        if (try? manager.destinationOfSymbolicLink(atPath: link.path)) == file.path { return link.path }
-        try? manager.removeItem(at: link)   // a stale link (the copy moved)
+        if isRegularFile(link.path), sameBytes(link.path, path) { return link.path }
+        try? manager.removeItem(at: link)   // a stale name: an older symbolic link, or other bytes
         do {
             try manager.createDirectory(at: linkDirectory, withIntermediateDirectories: true)
-            try manager.createSymbolicLink(at: link, withDestinationURL: file)
+            do {
+                try manager.linkItem(at: file, to: link)
+            } catch {
+                try manager.copyItem(at: file, to: link)
+            }
             return link.path
         } catch {
             return path
         }
+    }
+
+    /// A file that is not a symbolic link.
+    private static func isRegularFile(_ path: String) -> Bool {
+        (try? FileManager.default.attributesOfItem(atPath: path)[.type] as? FileAttributeType) == .typeRegular
+    }
+
+    /// The same file (a hard link to it), or a copy of the same size and contents.
+    private static func sameBytes(_ a: String, _ b: String) -> Bool {
+        let manager = FileManager.default
+        guard let first = try? manager.attributesOfItem(atPath: a),
+              let second = try? manager.attributesOfItem(atPath: b) else { return false }
+        if let inodeA = first[.systemFileNumber] as? Int, let inodeB = second[.systemFileNumber] as? Int,
+           let deviceA = first[.systemNumber] as? Int, let deviceB = second[.systemNumber] as? Int,
+           inodeA == inodeB, deviceA == deviceB { return true }
+        return (first[.size] as? Int) == (second[.size] as? Int) && manager.contentsEqual(atPath: a, andPath: b)
     }
 
     /// The extension a media message's file has: the attachment's, else its hosted URL's.
@@ -301,8 +330,9 @@ internal enum GalleryMedia {
         return base
     }
 
-    /// The kit's existing offline notice for media that is neither on the device nor reachable.
-    static func showUnavailableNotice(on controller: UIViewController?) {
-        CometChatToast.show(message: "MEDIA_AVAILABLE_WHEN_ONLINE".localize(), on: controller)
+    /// The kit's existing offline notice for media that is neither on the device nor reachable, shown in
+    /// the direction of the kit component it is shown for (`overlay`; nil: the global setting, then the app).
+    static func showUnavailableNotice(on controller: UIViewController?, overlay: CometChatOverlayDirection?) {
+        CometChatToast.show(message: "MEDIA_AVAILABLE_WHEN_ONLINE".localize(), on: controller, overlayDirection: overlay)
     }
 }

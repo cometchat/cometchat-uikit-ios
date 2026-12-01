@@ -52,6 +52,7 @@ public class SavedMessagesUtils {
         )
 
         previewLabel.attributedText = line
+        markFlaggedAttachments(of: line, on: previewLabel)
         return previewLabel
     }
 

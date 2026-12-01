@@ -15,6 +15,72 @@ public struct FilterChipData {
     public var unreadCount: Int
 }
 
+/// A scroll view's content always begins at the left and opens at contentOffset 0, which is the
+/// row's end in RTL. Without this, a short row sits at the left with a gap on the right, and an
+/// overflowing row opens with "All" scrolled out past the right (start) edge. This subclass
+/// keeps the content anchored to the start edge in RTL, and re-anchors it whenever the content
+/// or the view resizes (for example when the unread badge widens "All", or the categories load
+/// after the first render), keeping the user's scroll distance from the start. (A subclass
+/// avoids a public `layoutSubviews` override on the public chips view, which would change the
+/// API.) The system's safe-area insets are left in place and included in the math.
+private final class ChipScrollView: UIScrollView {
+    private struct Placement: Equatable {
+        var isRTL: Bool
+        var contentWidth: CGFloat
+        var boundsWidth: CGFloat
+        var safeAreaLeft: CGFloat
+        var safeAreaRight: CGFloat
+    }
+    
+    private var placement: Placement?
+    /// The content offset that put the start edge in view at the last placement.
+    private var placedStartOffset: CGFloat = 0
+    
+    override var contentSize: CGSize {
+        didSet {
+            if contentSize.width != oldValue.width { setNeedsLayout() }
+        }
+    }
+    
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.width > 0, contentSize.width > 0 else { return }
+        let isRTL = effectiveUserInterfaceLayoutDirection == .rightToLeft
+        // The part of the adjusted inset that comes from the safe area (not from contentInset).
+        let safeLeft = adjustedContentInset.left - contentInset.left
+        let safeRight = adjustedContentInset.right - contentInset.right
+        let current = Placement(isRTL: isRTL, contentWidth: contentSize.width, boundsWidth: bounds.width,
+                                safeAreaLeft: safeLeft, safeAreaRight: safeRight)
+        guard current != placement else { return }
+        // Don't fight the user's finger; the next layout re-places the row.
+        guard !isDragging, !isDecelerating else { return }
+        
+        let previous = placement
+        placement = current
+        
+        guard isRTL else {
+            // LTR: nothing to anchor; undo what an earlier RTL placement did.
+            if previous?.isRTL == true {
+                contentInset.left = 0
+                contentOffset.x = -adjustedContentInset.left
+            }
+            return
+        }
+        
+        let visibleWidth = bounds.width - safeLeft - safeRight
+        // Short row: the free width goes on the left so the row's start (right) edge meets the view's.
+        let extra = max(0, visibleWidth - contentSize.width)
+        if contentInset.left != extra { contentInset.left = extra }
+        
+        let minOffset = -(safeLeft + extra)
+        let startOffset = contentSize.width + safeRight + contentInset.right - bounds.width
+        // Distance the user has scrolled away from the start edge (0 on first placement).
+        let distance = previous?.isRTL == true ? max(0, placedStartOffset - contentOffset.x) : 0
+        placedStartOffset = startOffset
+        contentOffset.x = max(minOffset, startOffset - distance)
+    }
+}
+
 public class NotificationFeedFilterChipsView: UIView {
     
     // MARK: - Properties
@@ -23,7 +89,7 @@ public class NotificationFeedFilterChipsView: UIView {
     var style: NotificationFeedStyle = NotificationFeedStyle()
     
     private lazy var scrollView: UIScrollView = {
-        let sv = UIScrollView()
+        let sv = ChipScrollView()
         sv.translatesAutoresizingMaskIntoConstraints = false
         sv.showsHorizontalScrollIndicator = false
         sv.alwaysBounceHorizontal = true
@@ -84,7 +150,7 @@ public class NotificationFeedFilterChipsView: UIView {
         // "All" chip is always first
         chipData.append(FilterChipData(
             id: "all",
-            label: "All",
+            label: "ALL".localize(),
             isActive: activeCategory == nil,
             unreadCount: totalUnreadCount
         ))
@@ -126,7 +192,7 @@ public class NotificationFeedFilterChipsView: UIView {
         // Badge width calculation
         var badgeWidth: CGFloat = 0
         if chip.unreadCount > 0 {
-            let badgeText = "\(chip.unreadCount)"
+            let badgeText = CometChatLocalize.localizedNumber(chip.unreadCount)
             let badgeFont = style.badgeTextFont
             let badgeTextSize = (badgeText as NSString).size(withAttributes: [.font: badgeFont])
             badgeWidth = max(ceil(badgeTextSize.width) + 12, 20) + 8 // badge + spacing
@@ -205,7 +271,7 @@ public class NotificationFeedFilterChipsView: UIView {
         
         let badgeLabel = UILabel()
         badgeLabel.translatesAutoresizingMaskIntoConstraints = false
-        badgeLabel.text = "\(count)"
+        badgeLabel.text = CometChatLocalize.localizedNumber(count)
         badgeLabel.font = style.badgeTextFont
         badgeLabel.adjustsFontForContentSizeCategory = true
         badgeLabel.textColor = style.badgeActiveTextColor
@@ -232,7 +298,7 @@ public class NotificationFeedFilterChipsView: UIView {
         
         let badgeLabel = UILabel()
         badgeLabel.translatesAutoresizingMaskIntoConstraints = false
-        badgeLabel.text = "\(count)"
+        badgeLabel.text = CometChatLocalize.localizedNumber(count)
         badgeLabel.font = style.badgeTextFont
         badgeLabel.adjustsFontForContentSizeCategory = true
         badgeLabel.textColor = style.badgeInactiveTextColor

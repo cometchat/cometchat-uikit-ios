@@ -5,6 +5,20 @@ import CometChatSDK
 
 @objc @IBDesignable  
 public class CometChatDate: UILabel {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Applies the component's (or the global) direction to this view and its subviews.
+    public override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+        // The direction is pushed in after the label is created; draw again so an end-aligned text moves with it.
+        let isRightToLeft = effectiveUserInterfaceLayoutDirection == .rightToLeft
+        if alignedToEnd, drawnRightToLeft != isRightToLeft { setNeedsDisplay() }
+        drawnRightToLeft = isRightToLeft
+    }
+
     
     public static var style = DateStyle() //global styling
     public lazy var style = CometChatDate.style //component level styling
@@ -29,9 +43,25 @@ public class CometChatDate: UILabel {
         buildUI()
     }
     
+    /// Set by a trailing timestamp tail: the text is drawn against the end edge of the layout direction
+    /// the label sits in, not a hard-coded `.right` that stays on the right in RTL (ENG-57144).
+    internal var alignedToEnd = false {
+        didSet { setNeedsDisplay() }
+    }
+
+    private var drawnRightToLeft: Bool?
+
     public override func drawText(in rect: CGRect) {
         let paddedRect = rect.inset(by: padding)
-        super.drawText(in: paddedRect)
+        guard alignedToEnd else {
+            super.drawText(in: paddedRect)
+            return
+        }
+        // Measured with UILabel's own text rect: this class's override adds the padding back.
+        let textWidth = super.textRect(forBounds: paddedRect, limitedToNumberOfLines: numberOfLines).width
+        super.drawText(in: KitTextEdge.end.rect(narrowing: paddedRect,
+                                                toTextWidth: textWidth,
+                                                isRightToLeft: effectiveUserInterfaceLayoutDirection == .rightToLeft))
     }
     
     public override func willMove(toSuperview newSuperview: UIView?) {
@@ -118,7 +148,8 @@ extension Date {
     func dateFromCustomString(customString: String) -> Date {
         let dateFormatter = DateFormatter()
         dateFormatter.dateFormat = "MM/dd/yyyy"
-        dateFormatter.locale = Locale(identifier: CometChatLocalize.getLocale())
+        // Parses a machine-written string: a fixed locale keeps it from failing on Arabic-Indic digits.
+        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
         return dateFormatter.date(from: customString) ?? Date()
     }
     
@@ -128,7 +159,9 @@ extension Date {
         let day = calendar.component(.day, from: self)
         let year = calendar.component(.year, from: self)
         let dateFormatter = DateFormatter()
-        dateFormatter.locale = Locale(identifier: CometChatLocalize.getLocale())
+        // Parses the ASCII digits written just above, to group messages by day: a fixed locale keeps
+        // it from failing under Arabic-Indic digits, which would put every message on today.
+        dateFormatter.locale = Locale(identifier: "en_US_POSIX")
         dateFormatter.dateFormat = "MM/dd/yyyy"
         return dateFormatter.date(from: "\(month)/\(day)/\(year)") ?? Date()
     }
@@ -137,15 +170,15 @@ extension Date {
     func reduceTo_MMM_dd_yyy() -> String {
         let dateFormatter = DateFormatter()
         dateFormatter.dateFormat = "MMM dd, yyyy"
-        dateFormatter.locale = Locale(identifier: CometChatLocalize.getLocale())
+        dateFormatter.locale = CometChatLocalize.formattingLocale
         
         let today = Calendar.current.startOfDay(for: Date())
         let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: today)!
         
         if Calendar.current.isDateInToday(self) {
-            return "Today"
+            return "TODAY".localize()
         } else if Calendar.current.isDateInYesterday(self) {
-            return "Yesterday"
+            return "YESTERDAY".localize()
         } else {
             return dateFormatter.string(from: self)
         }
@@ -153,7 +186,7 @@ extension Date {
 
     func reduceTo(customFormate: String) -> String {
         let dateFormatter = DateFormatter()
-        dateFormatter.locale = Locale(identifier: CometChatLocalize.getLocale())
+        dateFormatter.locale = CometChatLocalize.formattingLocale
         dateFormatter.dateFormat = customFormate
         return dateFormatter.string(from: self)
     }
@@ -199,7 +232,7 @@ extension CometChatDate {
     func fetchMessagePastTime(for date : Date) -> String {
         let formatter = DateFormatter()
         formatter.dateFormat =  "hh:mm a"
-        formatter.locale = Locale(identifier: CometChatLocalize.getLocale())
+        formatter.locale = CometChatLocalize.formattingLocale
         let strDate: String = formatter.string(from: date)
         return strDate
     }
@@ -241,7 +274,7 @@ extension CometChatDate {
         // Final fallback if nothing is overridden
         let formatter = DateFormatter()
         formatter.dateFormat = "d MMM, yyyy"
-        formatter.locale = Locale(identifier: CometChatLocalize.getLocale())
+        formatter.locale = CometChatLocalize.formattingLocale
         let strDate: String = formatter.string(from: date)
         return strDate
     }
@@ -268,7 +301,7 @@ extension CometChatDate {
                 let day = secondsAgo/hour
                 let formatter = DateFormatter()
                 formatter.dateFormat = "hh:mm a"
-                formatter.locale = Locale(identifier: CometChatLocalize.getLocale())
+                formatter.locale = CometChatLocalize.formattingLocale
                 let strDate: String = formatter.string(from: date)
                 if day == 1{
                     return strDate
@@ -282,20 +315,20 @@ extension CometChatDate {
                  } else {
                     let formatter = DateFormatter()
                     formatter.dateFormat = "EEE"
-                    formatter.locale = Locale(identifier: CometChatLocalize.getLocale())
+                    formatter.locale = CometChatLocalize.formattingLocale
                     let strDate: String = formatter.string(from: date)
                     return strDate.capitalized
                 }
             } else if secondsAgo < sevenDays {
                 let formatter = DateFormatter()
                 formatter.dateFormat = "EEEE"
-                formatter.locale = Locale(identifier: CometChatLocalize.getLocale())
+                formatter.locale = CometChatLocalize.formattingLocale
                 let strDate: String = formatter.string(from: date)
                 return strDate.capitalized
             } else {
                 let formatter = DateFormatter()
                 formatter.dateFormat = "dd/MM/yyyy"
-                formatter.locale = Locale(identifier: CometChatLocalize.getLocale())
+                formatter.locale = CometChatLocalize.formattingLocale
                 let strDate: String = formatter.string(from: date)
                 return strDate.capitalized
             }

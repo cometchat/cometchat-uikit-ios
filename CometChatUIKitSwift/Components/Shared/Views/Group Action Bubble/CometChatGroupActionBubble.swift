@@ -10,6 +10,16 @@ import CometChatSDK
 
 /// A custom UIView that displays group action messages (e.g., user joined, left, kicked) in a chat interface.
 public class CometChatGroupActionBubble: UIView {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Applies the component's (or the global) direction to this view and its subviews.
+    public override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     
     // MARK: - Properties
     
@@ -76,26 +86,26 @@ public class CometChatGroupActionBubble: UIView {
                 switch action {
                 case .joined:
                     if let user = (actionMessage.actionBy as? User)?.name {
-                        message.text = user + " " + "JOINED".localize()
+                        message.text = user.bidiIsolated + " " + "JOINED".localize()
                     }
                 case .left:
                     if let user = (actionMessage.actionBy as? User)?.name {
-                        message.text = user + " " + "LEFT".localize()
+                        message.text = user.bidiIsolated + " " + "LEFT".localize()
                     }
                 case .kicked:
                     if let actionBy = (actionMessage.actionBy as? User)?.name,
                        let actionOn = (actionMessage.actionOn as? User)?.name {
-                        message.text = actionBy + " " + "KICKED".localize() + " " + actionOn
+                        message.text = actionBy.bidiIsolated + " " + "KICKED".localize() + " " + actionOn.bidiIsolated
                     }
                 case .banned:
                     if let actionBy = (actionMessage.actionBy as? User)?.name,
                        let actionOn = (actionMessage.actionOn as? User)?.name {
-                        message.text = actionBy + " " + "BANNED".localize() + " " + actionOn
+                        message.text = actionBy.bidiIsolated + " " + "BANNED".localize() + " " + actionOn.bidiIsolated
                     }
                 case .unbanned:
                     if let actionBy = (actionMessage.actionBy as? User)?.name,
                        let actionOn = (actionMessage.actionOn as? User)?.name {
-                        message.text = actionBy + " " + "UNBANNED".localize() + " " + actionOn
+                        message.text = actionBy.bidiIsolated + " " + "UNBANNED".localize() + " " + actionOn.bidiIsolated
                     }
                 case .scopeChanged:
                     self.onScopeChanged(actionMessage: actionMessage)
@@ -104,7 +114,7 @@ public class CometChatGroupActionBubble: UIView {
                 case .added:
                     if let actionBy = (actionMessage.actionBy as? User)?.name,
                        let actionOn = (actionMessage.actionOn as? User)?.name {
-                        message.text = actionBy + " " + "ADDED".localize() + " " + actionOn
+                        message.text = actionBy.bidiIsolated + " " + "ADDED".localize() + " " + actionOn.bidiIsolated
                     }
                 @unknown default:
                     message.text = "ACTION_MESSAGE".localize()
@@ -124,13 +134,13 @@ public class CometChatGroupActionBubble: UIView {
             switch actionMessage.newScope {
             case .admin:
                 let admin = "ADMIN".localize()
-                message.text = actionBy + " " + "MADE".localize() + " \(actionOn) \(admin)"
+                message.text = actionBy.bidiIsolated + " " + "MADE".localize() + " \(actionOn.bidiIsolated) \(admin)"
             case .moderator:
                 let moderator = "MODERATOR".localize()
-                message.text = actionBy + " " + "MADE".localize() + " \(actionOn) \(moderator)"
+                message.text = actionBy.bidiIsolated + " " + "MADE".localize() + " \(actionOn.bidiIsolated) \(moderator)"
             case .participant:
                 let participant = "PARTICIPANT".localize()
-                message.text = actionBy + " " + "MADE".localize() + " \(actionOn) \(participant)"
+                message.text = actionBy.bidiIsolated + " " + "MADE".localize() + " \(actionOn.bidiIsolated) \(participant)"
             @unknown default:
                 break
             }

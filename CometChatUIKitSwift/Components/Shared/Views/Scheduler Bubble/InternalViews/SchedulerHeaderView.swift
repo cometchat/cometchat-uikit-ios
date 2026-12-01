@@ -46,7 +46,7 @@ class SchedulerHeaderView {
         subtitleView.addArrangedSubview(timeImageView)
 
         let subtitleLabel = UILabel()
-        subtitleLabel.text = "\(message.duration) min"
+        subtitleLabel.text = String(format: "SCHEDULER_DURATION_MINUTES".localize(), "\(message.duration)").withKitDigits
         subtitleLabel.font = CometChatTheme_v4.typography.text2
         subtitleLabel.adjustsFontForContentSizeCategory = true
         subtitleLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -62,7 +62,8 @@ class SchedulerHeaderView {
         }
     
         let backButton = UIButton(type: .system)
-        backButton.setImage(UIImage(named: "cometchatlistbase-back", in: CometChatUIKit.bundle, with: nil)?.withRenderingMode(.alwaysTemplate), for: .normal)
+        // Flagged to flip for right to left in code, so the back arrow follows the kit's resolved direction exactly once.
+        backButton.setImage(UIImage(named: "cometchatlistbase-back", in: CometChatUIKit.bundle, with: nil)?.withRenderingMode(.alwaysTemplate).imageFlippedForRightToLeftLayoutDirection(), for: .normal)
         backButton.accessibilityLabel = "a11y_back".localize()
         backButton.tintColor = CometChatTheme_v4.palatte.primary
         backButton.imageView?.contentMode = .scaleAspectFit

@@ -184,7 +184,9 @@ extension URL {
 }
 
 extension UIViewController {
-    func showAlert(message: String? = nil, error: Error? = nil) {
+    /// `overlay` is the direction of the kit component that asks for the alert; a kit screen
+    /// that shows its own alert needs none (ENG-41328).
+    func showAlert(message: String? = nil, error: Error? = nil, overlay: CometChatOverlayDirection? = nil) {
         let alertMessage = message ?? error?.localizedDescription ?? ""
         let alertController = UIAlertController(
             title: "ERROR".localize(),
@@ -199,9 +201,10 @@ extension UIViewController {
             })
         )
         alertController.view.tintColor = CometChatTheme_v4.palatte.primary
+        let direction = overlay ?? (self as? CometChatLayoutDirectionHost)?.kitOverlayDirection
         DispatchQueue.main.async { [weak self] in
             guard let this = self else { return }
-            this.present(alertController, animated: true, completion: nil)
+            CometChatLayoutDirectionStore.present(alertController, from: this, overlay: direction, animated: true)
         }
     }
 }

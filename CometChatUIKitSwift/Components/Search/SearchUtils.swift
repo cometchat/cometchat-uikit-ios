@@ -23,7 +23,8 @@ public class SearchUtils {
         let tailView = UIView().withoutAutoresizingMaskConstraints()
         
         let dateLabel = CometChatDate().withoutAutoresizingMaskConstraints()
-        dateLabel.textAlignment = .right
+        dateLabel.textAlignment = .natural
+        dateLabel.alignedToEnd = true // trailing timestamp: end edge in either direction (ENG-57144)
         dateLabel.dateTimeFormatter = dateTimeFormatter
         if let datePattern = datePattern, !datePattern.isEmpty {
             dateLabel.text = datePattern
@@ -57,7 +58,8 @@ public class SearchUtils {
         let tailView = UIView().withoutAutoresizingMaskConstraints()
         
         let dateLabel = CometChatDate().withoutAutoresizingMaskConstraints()
-        dateLabel.textAlignment = .right
+        dateLabel.textAlignment = .natural
+        dateLabel.alignedToEnd = true // trailing timestamp: end edge in either direction (ENG-57144)
         dateLabel.dateTimeFormatter = dateTimeFormatter
         if let datePattern = datePattern, !datePattern.isEmpty {
             dateLabel.text = datePattern
@@ -107,7 +109,7 @@ public class SearchUtils {
         if conversation.lastMessage?.receiverType == .user {
             typing.text = ConversationConstants.typingText
         } else {
-            typing.text = (typingIndicator?.sender?.name ?? "") + " " + ConversationConstants.isTyping
+            typing.text = (typingIndicator?.sender?.name ?? "").bidiIsolated + " " + ConversationConstants.isTyping
         }
         typing.heightAnchor.constraint(equalToConstant: searchStyle.listItemSubTitleFont.lineHeight).isActive = true
                 
@@ -159,6 +161,9 @@ public class SearchUtils {
         } else {
             lastMessage.attributedText = formattedContent
         }
+        // Mark the label so CometChatListItem mirrors a direction-flagged call icon in the kit's RTL (as the Conversations row does);
+        // without it the icon draws unmirrored in an English app with kit RTL.
+        markFlaggedAttachments(of: lastMessage.attributedText, on: lastMessage)
         
         if let lastMessage = conversation.lastMessage, lastMessage.parentMessageId != 0 {
             subTitleImage.image = UIImage(
@@ -245,7 +250,7 @@ public class SearchUtils {
                 .foregroundColor: searchStyle.listItemSubTitleTextColor
             ]
             attributedText.append(
-                NSAttributedString(string: "\(senderName): ", attributes: senderAttributes)
+                NSAttributedString(string: "\(senderName.bidiIsolated): ", attributes: senderAttributes)
             )
         }
 

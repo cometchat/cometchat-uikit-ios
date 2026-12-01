@@ -346,6 +346,12 @@ public class CometChatAIStreamService {
     
     // ---------------------------
     // Utility
+    /// True while any run has both a queue and a bound controller (a stream being shown).
+    func hasActiveStream() -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        return eventQueues.keys.contains { controllers[$0] != nil }
+    }
+
     /// Run ids whose queue-completion callback is `callback`, read under the lock: the
     /// dictionary is written from SDK listener threads.
     func runIds(withCompletionCallback callback: AnyObject) -> Set<Int> {

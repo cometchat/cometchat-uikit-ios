@@ -10,6 +10,16 @@ import CometChatSDK
 /// A custom view that represents a "Message Deleted" bubble in the CometChat messaging interface.
 /// This bubble displays a message and an icon indicating that a message was deleted.
 public class CometChatDeleteBubble: UIView {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Applies the component's (or the global) direction to this view and its subviews.
+    public override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     
     /// The style configuration for the delete bubble, allowing customization of its appearance.
     public var style = DeleteBubbleStyle()

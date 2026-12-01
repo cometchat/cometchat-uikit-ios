@@ -91,15 +91,21 @@ public class CometChatButton: VerticalButton {
 }
 
 public class VerticalButton: UIButton {
-    
+
+    /// Layout direction state (ENG-41453): a base view, so it never has its own setting.
+    /// Used on its own it follows the global direction instead of staying left-to-right.
+    let kitDirection = CometChatLayoutDirectionState()
+
     public var makeTextVerticallyAligned = false
     
     public override func awakeFromNib() {
         super.awakeFromNib()
-        self.contentHorizontalAlignment = .left
+        // .leading, not .left: in RTL the content must start at the right (start) edge.
+        self.contentHorizontalAlignment = .leading
     }
     
     public override func layoutSubviews() {
+        kitApplyLayoutDirection()
         super.layoutSubviews()
         if makeTextVerticallyAligned == true {
             centerButtonImageAndTitle()
@@ -110,7 +116,17 @@ public class VerticalButton: UIButton {
         let titleSize = self.titleLabel?.frame.size ?? .zero
         let imageSize = self.imageView?.frame.size  ?? .zero
         let spacing: CGFloat = 6.0
-        self.imageEdgeInsets = UIEdgeInsets(top: -(titleSize.height + spacing),left: 0, bottom: 5, right:  -titleSize.width)
-        self.titleEdgeInsets = UIEdgeInsets(top: 0, left: -imageSize.width, bottom: -(imageSize.height + spacing), right: 0)
+        // UIButton's edge insets are absolute (left/right) and don't flip with the layout direction.
+        // In RTL the image sits right of the title, so the horizontal offsets swap sides; without
+        // that the icon is pushed off the button and the title leaves the centre.
+        let isRTL = effectiveUserInterfaceLayoutDirection == .rightToLeft
+        self.imageEdgeInsets = UIEdgeInsets(top: -(titleSize.height + spacing),
+                                            left: isRTL ? -titleSize.width : 0,
+                                            bottom: 5,
+                                            right: isRTL ? 0 : -titleSize.width)
+        self.titleEdgeInsets = UIEdgeInsets(top: 0,
+                                            left: isRTL ? 0 : -imageSize.width,
+                                            bottom: -(imageSize.height + spacing),
+                                            right: isRTL ? -imageSize.width : 0)
     }
 }

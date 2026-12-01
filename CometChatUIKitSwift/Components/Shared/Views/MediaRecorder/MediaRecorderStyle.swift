@@ -44,7 +44,8 @@ public struct MediaRecorderStyle {
         get { _sendButtonImageTintColor ?? CometChatTheme.iconColorHighlight }
         set { _sendButtonImageTintColor = newValue }
     }
-    public var sendButtonImage: UIImage = UIImage(named: "custom-send", in: CometChatUIKit.bundle, with: nil)?.withRenderingMode(.alwaysTemplate) ?? UIImage()
+    // Flagged to flip for right to left in code (not in the asset catalog, whose "Mirrors" follows the app's trait collection, not the kit's direction), so the arrow follows the kit's resolved direction exactly once.
+    public var sendButtonImage: UIImage = UIImage(named: "custom-send", in: CometChatUIKit.bundle, with: nil)?.withRenderingMode(.alwaysTemplate).imageFlippedForRightToLeftLayoutDirection() ?? UIImage()
     public var sendButtonBorderWidth: CGFloat = 1
     public var sendButtonBorderColor: UIColor = CometChatTheme.borderColorLight
     public var sendButtonCornerRadius: CometChatCornerStyle? = nil

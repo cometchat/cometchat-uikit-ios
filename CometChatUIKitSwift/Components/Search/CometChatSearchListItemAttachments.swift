@@ -10,6 +10,9 @@ import UIKit
 import CometChatSDK
 
 final class CometChatSearchListItemAttachments: UITableViewCell {
+    /// Layout direction state (ENG-41328); the cell takes the direction of the list it sits in.
+    let kitDirection = CometChatLayoutDirectionState()
+
     static let identifier = "CometChatSearchListItemAttachments"
     
     var user: User?
@@ -86,6 +89,13 @@ final class CometChatSearchListItemAttachments: UITableViewCell {
         ])
     }
     
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // Rows are created on dequeue and scrolled in without a parent layout pass.
+        kitApplyLayoutDirection()
+        CometChatSearchListItemImageVideo.applyBaseDirection(to: subtitleLabel)
+    }
+
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
     
     // MARK: - Configure
@@ -134,7 +144,7 @@ final class CometChatSearchListItemAttachments: UITableViewCell {
     private func configureMediaMessage(_ message: MediaMessage, localURL: URL? = nil) {
         let attachments = message.attachments ?? []
         guard let firstAttachment = attachments.first ?? message.attachment else { return }
-        let isLoggedInUser = message.sender?.uid == CometChat.getLoggedInUser()?.uid
+        let isLoggedInUser = LoggedInUserInformation.isLoggedInUser(uid: message.sender?.uid)
 
         // Title = the CHAT name (group name, or the peer in a 1:1).
         if message.receiverType == .group {
@@ -151,21 +161,22 @@ final class CometChatSearchListItemAttachments: UITableViewCell {
         let isAudio = message.messageType == .audio
         let caption = (message.caption ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let countKey = isAudio ? "search_audios_count" : "search_files_count"
-        let countText = attachments.count > 1 ? String(format: countKey.localize(), "\(attachments.count)") : ""
+        let countText = attachments.count > 1 ? String(format: countKey.localize(), CometChatLocalize.isolatedNumber(attachments.count)) : ""
         let summary: String
         switch (caption.isEmpty, countText.isEmpty) {
         case (false, false): summary = "\(caption) · \(countText)"
         case (true, false):  summary = countText
         case (false, true):  summary = caption
-        case (true, true):   summary = firstAttachment.fileName
+        case (true, true):   summary = firstAttachment.fileName.bidiIsolated
         }
         subtitleLabel.attributedText = CometChatSearchListItemImageVideo.subtitleText(
-            prefix: isLoggedInUser ? "You" : (message.sender?.name ?? ""),
+            prefix: isLoggedInUser ? "YOU".localize() : (message.sender?.name ?? "").bidiIsolated,
             glyph: isAudio ? "mic" : "doc.text",
             summary: summary,
             font: subtitleLabel.font,
             color: .secondaryLabel
         )
+        CometChatSearchListItemImageVideo.applyBaseDirection(to: subtitleLabel)
 
         dateLabel.text = CometChatSearchListItemAttachments.relativeDay(from: message.sentAt)
 
@@ -204,7 +215,7 @@ final class CometChatSearchListItemAttachments: UITableViewCell {
                 titleLabel.text = (message.receiver as? Group)?.name ?? ""
             }
         } else {
-            titleLabel.text = message.sender?.uid == CometChat.getLoggedInUser()?.uid ? "You" : message.sender?.name
+            titleLabel.text = LoggedInUserInformation.isLoggedInUser(uid: message.sender?.uid) ? "YOU".localize() : message.sender?.name
         }
         
         if let linkURL = linkPreview["url"] as? String {
@@ -262,7 +273,7 @@ final class CometChatSearchListItemAttachments: UITableViewCell {
                 titleLabel.text = (message.receiver as? Group)?.name ?? ""
             }
         } else {
-            titleLabel.text = message.sender?.uid == CometChat.getLoggedInUser()?.uid ? "You" : message.sender?.name
+            titleLabel.text = LoggedInUserInformation.isLoggedInUser(uid: message.sender?.uid) ? "YOU".localize() : message.sender?.name
         }
         
         // Extract URL from message text
@@ -288,15 +299,15 @@ final class CometChatSearchListItemAttachments: UITableViewCell {
         let date = Date(timeIntervalSince1970: TimeInterval(timestamp))
         let calendar = Calendar.current
         if calendar.isDateInToday(date) {
-            let formatter = DateFormatter(); formatter.timeStyle = .short
+            let formatter = DateFormatter(); formatter.locale = CometChatLocalize.formattingLocale; formatter.timeStyle = .short
             return formatter.string(from: date)
         }
         if calendar.isDateInYesterday(date) { return "YESTERDAY".localize() }
         if let weekAgo = calendar.date(byAdding: .day, value: -7, to: Date()), date > weekAgo {
-            let formatter = DateFormatter(); formatter.dateFormat = "EEEE"
+            let formatter = DateFormatter(); formatter.locale = CometChatLocalize.formattingLocale; formatter.dateFormat = "EEEE"
             return formatter.string(from: date)
         }
-        let formatter = DateFormatter(); formatter.dateFormat = "dd/MM/yy"
+        let formatter = DateFormatter(); formatter.locale = CometChatLocalize.formattingLocale; formatter.dateFormat = "dd/MM/yy"
         return formatter.string(from: date)
     }
 
@@ -304,6 +315,7 @@ final class CometChatSearchListItemAttachments: UITableViewCell {
     private func formatDate(from timestamp: Int) -> String {
         let date = Date(timeIntervalSince1970: TimeInterval(timestamp))
         let formatter = DateFormatter()
+        formatter.locale = CometChatLocalize.formattingLocale
         formatter.dateFormat = "dd/MM/yy" // you can tweak this
         return formatter.string(from: date)
     }

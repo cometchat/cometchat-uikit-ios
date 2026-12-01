@@ -21,6 +21,10 @@ import AVFAudio
 
 @IBDesignable
 @objc public class CometChatAvatar: UIImageView {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
     
     // MARK: - Declaration of IBInspectable
     let context = UIGraphicsGetCurrentContext()
@@ -98,6 +102,7 @@ import AVFAudio
     
     
     public override func layoutSubviews() {
+        kitApplyLayoutDirection()
         setUpStyle()
         super.layoutSubviews()
     }

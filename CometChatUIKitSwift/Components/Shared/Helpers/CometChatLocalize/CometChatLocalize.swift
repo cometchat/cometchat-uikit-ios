@@ -186,3 +186,58 @@ extension String {
     }
 
 }
+
+// MARK: - Locale-aware numbers and bidi isolation (ENG-41306)
+
+extension CometChatLocalize {
+
+    /// The locale the kit formats dates, times and numbers with: the language the kit shows its
+    /// strings in (`getLocale()`). Arabic gets the Arabic-Indic numbering system explicitly,
+    /// because the system's plain `ar` locale can format with Western digits, while Arabic
+    /// strings are expected to show `٤:٥٦` rather than `4:56`.
+    static var formattingLocale: Locale {
+        let code = getLocale()
+        if Locale(identifier: code).languageCode == "ar" {
+            return Locale(identifier: code + "@numbers=arab")
+        }
+        return Locale(identifier: code)
+    }
+
+    private static let arabicIndicDigits: [Character] = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"]
+
+    /// `text` with its ASCII digits replaced by the kit locale's digits. Text without digits, and
+    /// every language that writes Western digits, comes back unchanged.
+    static func localizedDigits(_ text: String) -> String {
+        guard Locale(identifier: getLocale()).languageCode == "ar" else { return text }
+        return String(text.map { character -> Character in
+            guard let digit = character.wholeNumberValue, character.isASCII else { return character }
+            return arabicIndicDigits[digit]
+        })
+    }
+
+    /// `number` written with the kit locale's digits.
+    static func localizedNumber(_ number: Int) -> String {
+        localizedDigits(String(number))
+    }
+
+    /// A count or limit for a localized template (`"%@ photos"`): the kit locale's digits,
+    /// inside an isolate so the number keeps its own direction next to the words around it.
+    static func isolatedNumber(_ value: Any) -> String {
+        localizedDigits("\(value)").bidiIsolated
+    }
+}
+
+extension String {
+
+    /// The text inside a first-strong isolate (U+2068 ... U+2069), so a name, count or file name
+    /// inserted into a sentence keeps its own direction and doesn't reorder the words around it.
+    /// An empty string stays empty.
+    var bidiIsolated: String {
+        isEmpty ? self : "\u{2068}" + self + "\u{2069}"
+    }
+
+    /// This string with its digits in the kit locale's digits (see `CometChatLocalize.localizedDigits`).
+    var withKitDigits: String {
+        CometChatLocalize.localizedDigits(self)
+    }
+}

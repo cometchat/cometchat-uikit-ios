@@ -11,6 +11,16 @@ import CometChatSDK
 #if canImport(CometChatCallsSDK)
 
 extension UIViewController {
+
+    /// Opens the outgoing call screen in the direction of the kit screen that placed the call
+    /// (ENG-41328); any other presenter follows the app.
+    private func presentOutgoingCall(_ outgoingCall: CometChatOutgoingCall) {
+        if let host = self as? CometChatLayoutDirectionHost {
+            host.kitPresent(outgoingCall, from: self, animated: true)
+        } else {
+            present(outgoingCall, animated: true)
+        }
+    }
     
     internal func initiateDefaultAudioCall(_ call: Call, onError: ((CometChatSDK.CometChatException?) -> ())? = nil){
         CometChat.initiateCall(call: call) { call in
@@ -37,12 +47,13 @@ extension UIViewController {
                     }
                 })
                
-                self.present(outgoingCall, animated: true)
+                self.presentOutgoingCall(outgoingCall)
             }
         } onError: { error in
             onError?(error)
             DispatchQueue.main.async {
                 let confirmDialog = CometChatDialog()
+                confirmDialog.set(overlayDirection: (self as? CometChatLayoutDirectionHost)?.kitOverlayDirection)
                 confirmDialog.set(title: "SOMETHING_WENT_WRONG_ERROR".localize())
                 confirmDialog.set(confirmButtonText: "OK".localize())
                 confirmDialog.open {
@@ -76,12 +87,13 @@ extension UIViewController {
                         }
                     }
                 })
-                self.present(outgoingCall, animated: true)
+                self.presentOutgoingCall(outgoingCall)
             }
         } onError: { error in
             onError?(error)
             DispatchQueue.main.async {
                 let confirmDialog = CometChatDialog()
+                confirmDialog.set(overlayDirection: (self as? CometChatLayoutDirectionHost)?.kitOverlayDirection)
                 confirmDialog.set(title: "SOMETHING_WENT_WRONG_ERROR".localize())
                 confirmDialog.set(confirmButtonText: "OK".localize())
                 confirmDialog.open {

@@ -49,7 +49,9 @@ internal enum OfflineText {
     static func counted(_ baseKey: String, _ count: Int) -> String {
         let key = count == 1 ? "\(baseKey)_ONE" : "\(baseKey)_OTHER"
         let format = key.localize()
-        return format.contains("%d") ? String(format: format, count) : format
+        // The count in the kit locale's digits, inside an isolate, like every other count the kit shows
+        // (ENG-41306). `String(format:)` with `%d` always writes Western digits.
+        return format.replacingOccurrences(of: "%d", with: CometChatLocalize.isolatedNumber(count))
     }
 
     /// The status text key of an unsent row: queued -> "Not sent yet"; failed -> "Not sent. Tap to

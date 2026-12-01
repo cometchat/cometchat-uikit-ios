@@ -13,10 +13,14 @@ class CustomTextFiled: UIStackView {
     lazy var label: UILabel = {
         let label = UILabel()
         label.translatesAutoresizingMaskIntoConstraints = false
-        label.text = "UID"
+        label.text = "LOGIN_UID".masterLocalized()
         label.textColor = CometChatTheme.textColorPrimary
         label.font = CometChatTypography.Body.regular
-        label.widthAnchor.constraint(equalToConstant: 100).isActive = true
+        // At least 100pt so the field lines up, wider when the language needs it: a fixed
+        // width cut the Arabic "معرّف المستخدم" off.
+        label.widthAnchor.constraint(greaterThanOrEqualToConstant: 100).isActive = true
+        label.setContentHuggingPriority(.required, for: .horizontal)
+        label.setContentCompressionResistancePriority(.required, for: .horizontal)
         return label
     }()
     
@@ -40,7 +44,7 @@ class CustomTextFiled: UIStackView {
     func buildUI() {
         self.spacing = 0
         self.axis = .horizontal
-        self.distribution = .fillProportionally
+        self.distribution = .fill
         self.heightAnchor.constraint(equalToConstant: 44).isActive = true
         
         let bottomBorderView = UIView()

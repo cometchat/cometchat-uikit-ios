@@ -6,7 +6,7 @@ public struct UIConstants {
 }
 
 internal struct UIKitConstants {
-    static var version = "5.3.0"
+    static var version = "5.4.0"
     static var messageId = "messageId"
     static var conversationId = "conversationId"
     static var senderId = "senderId"

@@ -9,6 +9,16 @@ import Foundation
 import UIKit
 
 public class CometChatQuickView: UIStackView {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Applies the component's (or the global) direction to this view and its subviews.
+    public override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     @IBOutlet weak var contentView: UIView!
     @IBOutlet weak var sideView : UIView!
     @IBOutlet weak var titleLabel : UILabel!
@@ -33,8 +43,8 @@ public class CometChatQuickView: UIStackView {
         contentView.layer.cornerRadius = 5
         contentView.clipsToBounds = true
         sideView.layer.cornerRadius = 5
-        set(title: "Interactive Message")
-        set(subTitle: "Participant Information")
+        set(title: "INTERACTIVE_MESSAGE".localize())
+        set(subTitle: "PARTICIPANT_INFORMATION".localize())
         set(titleFont: style.titleFont)
         set(titleColor: style.titleColor)
         set(subTitleFont: style.subtitleFont)

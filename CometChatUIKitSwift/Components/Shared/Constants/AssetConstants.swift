@@ -19,8 +19,10 @@ public struct AssetConstants {
     static let markAsUnread = UIImage(systemName: "message.badge")?.withRenderingMode(.alwaysTemplate)
     static let translate = UIImage(named: "translate-icon", in: CometChatUIKit.bundle, compatibleWith: nil)?.withRenderingMode(.alwaysTemplate)
     static let messageInfo = UIImage(systemName: "info.circle")?.withRenderingMode(.alwaysTemplate)
-    static let reply = UIImage(systemName: "arrowshape.turn.up.left")?.withRenderingMode(.alwaysTemplate)
-    static let thread = UIImage(systemName: "arrow.turn.down.right")?.withRenderingMode(.alwaysTemplate)
+    // Directional: flagged so the reply arrow follows the kit's resolved direction (see CometChatLayoutDirection).
+    static let reply = UIImage(systemName: "arrowshape.turn.up.left")?.withRenderingMode(.alwaysTemplate).imageFlippedForRightToLeftLayoutDirection()
+    // Directional: flagged so the thread arrow mirrors in RTL like the reply arrow above.
+    static let thread = UIImage(systemName: "arrow.turn.down.right")?.withRenderingMode(.alwaysTemplate).imageFlippedForRightToLeftLayoutDirection()
     static let privately = UIImage(named: "send-message-in-private", in: CometChatUIKit.bundle, compatibleWith: nil)?.withRenderingMode(.alwaysTemplate)
     static let pinMessage = UIImage(systemName: "pin")?.withRenderingMode(.alwaysTemplate)
     static let unpinMessage = UIImage(systemName: "pin.slash")?.withRenderingMode(.alwaysTemplate)

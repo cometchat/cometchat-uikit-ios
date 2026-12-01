@@ -18,7 +18,9 @@ enum AudioRecodingState {
 }
 
 public class CometChatMediaRecorder: UIViewController, PanModalPresentable {
-    
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
     var panScrollable: UIScrollView?
         
     private lazy var backView: UIView = {
@@ -95,7 +97,7 @@ public class CometChatMediaRecorder: UIViewController, PanModalPresentable {
     private lazy var audioTimerLabel: UILabel = {
         let label = UILabel().withoutAutoresizingMaskConstraints()
         label.textAlignment = .center
-        label.text = "00:00:00"
+        label.text = "00:00:00".withKitDigits
         label.font = UIFont.systemFont(ofSize: 16) // Customize font size
         label.adjustsFontForContentSizeCategory = true
         return label
@@ -150,6 +152,15 @@ public class CometChatMediaRecorder: UIViewController, PanModalPresentable {
         setupRecorder()
     }
     
+    public override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        // The delete / record / stop row and the Preview row (delete / send / re-record) mirror
+        // with the recorder, as the RTL design does (ENG-57461): delete at the right, and the send
+        // arrow points left. The preview audio player stays LTR (ENG-41307). Pushed each pass
+        // because the row's buttons change with the recording state.
+        kitApplyLayoutDirection()
+    }
+
     public override func viewDidLoad() {
         super.viewDidLoad()
         buildUI()
@@ -368,7 +379,7 @@ public class CometChatMediaRecorder: UIViewController, PanModalPresentable {
         totalSecond += 1
         
         // Format time as hh:mm:ss
-        let formattedTime = String(format: "%02d:%02d:%02d", hours, minutes, seconds)
+        let formattedTime = String(format: "%02d:%02d:%02d", hours, minutes, seconds).withKitDigits
         
         // Update the timer label only if not paused
         if currentState != .paused {
@@ -394,19 +405,19 @@ public class CometChatMediaRecorder: UIViewController, PanModalPresentable {
     }
     
     func showPermissionDeniedAlert() {
-        let alert = UIAlertController(title: "Permission Denied",
-                                      message: "You need to enable audio recording permissions in Settings.",
+        let alert = UIAlertController(title: "PERMISSION_DENIED".localize(),
+                                      message: "AUDIO_RECORDING_PERMISSION_MESSAGE".localize(),
                                       preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Settings", style: .default, handler: { _ in
+        alert.addAction(UIAlertAction(title: "SETTINGS".localize(), style: .default, handler: { _ in
             guard let settingsUrl = URL(string: UIApplication.openSettingsURLString) else { return }
             if UIApplication.shared.canOpenURL(settingsUrl) {
                 UIApplication.shared.open(settingsUrl)
             }
         }))
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel, handler: { _ in
+        alert.addAction(UIAlertAction(title: "CANCEL".localize(), style: .cancel, handler: { _ in
             self.dismiss(animated: true)
         }))
-        present(alert, animated: true, completion: nil)
+        kitPresent(alert, from: self, animated: true)
     }
     
     @objc func didAudioNoteStartPressed() {
@@ -487,7 +498,7 @@ public class CometChatMediaRecorder: UIViewController, PanModalPresentable {
     }
     
     @objc func didAudioNoteReRecordPressed(_ sender: UIButton) {
-        audioTimerLabel.text = "00:00:00"
+        audioTimerLabel.text = "00:00:00".withKitDigits
 //        mediaRecorderBackView.stopAnimation()
         do {
             try audioViewModel.resetRecording()

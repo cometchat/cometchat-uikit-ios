@@ -9,6 +9,10 @@ import UIKit
 import CometChatSDK
 
 public class CometChatNewMessageIndicator: UIStackView {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
     
     //MARK: - Declaration of Outlets
     public lazy var title: UILabel = {
@@ -42,7 +46,7 @@ public class CometChatNewMessageIndicator: UIStackView {
     @discardableResult
     public func set(count : Int) -> Self {
         self.count = count
-        title.text = count > 999 ? "999+" : "\(count)"
+        title.text = count > 999 ? "999+".withKitDigits : CometChatLocalize.localizedNumber(count)
         return self
     }
     
@@ -74,6 +78,7 @@ public class CometChatNewMessageIndicator: UIStackView {
     }
     
     public override func layoutSubviews() {
+        kitApplyLayoutDirection()
         super.layoutSubviews()
 
         let minSide = min(bounds.width, bounds.height)

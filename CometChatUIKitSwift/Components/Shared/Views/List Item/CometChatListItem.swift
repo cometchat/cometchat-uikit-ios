@@ -8,6 +8,9 @@
 import UIKit
 
 open class CometChatListItem: UITableViewCell {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
 
     // Lazy properties
     public lazy var statusIndicator: CometChatStatusIndicator = {
@@ -244,6 +247,10 @@ open class CometChatListItem: UITableViewCell {
     }
     
     open override func layoutSubviews() {
+        // A cell is created on dequeue, so it takes its direction from the table it sits in.
+        kitApplyLayoutDirection()
+        // A flagged icon in a subtitle's text attachment is mirrored here, once the row's direction is known.
+        if !subTitleView.isHidden { mirrorFlaggedAttachments(in: subTitleView) }
         super.layoutSubviews()
         self.background.roundViewCorners(corner: style.listItemCornerRadius)
     }

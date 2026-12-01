@@ -411,15 +411,17 @@ open class NotificationFeedViewModel: NSObject, NotificationFeedViewModelProtoco
     
     private func timestampLabel(for date: Date, calendar: Calendar) -> String {
         if calendar.isDateInToday(date) {
-            return "Today"
+            return "TODAY".localize()
         } else if calendar.isDateInYesterday(date) {
-            return "Yesterday"
+            return "YESTERDAY".localize()
         } else if isDateInThisWeek(date, calendar: calendar) {
             let formatter = DateFormatter()
+            formatter.locale = CometChatLocalize.formattingLocale
             formatter.dateFormat = "EEEE"
             return formatter.string(from: date)
         } else {
             let formatter = DateFormatter()
+            formatter.locale = CometChatLocalize.formattingLocale
             formatter.dateStyle = .medium
             formatter.timeStyle = .none
             return formatter.string(from: date)
@@ -447,7 +449,7 @@ open class NotificationFeedViewModel: NSObject, NotificationFeedViewModelProtoco
         let sevenDays = 7 * day
         
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: CometChatLocalize.getLocale())
+        formatter.locale = CometChatLocalize.formattingLocale
         
         if secondsAgo < day {
             // Today — show time (e.g., "2:35 PM")

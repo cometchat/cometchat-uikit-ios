@@ -9,6 +9,16 @@ import Foundation
 import UIKit
 
 public class CometChatTimeSlotSelector: UIStackView {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Applies the component's (or the global) direction to this view and its subviews.
+    public override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     
     private(set) var style = TimeSlotSelectorStyle()
     private(set) var isTableViewUpdating: ((_: Bool) -> ())?
@@ -97,6 +107,7 @@ public class CometChatTimeSlotSelector: UIStackView {
         let dateLabel = UILabel()
         let dateFormatter = DateFormatter()
         dateFormatter.dateFormat = "dd MMMM yyyy, EEE"
+        dateFormatter.locale = CometChatLocalize.formattingLocale // month and digits follow the kit language, not the device
         dateLabel.text = dateFormatter.string(from: date ?? Date())
         dateLabel.textColor = CometChatTheme_v4.palatte.accent800
         dateLabel.font = CometChatTheme_v4.typography.text1
@@ -209,6 +220,7 @@ public class CometChatTimeSlotSelector: UIStackView {
             noSlotsAvailableLabel.textAlignment = .center
             let dateFormatter = DateFormatter()
             dateFormatter.dateFormat = "dd MMMM yyyy"
+            dateFormatter.locale = CometChatLocalize.formattingLocale // not shown today; keeps a future use on the kit language
             noSlotsAvailableLabel.text = "NO_TIME_SLOTS_AVAILABLE_FOR_THIS_DAY".localize()
             errorContainerView.addSubview(noSlotsAvailableLabel)
             noSlotsAvailableLabel.leadingAnchor.constraint(equalTo: errorContainerView.leadingAnchor).isActive = true

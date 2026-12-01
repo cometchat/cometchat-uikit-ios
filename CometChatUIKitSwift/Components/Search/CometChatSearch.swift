@@ -26,6 +26,10 @@ import CometChatSDK
 
 
 open class CometChatSearch: UIViewController {
+
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
     
     public var searchScopes: [SearchScope] = [.conversations, .messages]
     var originalScopes: [SearchScope] = [.conversations, .messages]
@@ -247,14 +251,20 @@ open class CometChatSearch: UIViewController {
      func setupSearchController() {
         searchController = UISearchController(searchResultsController: nil)
         searchController.searchResultsUpdater = self
+        // The cancel button is created when editing begins; retitle it then. An observer (not
+        // the search bar's delegate) keeps UISearchController's own wiring and the public
+        // conformances untouched. A selector-based observer is removed when the screen goes.
+        NotificationCenter.default.addObserver(self, selector: #selector(searchFieldDidBeginEditing),
+                                               name: UITextField.textDidBeginEditingNotification,
+                                               object: searchController.searchBar.searchTextField)
          if #available(iOS 16.0, *) {
              self.navigationItem.preferredSearchBarPlacement = .stacked
          }
         searchController.obscuresBackgroundDuringPresentation = false
         if let user = user {
-            searchController.searchBar.placeholder = String(format: "search_placeholder_user".localize(), user.name ?? "")
+            searchController.searchBar.placeholder = String(format: "search_placeholder_user".localize(), (user.name ?? "").bidiIsolated)
         } else if let group = group {
-            searchController.searchBar.placeholder = String(format: "search_placeholder_group".localize(), group.name ?? "")
+            searchController.searchBar.placeholder = String(format: "search_placeholder_group".localize(), (group.name ?? "").bidiIsolated)
         } else{
             searchController.searchBar.placeholder = "SEARCH".localize()
         }
@@ -271,9 +281,16 @@ open class CometChatSearch: UIViewController {
     private static let connectionListenerId = "search-sdk-listener"
 
     open override func viewDidLayoutSubviews() {
+        kitApplyLayoutDirection()
         updateCollectionViewHeight()
     }
     
+    @objc private func searchFieldDidBeginEditing() {
+        DispatchQueue.main.async { [weak self] in
+            self?.searchController.searchBar.applyKitCancelTitle()
+        }
+    }
+
      func updateCollectionViewHeight() {
         heightConstraint.constant = filterCollectionView.collectionViewLayout.collectionViewContentSize.height + 27
     }
@@ -811,7 +828,7 @@ extension CometChatSearch: UITableViewDataSource, UITableViewDelegate {
                             ? ((message.receiver as? User)?.name ?? "")
                             : (message.sender?.name ?? "")
                     }
-                    let senderPrefix = isLoggedInUser ? "You" : (message.sender?.name ?? "")
+                    let senderPrefix = isLoggedInUser ? "YOU".localize() : (message.sender?.name ?? "").bidiIsolated
 
                     let media = message as? MediaMessage
                     let attachments = media?.attachments ?? []
@@ -827,9 +844,9 @@ extension CometChatSearch: UITableViewDataSource, UITableViewDelegate {
                     } else {
                         let count = max(attachments.count, 1)
                         if isVideo {
-                            summary = count == 1 ? "search_videos_one".localize() : String(format: "search_videos_count".localize(), "\(count)")
+                            summary = count == 1 ? "search_videos_one".localize() : String(format: "search_videos_count".localize(), CometChatLocalize.isolatedNumber(count))
                         } else {
-                            summary = count == 1 ? "search_images_one".localize() : String(format: "search_images_count".localize(), "\(count)")
+                            summary = count == 1 ? "search_images_one".localize() : String(format: "search_images_count".localize(), CometChatLocalize.isolatedNumber(count))
                         }
                     }
                     let extraCount = max(0, attachments.count - 1)

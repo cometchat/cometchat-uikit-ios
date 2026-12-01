@@ -52,7 +52,7 @@ public class MessagesDataSource: DataSource {
     }
     
     public func getMarkAsUnreadOption(controller: UIViewController?) -> CometChatMessageOption {
-        return CometChatMessageOption(id: MessageOptionConstants.markMessageAsUnread, title: "Mark as Unread".localize(), icon: AssetConstants.markAsUnread)
+        return CometChatMessageOption(id: MessageOptionConstants.markMessageAsUnread, title: "MARK_AS_UNREAD".localize(), icon: AssetConstants.markAsUnread)
     }
     
     public func getMessagePrivatelyOption(controller: UIViewController?) -> CometChatMessageOption {
@@ -580,7 +580,7 @@ public class MessagesDataSource: DataSource {
 
         let mediaItems = bubble.mediaAttachments
         let messageId = message.id
-        bubble.onMediaTap = { [weak controller] index, _ in
+        bubble.onMediaTap = { [weak controller, weak bubble] index, _ in
             guard let controller = controller, !mediaItems.isEmpty else { return }
             // Every tile — including a broken one (kind mismatch the viewer can't
             // render) — opens the fullscreen viewer at its index. A broken page shows
@@ -588,7 +588,12 @@ public class MessagesDataSource: DataSource {
             // tapping and sliding stay consistent.
             let viewer = CometChatMediaViewer(mediaItems: mediaItems, startIndex: index)
             viewer.messageId = messageId
-            controller.present(viewer, animated: true)
+            // Opens in the direction of the list the bubble sits in, not the app's.
+            if let host = bubble?.kitEnclosingHost {
+                host.kitPresent(viewer, from: controller, animated: true)
+            } else {
+                controller.present(viewer, animated: true)
+            }
         }
         return bubble
     }
@@ -838,18 +843,18 @@ public class MessagesDataSource: DataSource {
         let count = attachments.count
         let mimes = attachments.map { $0.fileMimeType.lowercased() }
         if mimes.allSatisfy({ $0.hasPrefix("image/") }) {
-            return String(format: "preview_photos_count".localize(), "\(count)")
+            return String(format: "preview_photos_count".localize(), CometChatLocalize.isolatedNumber(count))
         }
         if mimes.allSatisfy({ $0.hasPrefix("video/") }) {
-            return String(format: "preview_videos_count".localize(), "\(count)")
+            return String(format: "preview_videos_count".localize(), CometChatLocalize.isolatedNumber(count))
         }
         if mimes.allSatisfy({ $0.hasPrefix("audio/") }) {
-            return String(format: "preview_audios_count".localize(), "\(count)")
+            return String(format: "preview_audios_count".localize(), CometChatLocalize.isolatedNumber(count))
         }
         if mimes.allSatisfy({ !$0.hasPrefix("image/") && !$0.hasPrefix("video/") && !$0.hasPrefix("audio/") }) {
-            return String(format: "preview_files_count".localize(), "\(count)")
+            return String(format: "preview_files_count".localize(), CometChatLocalize.isolatedNumber(count))
         }
-        return String(format: "attachment_count".localize(), "\(count)")
+        return String(format: "attachment_count".localize(), CometChatLocalize.isolatedNumber(count))
     }
 
     public func getMessageTypeToSubtitle(messageType: String, controller: UIViewController) -> String? {
@@ -1505,9 +1510,9 @@ public class MessagesDataSource: DataSource {
                     break
                 case .card:
                     if let cardMessage = currentMessage as? CometChatSDK.CardMessage {
-                        lastMessage = cardMessage.getText() ?? "Card Message"
+                        lastMessage = cardMessage.getText() ?? "card_message_fallback".localize()
                     } else {
-                        lastMessage = "Card Message"
+                        lastMessage = "card_message_fallback".localize()
                     }
                 case .agentic:
                     // AI agent response — show truncated text or fallback label
@@ -1537,7 +1542,7 @@ public class MessagesDataSource: DataSource {
                 )
             } else {
                 prefixString = NSMutableAttributedString(
-                    string: (currentMessage.sender?.name ?? "") + ": ",
+                    string: (currentMessage.sender?.name ?? "").bidiIsolated + ": ",
                     attributes: [.font: CometChatTypography.Body.bold, .foregroundColor: additionalConfiguration.conversationsStyle.listItemSubTitleTextColor]
                 )
             }
@@ -1611,23 +1616,23 @@ extension CometChatUIKit {
                 switch action {
                 case .joined:
                     if let user = (actionMessage.actionBy as? User)?.name {
-                        return user + " " + "JOINED".localize()
+                        return user.bidiIsolated + " " + "JOINED".localize()
                     }
                 case .left:
                     if let user = (actionMessage.actionBy as? User)?.name {
-                        return user + " " + "LEFT".localize()
+                        return user.bidiIsolated + " " + "LEFT".localize()
                     }
                 case .kicked:
                     if let actionBy = (actionMessage.actionBy as? User)?.name,let actionOn = (actionMessage.actionOn as? User)?.name  {
-                        return actionBy + " " + "KICKED".localize() +  " " + actionOn
+                        return actionBy.bidiIsolated + " " + "KICKED".localize() +  " " + actionOn.bidiIsolated
                     }
                 case .banned:
                     if let actionBy = (actionMessage.actionBy as? User)?.name,let actionOn = (actionMessage.actionOn as? User)?.name  {
-                        return actionBy + " " + "BANNED".localize() +  " " + actionOn
+                        return actionBy.bidiIsolated + " " + "BANNED".localize() +  " " + actionOn.bidiIsolated
                     }
                 case .unbanned:
                     if let actionBy = (actionMessage.actionBy as? User)?.name,let actionOn = (actionMessage.actionOn as? User)?.name  {
-                        return actionBy + " " + "UNBANNED".localize() +  " " + actionOn
+                        return actionBy.bidiIsolated + " " + "UNBANNED".localize() +  " " + actionOn.bidiIsolated
                     }
                 case .scopeChanged:
                     if let actionBy = (actionMessage.actionBy as? User)?.name,let actionOn = (actionMessage.actionOn as? User)?.name{
@@ -1636,13 +1641,13 @@ extension CometChatUIKit {
                             
                         case .admin:
                             let admin = "ADMIN".localize()
-                            return actionBy + " " + "MADE".localize() + " \(actionOn) \(admin)"
+                            return actionBy.bidiIsolated + " " + "MADE".localize() + " \(actionOn.bidiIsolated) \(admin)"
                         case .moderator:
                             let moderator = "MODERATOR".localize()
-                            return actionBy + " " + "MADE".localize() + " \(actionOn) \(moderator)"
+                            return actionBy.bidiIsolated + " " + "MADE".localize() + " \(actionOn.bidiIsolated) \(moderator)"
                         case .participant:
                             let participant = "PARTICIPANT".localize()
-                            return actionBy + " " + "MADE".localize() + " \(actionOn) \(participant)"
+                            return actionBy.bidiIsolated + " " + "MADE".localize() + " \(actionOn.bidiIsolated) \(participant)"
                         @unknown default:
                             break
                         }
@@ -1655,7 +1660,7 @@ extension CometChatUIKit {
                 case .added:
                     if let actionBy = (actionMessage.actionBy as? User)?.name,
                         let actionOn = (actionMessage.actionOn as? User)?.name {
-                        return actionBy + " " + "ADDED".localize() +  " " + actionOn
+                        return actionBy.bidiIsolated + " " + "ADDED".localize() +  " " + actionOn.bidiIsolated
                     }
                 @unknown default:
                     return "ACTION_MESSAGE".localize()

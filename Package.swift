@@ -44,8 +44,8 @@ let package = Package(
     targets: [
         .binaryTarget(
             name: "CometChatUIKitSwift",
-            url: "https://dl.cloudsmith.io/public/cometchat/cometchat/raw/versions/5.3.0/CometChatUIKitSwift_5.3.0.xcframework.zip",
-            checksum: "96cf5100cbb5ae24c6168b2f8e8818d6192a94852189b62431036f334b7f82ef"
+            url: "https://dl.cloudsmith.io/public/cometchat/cometchat/raw/versions/5.4.0/CometChatUIKitSwift_5.4.0.xcframework.zip",
+            checksum: "3d311da2b9ef3f733583e9703f98b598e2ac50e622e320736a253036fe1ea63c"
         ),
         .target(
             name: "CometChatUIKitSwiftDependencies",

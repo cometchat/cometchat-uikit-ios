@@ -65,7 +65,7 @@ class AddMembersViewModel : AddMembersViewModelProtocol {
                 if !successfullyAddedMembers.isEmpty {
                     this.isMembersAdded?(actionMessages, members, this.group, loggedInUser)
                 } else {
-                    this.unableToAddMember?("Unable to add members.") // Customize message if needed
+                    this.unableToAddMember?("ADD_MEMBERS_FAILED".masterLocalized())
                 }
 
             }

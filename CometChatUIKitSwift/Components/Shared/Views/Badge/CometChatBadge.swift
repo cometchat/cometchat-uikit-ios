@@ -19,6 +19,10 @@ import CometChatSDK
 /*  ----------------------------------------------------------------------------------------- */
 
 @objc @IBDesignable public final class CometChatBadge: UILabel {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
     
     public static var style = BadgeStyle() // global styling
     public lazy var style = CometChatBadge.style // component level styling
@@ -29,7 +33,11 @@ import CometChatSDK
                                        right: CometChatSpacing.Padding.p1)
     
     var getCount: Int {
-        return Int(self.text ?? "0") ?? 0
+        // The text is in the kit locale's digits ("٣" in Arabic), which Int() does not parse.
+        let western = String((self.text ?? "0").map { character -> Character in
+            character.wholeNumberValue.flatMap { String($0).first } ?? character
+        })
+        return Int(western) ?? 0
     }
     
     // MARK: - Initialization
@@ -70,6 +78,7 @@ import CometChatSDK
     }
     
     public override func layoutSubviews() {
+        kitApplyLayoutDirection()
         super.layoutSubviews()
         updateAppearance()
     }
@@ -100,10 +109,10 @@ import CometChatSDK
         switch count {
         case 1..<999:
             self.isHidden = false
-            self.text = "\(count)"
+            self.text = CometChatLocalize.localizedNumber(count)
         case 999...:
             self.isHidden = false
-            self.text = "999+"
+            self.text = "999+".withKitDigits
         default:
             self.isHidden = true
         }

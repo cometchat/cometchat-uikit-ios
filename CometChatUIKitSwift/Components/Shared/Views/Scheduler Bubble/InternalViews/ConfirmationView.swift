@@ -80,6 +80,7 @@ class ConfirmationView: UIView {
         //adding formatted date 
         let dateFormatter = DateFormatter()
         dateFormatter.dateFormat = "EEEE, dd MMMM yyyy"
+        dateFormatter.locale = CometChatLocalize.formattingLocale // month and digits follow the kit language, not the device
         middelView.addArrangedSubview(getMiddelStackView(text: "\(timeSlot?.startTime.to12HFormattedTime() ?? ""), \(dateFormatter.string(from: date ?? Date()))", iconName: "calendar"))
         
         middelView.addArrangedSubview(getMiddelStackView(text: "\(TimeZone.current.getFullForm())", iconName: "time-zone-earth"))

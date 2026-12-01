@@ -25,7 +25,19 @@ public class CometChatDialog {
     private var cancelButtonTextColor: UIColor? = CometChatTheme_v4.palatte.primary
     private var cancelButtonTextFont: UIFont? = CometChatTheme_v4.typography.text1
     
+    /// Direction of the kit component that opens this dialog (ENG-41328). `nil` means no
+    /// component is opening it, so it follows the app.
+    var overlayDirection: CometChatOverlayDirection?
+
     public init() {}
+
+    /// Opens the dialog in the direction of the kit component that shows it. Without this a
+    /// dialog opened from an overridden component would follow the app instead.
+    @discardableResult
+    func set(overlayDirection: CometChatOverlayDirection?) -> Self {
+        self.overlayDirection = overlayDirection
+        return self
+    }
     
     @discardableResult
     public func set(messageText: String) -> Self {
@@ -111,7 +123,7 @@ public class CometChatDialog {
         // weak capture let it be freed before the async block ran, so nothing appeared.
         DispatchQueue.main.async {
             let alert = self.makeAlert(onConfirm: onConfirm, onCancel: onCancel, skipEmptyButtons: false)
-            CometChatDialog.topMostViewController()?.present(alert, animated: true)
+            self.show(alert)
         }
         return self
     }
@@ -120,7 +132,7 @@ public class CometChatDialog {
     public func open(onConfirm: @escaping () -> ()) -> Self {
         DispatchQueue.main.async {
             let alert = self.makeAlert(onConfirm: onConfirm, onCancel: nil, skipEmptyButtons: true)
-            CometChatDialog.topMostViewController()?.present(alert, animated: true)
+            self.show(alert)
         }
         return self
     }
@@ -129,9 +141,14 @@ public class CometChatDialog {
     public func open() -> Self {
         DispatchQueue.main.async {
             let alert = self.makeAlert(onConfirm: nil, onCancel: nil, skipEmptyButtons: true)
-            CometChatDialog.topMostViewController()?.present(alert, animated: true)
+            self.show(alert)
         }
         return self
+    }
+
+    /// Presents `alert` (by default on the top-most controller) in the opener's direction.
+    func show(_ alert: UIAlertController, on presenter: UIViewController? = CometChatDialog.topMostViewController()) {
+        CometChatLayoutDirectionStore.present(alert, from: presenter, overlay: overlayDirection, animated: true)
     }
 
     /// Builds the styled alert every `open` variant presents.
