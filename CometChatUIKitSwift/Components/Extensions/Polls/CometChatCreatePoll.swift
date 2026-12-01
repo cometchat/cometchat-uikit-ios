@@ -15,6 +15,15 @@ public enum CometChatPollsSection{
 }
 
 open class CometChatCreatePoll: UIViewController, UIGestureRecognizerDelegate, CometChatCreatePollOptionsDelegate, UITableViewDragDelegate {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Keeps the layout direction pushed to views added since the last pass (ENG-41328).
+    open override func viewDidLayoutSubviews() {
+        kitApplyLayoutDirection()
+        super.viewDidLayoutSubviews()
+    }
+
 
     lazy var sendButton: UIButton = {
         let button = UIButton().withoutAutoresizingMaskConstraints()
@@ -268,7 +277,7 @@ open class CometChatCreatePoll: UIViewController, UIGestureRecognizerDelegate, C
                     loadingIndicator.color = CometChatTheme.iconColorSecondary
                     loadingIndicator.startAnimating()
                     alert.view.addSubview(loadingIndicator)
-                    self.present(alert, animated: true, completion: nil)
+                    self.kitPresent(alert, from: self, animated: true)
                 }
                 
                 CometChat.callExtension(slug: ExtensionConstants.polls, type: .post, endPoint: "v2/create", body: body, onSuccess: { [weak self] _ in
@@ -284,9 +293,12 @@ open class CometChatCreatePoll: UIViewController, UIGestureRecognizerDelegate, C
                     }
                 }) { error in
                     DispatchQueue.main.async {
+                        // Read before dismissing: the retry dialog opens in this screen's direction.
+                        let overlay = self.kitOverlayDirection
                         self.dismiss(animated: true) {
                             if let error = error {
                                 let confirmDialog = CometChatDialog()
+                                confirmDialog.set(overlayDirection: overlay)
                                 confirmDialog.set(confirmButtonText: "TRY_AGAIN".localize())
                                 confirmDialog.set(cancelButtonText: "CANCEL".localize())
                                 confirmDialog.set(error: CometChatServerError.get(error: error))
@@ -377,7 +389,7 @@ open class CometChatCreatePoll: UIViewController, UIGestureRecognizerDelegate, C
         alertController.addAction(confirmAction)
         alertController.addAction(cancelAction)
 
-        present(alertController, animated: true)
+        kitPresent(alertController, from: self, animated: true)
     }
     
     open func showErrorView(errorText: String){

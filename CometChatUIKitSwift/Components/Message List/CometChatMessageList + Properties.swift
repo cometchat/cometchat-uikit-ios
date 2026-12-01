@@ -324,10 +324,10 @@ extension CometChatMessageList {
             if let presentationController = navigationController.presentationController as? UISheetPresentationController {
                 presentationController.detents = [.medium(), .large()]
                 presentationController.prefersGrabberVisible = true
-                controller?.present(navigationController, animated: true)
+                kitPresent(navigationController, from: controller, animated: true)
             }
         } else {
-            controller?.present(navigationController, animated: true)
+            kitPresent(navigationController, from: controller, animated: true)
         }
                 
         return self

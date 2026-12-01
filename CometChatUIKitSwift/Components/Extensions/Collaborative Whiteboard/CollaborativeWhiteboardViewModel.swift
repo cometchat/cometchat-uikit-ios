@@ -144,6 +144,9 @@ public class CollaborativeWhiteboardViewModel : DataSourceDecorator, CometChatMe
     }
     
     private func sentWhiteboard(user: User?, group: Group?, controller: UIViewController?) {
+        // The composer's attachment action runs in its overlay scope; keep its direction for
+        // the error dialog, which opens later from a network callback (ENG-41328).
+        let overlay = CometChatLayoutDirectionStore.overlay
         
         var body = [String: Any]()
         
@@ -166,6 +169,7 @@ public class CollaborativeWhiteboardViewModel : DataSourceDecorator, CometChatMe
                 if let error = error {
                     DispatchQueue.main.async {
                         let confirmDialog = CometChatDialog()
+                        confirmDialog.set(overlayDirection: overlay)
                         confirmDialog.set(confirmButtonText: "OK".localize())
                         confirmDialog.set(cancelButtonText: "CANCEL".localize())
                         confirmDialog.set(error: CometChatServerError.get(error: error))
@@ -186,6 +190,7 @@ public class CollaborativeWhiteboardViewModel : DataSourceDecorator, CometChatMe
                 if let error = error {
                     DispatchQueue.main.async {
                         let confirmDialog = CometChatDialog()
+                        confirmDialog.set(overlayDirection: overlay)
                         confirmDialog.set(confirmButtonText: "OK".localize())
                         confirmDialog.set(cancelButtonText: "CANCEL".localize())
                         confirmDialog.set(error: CometChatServerError.get(error: error))

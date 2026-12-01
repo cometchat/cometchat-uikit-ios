@@ -10,10 +10,22 @@ import UIKit
 import CometChatSDK
 
 class AIAssistantChatHistoryCell: UITableViewCell {
+    /// Layout direction state (ENG-41328); the cell takes the direction of the component it sits in.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // Rows are created on dequeue and scrolled in without a parent layout pass.
+        kitApplyLayoutDirection()
+    }
+
     static let identifier = "AIAssistantChatHistoryCell"
 
+    // The preview is the user's own prompt, so it follows its own language like a text bubble
+    // (ENG-57175, ENG-41306): a `MarkdownParagraphLabel` is skipped by the kit's direction push, so an
+    // English prompt in an RTL chat is not forced right to left, nor an Arabic one in an LTR chat.
     public let messageLabel: UILabel = {
-        let label = UILabel()
+        let label = MarkdownParagraphLabel()
         label.font = CometChatTypography.Body.regular
         label.adjustsFontForContentSizeCategory = true
         label.textColor = CometChatTheme.textColorPrimary
@@ -39,12 +51,22 @@ class AIAssistantChatHistoryCell: UITableViewCell {
 
     override func prepareForReuse() {
         super.prepareForReuse()
-        messageLabel.text = nil
+        messageLabel.attributedText = nil
     }
 
     func configure(with message: BaseMessage) {
         if let textMessage = message as? TextMessage {
-            messageLabel.text = Self.previewText(for: textMessage)
+            // Through `attributedText` so the paragraph is aligned and ordered by its own first
+            // strong letter; the component restyles font and colour after this (whole string).
+            // The paragraph style keeps tail truncation: the helper's own style defaults to
+            // `.byWordWrapping`, which would cut a long prompt at 2 lines with no "…".
+            let paragraph = NSMutableParagraphStyle()
+            paragraph.lineBreakMode = .byTruncatingTail
+            messageLabel.attributedText = NSAttributedString(string: Self.previewText(for: textMessage), attributes: [
+                .font: messageLabel.font as Any,
+                .foregroundColor: messageLabel.textColor as Any,
+                .paragraphStyle: paragraph
+            ])
         }
     }
 

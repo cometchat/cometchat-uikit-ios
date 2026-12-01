@@ -10,6 +10,16 @@ import Foundation
 
 /// A customizable UIStackView for displaying quick reaction buttons in a chat interface.
 open class CometChatQuickReactions: UIStackView {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Applies the component's (or the global) direction to this view and its subviews.
+    open override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     
     /// Global styling configuration for quick reactions.
     public static var style = QuickReactionsStyle()

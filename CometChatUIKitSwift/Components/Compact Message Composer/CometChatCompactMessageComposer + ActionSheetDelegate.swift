@@ -23,7 +23,10 @@ extension CometChatCompactMessageComposer: CometChatActionSheetDelegate {
         } else if item.id == ComposerAttachmentConstants.file {
             documentPressed()
         } else {
-            item.onActionClick?()
+            // A custom option (polls, stickers) opens its own screen: let it use this direction.
+            CometChatLayoutDirectionStore.withOverlay(kitOverlayDirection) {
+                item.onActionClick?()
+            }
         }
     }
 
@@ -255,7 +258,7 @@ extension CometChatCompactMessageComposer {
         let startIndex = mediaTiles.firstIndex(where: { $0.fileId == tappedTile.fileId }) ?? 0
         let viewer = CometChatMediaViewer(mediaItems: attachments, startIndex: startIndex)
         viewer.isLocalPreview = true   // composer context: minimal chrome (close + mute)
-        controller.present(viewer, animated: true)
+        kitPresent(viewer, from: controller, animated: true)
     }
 
     func presentMultiMediaLibrary() {
@@ -280,7 +283,7 @@ extension CometChatCompactMessageComposer {
     /// Snack bar above the composer when the user tries to exceed the per-message
     /// attachment limit.
     func showAttachmentLimitMessage(_ maxCount: Int) {
-        let message = String(format: "attachment_count_exceeded".localize(), "\(maxCount)")
+        let message = String(format: "attachment_count_exceeded".localize(), CometChatLocalize.isolatedNumber(maxCount))
         CometChatErrorState.show(message: message, above: self, in: controller?.view ?? superview ?? self)
     }
 
@@ -293,8 +296,10 @@ extension CometChatCompactMessageComposer {
         let haystack = (code + " " + description).lowercased()
 
         let message: String
-        if code == "ERR_FILE_TOO_LARGE" || haystack.contains("too large") || haystack.contains("file size") {
-            message = String(format: "attachment_size_exceeded".localize(), "\(uploadManager.maxFileSizeInMB)")
+        // ERR_FILE_SIZE_EXCEEDED is the kit's own local rejection (AttachmentUploadManager.add); its
+        // English description would otherwise be shown verbatim under every language.
+        if code == "ERR_FILE_TOO_LARGE" || code == "ERR_FILE_SIZE_EXCEEDED" || haystack.contains("too large") || haystack.contains("file size") {
+            message = String(format: "attachment_size_exceeded".localize(), CometChatLocalize.isolatedNumber(uploadManager.maxFileSizeInMB))
         } else if code == "ERR_FILE_TYPE_NOT_ALLOWED" || haystack.contains("mime")
                     || haystack.contains("file type")
                     || (haystack.contains("type") && haystack.contains("allow")) {
@@ -302,7 +307,7 @@ extension CometChatCompactMessageComposer {
         } else if !description.isEmpty {
             message = description
         } else {
-            message = String(format: "attachment_size_exceeded".localize(), "\(uploadManager.maxFileSizeInMB)")
+            message = String(format: "attachment_size_exceeded".localize(), CometChatLocalize.isolatedNumber(uploadManager.maxFileSizeInMB))
         }
         CometChatErrorState.show(message: message, above: self, in: controller?.view ?? superview ?? self)
     }

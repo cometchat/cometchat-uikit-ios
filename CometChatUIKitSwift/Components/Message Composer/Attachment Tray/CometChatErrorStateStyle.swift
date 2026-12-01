@@ -24,6 +24,16 @@ public class CometChatErrorStateStyle {
 
 public final class CometChatErrorState: UIView {
 
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Applies the component's (or the global) direction to this view and its subviews.
+    public override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
+
     /// Global default styling — override per app, or pass a style to `show`.
     public static var defaultStyle = CometChatErrorStateStyle()
 

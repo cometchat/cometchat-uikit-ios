@@ -217,7 +217,8 @@ open class CometChatConversations: CometChatListBase {
             guard let self = self, !self.hideOfflineNotices else { return }
             DispatchQueue.main.async {
                 CometChatToast.show(message: OfflineText.notice(notice), on: self,
-                                    contractIdentifier: StateContract.notice(OfflineText.noticeKey(notice)))
+                                    contractIdentifier: StateContract.notice(OfflineText.noticeKey(notice)),
+                                    overlayDirection: self.kitOverlayDirection)
             }
         }
         // Covered by a chat pushed over it, the list's toast would replace the chat's own (one toast
@@ -748,7 +749,7 @@ extension CometChatConversations {
             completionHandler(true)
             // Pin is one-tap; unpin confirms first.
             if isPinned {
-                PinSaveConfirmation.present(.unpinConversation, on: self) {
+                PinSaveConfirmation.present(.unpinConversation, on: self, overlayDirection: self?.kitOverlayDirection) {
                     self?.togglePin(for: conversation, shouldPin: false)
                 }
             } else {
@@ -856,7 +857,7 @@ extension CometChatConversations {
             let limit = (error.errorParams?["limit"] ?? error.errorParams?["limits"]) as? Int
                 ?? CometChatMessageList.trailingLimit(in: error.errorDescription)
             if let limit {
-                message = String(format: ConversationConstants.pinnedConversationsLimitReached, "\(limit)")
+                message = String(format: ConversationConstants.pinnedConversationsLimitReached, CometChatLocalize.isolatedNumber(limit))
             }
         case PinConversationErrorCodes.notAccessible:
             // No conversation row yet (never messaged) or deleted-for-me. Known backend
@@ -868,7 +869,7 @@ extension CometChatConversations {
             break
         }
 
-        CometChatToast.show(message: message, on: self)
+        CometChatToast.show(message: message, on: self, overlayDirection: kitOverlayDirection)
     }
 
     private func delete(conversation: Conversation) {
@@ -886,7 +887,7 @@ extension CometChatConversations {
         let cancelAction: UIAlertAction = UIAlertAction(title: ConversationConstants.cancel, style: .cancel) { action -> Void in }
         actionSheetController.addAction(firstAction)
         actionSheetController.addAction(cancelAction)
-        present(actionSheetController, animated: true)
+        kitPresent(actionSheetController, from: self, animated: true)
     }
 }
 

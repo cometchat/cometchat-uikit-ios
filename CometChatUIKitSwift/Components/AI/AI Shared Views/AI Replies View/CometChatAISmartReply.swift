@@ -10,6 +10,15 @@ import UIKit
 import CometChatSDK
 
 open class CometChatAISmartReply: UIView {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Keeps the layout direction pushed to views added since the last pass (ENG-41328).
+    open override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     
     // MARK: - Properties
     public let titleLabel: UILabel = {
@@ -222,7 +231,11 @@ extension CometChatAISmartReply: UITableViewDelegate, UITableViewDataSource {
         }
         
         let message = aiMessagesList[indexPath.row]
-        cell.cellLabel.text = message
+        // Through `attributedText` so the reply is aligned and ordered by its own first strong letter.
+        cell.cellLabel.attributedText = NSAttributedString(string: message, attributes: [
+            .font: style.repliesTextFont,
+            .foregroundColor: style.repliesTextColor
+        ])
         cell.cellLabel.textColor = style.repliesTextColor
         cell.cellLabel.font = style.repliesTextFont
         cell.cellLabel.adjustsFontForContentSizeCategory = true

@@ -9,6 +9,9 @@ import CometChatSDK
 import UIKit
 
 open class CometChatMessageComposer: UIView {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
     
     // MARK: - Reply message integration
     private var replyingToMessage: BaseMessage?
@@ -434,7 +437,14 @@ open class CometChatMessageComposer: UIView {
         updateSendButtonState()
     }
     
+    /// Keeps the layout direction pushed to views added since the last pass (slot views, cells).
+    open override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     open override func willMove(toWindow newWindow: UIWindow?) {
+        kitApplyLayoutDirection()
         if newWindow != nil {
             setupStyle()
             connect()
@@ -827,6 +837,8 @@ open class CometChatMessageComposer: UIView {
         CometChatUIEvents.hidePanel(id: getId(), alignment: .composerBottom)
         let cometChatMediaRecorder = CometChatMediaRecorder()
         cometChatMediaRecorder.style = mediaRecorderStyle
+        // Presented outside this view tree: opens in this component's direction.
+        cometChatMediaRecorder.kitInheritLayoutDirection(from: self)
         if let user = viewModel.user {
             cometChatMediaRecorder.viewModel = MediaRecorderViewModel(user: user)
         } else if let group = viewModel.group {
@@ -1004,10 +1016,15 @@ open class CometChatMessageComposer: UIView {
 extension CometChatMessageComposer {
     
     func removeKeyboard() {
-        NotificationCenter.default.removeObserver(UIResponder.keyboardWillChangeFrameNotification)
+        // Pass self as the observer: passing the notification name removed nothing, so a composer
+        // that left its window kept hiding panels and animating on every keyboard change.
+        NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
     }
     
     func observeKeyboard() {
+        // Idempotent: re-entering a window calls connect() again, and a second registration
+        // would make this composer hide its panels twice for one keyboard change.
+        NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillChangeFrame), name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
     }
     
@@ -1094,6 +1111,8 @@ extension CometChatMessageComposer {
         let actionSheet = CometChatActionSheet()
         actionSheet.style = attachmentSheetStyle
         actionSheet.actionSheetDelegate = self
+        // Presented outside this view tree: opens in this component's direction.
+        actionSheet.kitInheritLayoutDirection(from: self)
         actionSheet.set(actionItems: actionItems)
         
         if #available(iOS 15.0, *) {
@@ -1140,6 +1159,8 @@ extension CometChatMessageComposer {
         self.controller?.view.endEditing(true)
         let actionSheet = CometChatActionSheet()
         actionSheet.actionSheetDelegate = self
+        // Presented outside this view tree: opens in this component's direction.
+        actionSheet.kitInheritLayoutDirection(from: self)
         actionSheet.set(actionItems: actionItems)
         if #available(iOS 15.0, *) {
             if let sheetController = actionSheet.sheetPresentationController {
@@ -1336,7 +1357,8 @@ extension CometChatMessageComposer {
         }
         viewModel.onOfflineEditFailed = { [weak self] error in
             let key = OfflineErrors.isNotConnected(code: error.errorCode) ? "ERROR_INTERNET_UNAVAILABLE" : "SOMETHING_WENT_WRONG_ERROR"
-            CometChatToast.show(message: key.localize(), on: self?.controller, contractIdentifier: StateContract.notice(key))
+            CometChatToast.show(message: key.localize(), on: self?.controller, contractIdentifier: StateContract.notice(key),
+                                overlayDirection: self?.kitOverlayDirection)
         }
         
         viewModel.showReplyView = { [weak self] message in

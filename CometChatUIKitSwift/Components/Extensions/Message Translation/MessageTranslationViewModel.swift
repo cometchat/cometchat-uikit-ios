@@ -69,8 +69,9 @@ public class MessageTranslationViewModel: DataSourceDecorator {
 
 extension MessageTranslationViewModel {
     
-    private func openCometChatDialog() {
+    private func openCometChatDialog(overlay: CometChatOverlayDirection?) {
         let confirmDialog = CometChatDialog()
+        confirmDialog.set(overlayDirection: overlay)
         confirmDialog.set(messageText: "NO_TRANSLATION_AVAILABLE".localize())
         confirmDialog.set(confirmButtonText: "OK".localize())
         confirmDialog.open(onConfirm: {})
@@ -78,6 +79,9 @@ extension MessageTranslationViewModel {
     
     private func translateMessage(messageObject: BaseMessage, controller: UIViewController?)  {
         var textMessage: TextMessage?
+        // The message list runs its options in its overlay scope; keep that direction for the
+        // dialogs, which open later from a network callback (ENG-41328).
+        let overlay = CometChatLayoutDirectionStore.overlay
         if let message = messageObject as?  TextMessage {
             textMessage = message
             let systemLanguage = Locale(identifier: UserDefaults.standard.stringArray(forKey: "AppleLanguages")?.first ?? "").languageCode
@@ -88,7 +92,7 @@ extension MessageTranslationViewModel {
                 DispatchQueue.main.async {
                     if let response = response, let originalLanguage = response["language_original"] as? String {
                         if originalLanguage == systemLanguage {
-                            self.openCometChatDialog()
+                            self.openCometChatDialog(overlay: overlay)
                         } else {
                             if let translatedLanguages = response["translations"] as? [[String:Any]] {
                                 for tranlates in translatedLanguages {
@@ -104,7 +108,7 @@ extension MessageTranslationViewModel {
                                         if let textMessage = textMessage {
                                             CometChatMessageEvents.onMessageEdited(message: textMessage)
                                         } else {
-                                            self.openCometChatDialog()
+                                            self.openCometChatDialog(overlay: overlay)
                                         }
                                     }
                                 }
@@ -115,6 +119,7 @@ extension MessageTranslationViewModel {
             }) { (error) in
                 if let error = error {
                     let confirmDialog = CometChatDialog()
+                    confirmDialog.set(overlayDirection: overlay)
                     confirmDialog.set(confirmButtonText: "TRY_AGAIN".localize())
                     confirmDialog.set(cancelButtonText: "CANCEL".localize())
                     confirmDialog.set(error: CometChatServerError.get(error: error))

@@ -72,7 +72,7 @@ class PollsOptionView: UIView {
     
     lazy var pollAttemptedCountLabel: UILabel = {
         let label = UILabel().withoutAutoresizingMaskConstraints()
-        label.text = String(pollOption.count)
+        label.text = CometChatLocalize.localizedNumber(pollOption.count)
         return label
     }()
     

@@ -9,12 +9,12 @@ import Foundation
 
 public enum MessageHeaderConstants {
     
-    static let member = "MEMBER".localize()
-    static let members = "MEMBERS".localize()
-    static let online = "ONLINE".localize()
-    static let offline = "OFFLINE".localize()
-    static let available = "AVIALABLE".localize()
-    static let typing =  "TYPING".localize()
-    static let isTyping = "IS_TYPING".localize()
+    static var member: String { "MEMBER".localize() }
+    static var members: String { "MEMBERS".localize() }
+    static var online: String { "ONLINE".localize() }
+    static var offline: String { "OFFLINE".localize() }
+    static var available: String { "AVIALABLE".localize() }
+    static var typing: String { "TYPING".localize() }
+    static var isTyping: String { "IS_TYPING".localize() }
     
 }

@@ -9,6 +9,16 @@ import Foundation
 import UIKit
 
 public class CometChatAIAssistantBubble: UIView {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Applies the component's (or the global) direction to this view and its subviews.
+    public override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     
     public static var style = AIAssistantBubbleStyle()
     public lazy var style = CometChatAIAssistantBubble.style

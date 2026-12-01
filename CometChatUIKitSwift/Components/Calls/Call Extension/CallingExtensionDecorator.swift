@@ -144,7 +144,7 @@ class CallingExtensionDecorator: DataSourceDecorator {
             icon = callType == .audio ? "phone" : "video"
 
         case .busy:
-            callStatusText = "Call Busy".localize()
+            callStatusText = "CALL_BUSY".localize()
             icon = callType == .audio ? "phone.arrow.down.left" : "arrow.down.left.video"
             textColor = additionalConfiguration.callActionBubbleStyle.callTextColor
             iconTintColor = additionalConfiguration.callActionBubbleStyle.callImageTintColor
@@ -180,7 +180,12 @@ class CallingExtensionDecorator: DataSourceDecorator {
 
         let iconImageView = UIImageView()
         // A style-supplied call image replaces the per-status glyph.
-        iconImageView.image = image ?? UIImage(systemName: iconName)
+        // Every call glyph that carries a direction arrow (phone.arrow.*, arrow.*.video) is flagged so it follows the
+        // kit's direction and the incoming/outgoing arrow mirrors for voice and video alike. A style-supplied image and
+        // the arrowless glyphs (phone, video) are not touched, so they stay as drawn.
+        let systemImage = UIImage(systemName: iconName)
+        let hasDirectionArrow = iconName.hasPrefix("phone.arrow.") || (iconName.hasPrefix("arrow.") && iconName.hasSuffix(".video"))
+        iconImageView.image = image ?? (hasDirectionArrow ? systemImage?.imageFlippedForRightToLeftLayoutDirection() : systemImage)
         iconImageView.tintColor = imageTintColor
         iconImageView.contentMode = .scaleAspectFit
 
@@ -220,7 +225,7 @@ class CallingExtensionDecorator: DataSourceDecorator {
                 callBubble.style = additionalConfiguration.messageBubbleStyle.incoming.callBubbleStyle
             }
             
-            callBubble.setOnClick { [weak self, weak controller] callType in
+            callBubble.setOnClick { [weak self, weak controller, weak callBubble] callType in
                 guard let this = self else { return }
                 
                 if let customCallback = this.callingConfiguration?.callBubbleConfiguration?.onClick {
@@ -253,7 +258,12 @@ class CallingExtensionDecorator: DataSourceDecorator {
                         }
                         ongoingCall.set(callWorkFlow: .directCalling)
                         ongoingCall.modalPresentationStyle = .fullScreen
-                        controller?.present(ongoingCall, animated: true)
+                        // Opens in the direction of the list the bubble sits in, not the app's.
+                        if let host = callBubble?.kitEnclosingHost {
+                            host.kitPresent(ongoingCall, from: controller, animated: true)
+                        } else {
+                            controller?.present(ongoingCall, animated: true)
+                        }
                     }
                 }
             }
@@ -272,7 +282,7 @@ class CallingExtensionDecorator: DataSourceDecorator {
     func formatDate(from timestamp: Double) -> String {
         let date = Date(timeIntervalSince1970: timestamp)
         let dateFormatter = DateFormatter()
-        dateFormatter.locale = Locale(identifier: CometChatLocalize.getLocale())
+        dateFormatter.locale = CometChatLocalize.formattingLocale
         dateFormatter.dateFormat = "dd MMM, hh:mm a"
         return dateFormatter.string(from: date)
     }
@@ -286,17 +296,17 @@ class CallingExtensionDecorator: DataSourceDecorator {
         if let lastMessage = conversation.lastMessage as? CustomMessage, lastMessage.type == conferenceCallTypeConstant, let additionalConfiguration {
             if lastMessage.sender?.uid == LoggedInUserInformation.getUID() {
                 if (lastMessage.customData?["callType"] as? String ?? "") == "video" {
-                    return addImageToText(text: ConversationConstants.youInitiatedGroupCall, image: "initiated_video_call", additionalConfiguration: additionalConfiguration)
+                    return addImageToText(text: ConversationConstants.youInitiatedGroupCall, image: "initiated_video_call", flipsForRightToLeft: true, additionalConfiguration: additionalConfiguration)
                 } else {
-                    return addImageToText(text: ConversationConstants.youInitiatedGroupAudioCall, image: "initiated_voice_call", additionalConfiguration: additionalConfiguration)
+                    return addImageToText(text: ConversationConstants.youInitiatedGroupAudioCall, image: "initiated_voice_call", flipsForRightToLeft: true, additionalConfiguration: additionalConfiguration)
                 }
                 
             } else {
                 if let sender = lastMessage.sender?.name {
                     if (lastMessage.customData?["callType"] as? String ?? "") == "video" {
-                        return addImageToText(text: sender + " " + ConversationConstants.hasIntiatedGroupCall, image: "received_video_call", additionalConfiguration: additionalConfiguration)
+                        return addImageToText(text: sender + " " + ConversationConstants.hasIntiatedGroupCall, image: "received_video_call", flipsForRightToLeft: true, additionalConfiguration: additionalConfiguration)
                     } else {
-                        return addImageToText(text: sender + " " + ConversationConstants.hasIntiatedGroupAudioCall, image: "received_voice_call", additionalConfiguration: additionalConfiguration)
+                        return addImageToText(text: sender + " " + ConversationConstants.hasIntiatedGroupAudioCall, image: "received_voice_call", flipsForRightToLeft: true, additionalConfiguration: additionalConfiguration)
                     }
                 }
             }
@@ -312,7 +322,7 @@ class CallingExtensionDecorator: DataSourceDecorator {
             case .cancelled:
                 return NSAttributedString(string: isLoggedInUser ? "CALL_CANCELLED".localize() : "MISSED_CALL".localize())
             case .busy:
-                return NSAttributedString(string: isLoggedInUser ? "CALL_REJECTED".localize() : "Call Busy".localize())
+                return NSAttributedString(string: isLoggedInUser ? "CALL_REJECTED".localize() : "CALL_BUSY".localize())
             case .ended:
                 return NSAttributedString(string: "CALL_ENDED".localize())
             case .ongoing:

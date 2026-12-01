@@ -16,6 +16,9 @@ import UIKit
 import AVFoundation
 
 final class CometChatAttachmentTileCell: UICollectionViewCell {
+    /// Layout direction state (ENG-41328); the tile takes the direction of the composer it sits in.
+    let kitDirection = CometChatLayoutDirectionState()
+
 
     static let reuseId = "CometChatAttachmentTileCell"
 
@@ -37,6 +40,16 @@ final class CometChatAttachmentTileCell: UICollectionViewCell {
     private var iconDimFileX: NSLayoutConstraint!
     private var iconDimAudioX: NSLayoutConstraint!
     private var stateIconCenterY: NSLayoutConstraint!
+
+    // The duration pill's horizontal pin. It is a player overlay, so it stays at the tile's
+    // bottom left in every direction (ENG-41507): the container follows the composer's
+    // direction, so the leading pin lands bottom left in LTR and the trailing pin does in RTL.
+    // `updateDurationPillPin()` activates the one that matches. A wrapper view would change
+    // the view tree the tile snapshots record, and `leftAnchor` is banned (ENG-41301).
+    private lazy var durationPillLeadingX = videoDurationLabel.leadingAnchor.constraint(
+        equalTo: container.leadingAnchor, constant: 6)
+    private lazy var durationPillTrailingX = videoDurationLabel.trailingAnchor.constraint(
+        equalTo: container.trailingAnchor, constant: -6)
 
     // MARK: container
 
@@ -305,11 +318,25 @@ final class CometChatAttachmentTileCell: UICollectionViewCell {
             text.addArrangedSubview(chipErrorLabel)
         }
 
+        // The audio chip is a player: LTR under every setting, and marked so the composer's
+        // push-down (which reaches it through the tray) skips it instead of overwriting that
+        // (ENG-41507).
+        CometChatLayoutDirectionStore.keepLeftToRight(audioChip)
+
+        // The video tile's play overlay (circle and icon) and duration pill are player controls
+        // too, as on the gallery grid tile (ENG-41498): marked so the composer's push-down does
+        // not turn them right to left. Marking the pill doesn't move it: its position comes from
+        // the container pins (`updateDurationPillPin`).
+        CometChatLayoutDirectionStore.keepLeftToRight(playOverlay)
+        CometChatLayoutDirectionStore.keepLeftToRight(videoDurationLabel)
+
         contentView.addSubview(closeBadge)
         closeBadge.addSubview(closeIcon)
 
         // A single tap anywhere on a failed tile retries.
         container.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tileTapped)))
+
+        updateDurationPillPin()
 
         iconDimWidth = iconDim.widthAnchor.constraint(equalToConstant: 40)
         iconDimHeight = iconDim.heightAnchor.constraint(equalToConstant: 40)
@@ -330,7 +357,6 @@ final class CometChatAttachmentTileCell: UICollectionViewCell {
             playOverlay.widthAnchor.constraint(equalToConstant: 28),
             playOverlay.heightAnchor.constraint(equalToConstant: 28),
 
-            videoDurationLabel.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 6),
             videoDurationLabel.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -6),
 
             fileChip.topAnchor.constraint(equalTo: container.topAnchor),
@@ -438,7 +464,7 @@ final class CometChatAttachmentTileCell: UICollectionViewCell {
                 audioTotal = CometChatAttachmentTileCell.duration(for: tile.file.data)
                 audioNameLabel.text = tile.fileName
                 audioSlider.value = 0
-                audioTimeLabel.text = "00:00/\(CometChatAttachmentTileCell.clock(audioTotal))"
+                audioTimeLabel.text = "00:00/".withKitDigits + CometChatAttachmentTileCell.clock(audioTotal)
             } else {
                 // MIME + filename classification (either signal), Android-parity.
                 fileIconView.configure(mimeType: tile.mimeType, fileUrl: tile.fileName)
@@ -638,7 +664,27 @@ final class CometChatAttachmentTileCell: UICollectionViewCell {
 
     private static func clock(_ seconds: Double) -> String {
         let t = Int(seconds.rounded())
-        return String(format: "%02d:%02d", t / 60, t % 60)
+        return String(format: "%02d:%02d", t / 60, t % 60).withKitDigits
+    }
+
+    /// The audio row is a player, so it is LTR under every layout-direction setting
+    /// (ENG-41328): its slider never fills right to left. It is marked as a player control in
+    /// `buildUI` (on the plain stack: a subclass would change its class name in the view-tree
+    /// snapshots), so the composer's push-down skips it (ENG-41507).
+    override func layoutSubviews() {
+        // A dequeued tile is not reached by the composer's push, so it takes the composer's
+        // direction itself; the players it holds are skipped and stay LTR.
+        kitApplyLayoutDirection()
+        updateDurationPillPin()
+        super.layoutSubviews()
+    }
+
+    /// Pins the duration pill to the tile's physical left edge, whichever way the container reads.
+    private func updateDurationPillPin() {
+        let isRTL = container.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        if durationPillLeadingX.isActive == !isRTL && durationPillTrailingX.isActive == isRTL { return }
+        durationPillLeadingX.isActive = !isRTL
+        durationPillTrailingX.isActive = isRTL
     }
 
     override func prepareForReuse() {
@@ -672,7 +718,7 @@ extension CometChatAttachmentTileCell: AVAudioPlayerDelegate {
         audioSlider.value = 0
         audioTimer?.invalidate()
         audioTimer = nil
-        audioTimeLabel.text = "00:00/\(CometChatAttachmentTileCell.clock(audioTotal))"
+        audioTimeLabel.text = "00:00/".withKitDigits + CometChatAttachmentTileCell.clock(audioTotal)
     }
 }
 

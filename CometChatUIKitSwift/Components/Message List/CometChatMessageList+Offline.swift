@@ -83,10 +83,15 @@ extension CometChatMessageList {
     /// - a queued or sending row shows "Not sent yet" under the bubble (`notSentYetText*`);
     /// - a failed row shows a line under the bubble, "Not sent. Tap to retry" (a button). Every
     ///   failed row can be retried (R162), so there is no "Not sent" line without Retry.
-    /// A line is added only where the bubble has no bottom view of its own. Rows that are not
-    /// unsent, and every row with offline off, are left exactly as today.
+    /// The line goes in the cell's own slot under the bubble (`set(offlineStatus:)`), outside the
+    /// bubble, so it never touches the bubble's `bottomView` or `footerView` (reactions, an app's
+    /// views). Rows that are not unsent, and every row with offline off, are left exactly as today,
+    /// except that a line left from when the row was unsent is removed.
     func offlineDecorateStatus(of cell: CometChatMessageBubble, message: BaseMessage) {
-        guard offlineIsUnsentRow(message) else { return }
+        guard offlineIsUnsentRow(message) else {
+            cell.set(offlineStatus: nil)
+            return
+        }
         let failed = OfflineHub.shared.isDirectFailed(message) || MessageIdentity.isOutboxFailed(message)
         offlineDecorateUnsentStatus(of: cell, message: message, failed: failed,
                                     canRetry: OfflineUnsentActions.statusTapRetries(message))
@@ -108,20 +113,26 @@ extension CometChatMessageList {
             }
         }
 
-        guard cell.bottomView.subviews.isEmpty else { return }
+        // Under the bubble, not inside it: in the bubble's `bottomView` the line was drawn over the
+        // bubble colour (dark grey on purple) and cut at its rounded bottom edge (ENG-57980).
         let style = Self.offlineStyle
         if !failed {
-            let caption = UILabel()
+            // At the bubble's end edge, under the time and receipt, in the direction the kit lays the row
+            // out (ENG-57144 idiom). A fixed .left/.right read from the app's direction put it on the far
+            // edge whenever the kit's direction differs from the app's.
+            let caption = KitEdgeAlignedLabel(edge: .end)
             caption.text = label
             caption.font = style.notSentYetTextFont
             caption.textColor = style.notSentYetTextColor
             caption.adjustsFontForContentSizeCategory = true
             caption.numberOfLines = 0
-            caption.textAlignment = UIView.userInterfaceLayoutDirection(for: caption.semanticContentAttribute) == .rightToLeft ? .left : .right
-            cell.set(bottomView: caption)
+            cell.set(offlineStatus: caption)
             return
         }
-        guard canRetry else { return }
+        guard canRetry else {
+            cell.set(offlineStatus: nil)
+            return
+        }
         let button = UIButton(type: .system)
         button.setTitle(label, for: .normal)
         button.titleLabel?.font = style.retryTextFont
@@ -130,7 +141,7 @@ extension CometChatMessageList {
         button.accessibilityIdentifier = StateContract.retryControl
         button.accessibilityHint = "RETRY".localize()
         button.addGestureRecognizer(OfflineRetryTap(target: self, action: #selector(offlineRetryTapped(_:)), message: message))
-        cell.set(bottomView: button)
+        cell.set(offlineStatus: button)
     }
 
     @objc func offlineRetryTapped(_ tap: OfflineRetryTap) {
@@ -213,7 +224,8 @@ extension CometChatMessageList {
             }
             if !shown, !self.viewModel.messages.isEmpty {
                 CometChatToast.show(message: "CONNECT_TO_LOAD_MORE".localize(), on: self.controller,
-                                    contractIdentifier: StateContract.notice("CONNECT_TO_LOAD_MORE"))
+                                    contractIdentifier: StateContract.notice("CONNECT_TO_LOAD_MORE"),
+                                    overlayDirection: self.kitOverlayDirection)
             }
         }
         // The connection is back: each blocked edge loads its page once by itself, as a tap on it does.
@@ -245,7 +257,8 @@ extension CometChatMessageList {
                 text = "SOMETHING_WENT_WRONG_ERROR".localize()
             }
             CometChatToast.show(message: text, on: self.controller,
-                                contractIdentifier: StateContract.notice(OfflineErrors.isNotConnected(code: error.errorCode) ? "ERROR_INTERNET_UNAVAILABLE" : "SOMETHING_WENT_WRONG_ERROR"))
+                                contractIdentifier: StateContract.notice(OfflineErrors.isNotConnected(code: error.errorCode) ? "ERROR_INTERNET_UNAVAILABLE" : "SOMETHING_WENT_WRONG_ERROR"),
+                                overlayDirection: self.kitOverlayDirection)
         }
     }
 
@@ -326,6 +339,8 @@ extension CometChatMessageList {
         stateView.titleLabel.textColor = style.errorStateTitleColor
         stateView.titleLabel.font = style.errorStateTitleFont
         stateView.titleLabel.adjustsFontForContentSizeCategory = true
+        // Wraps rather than ending in "…" when the notice is wider than the state view (ENG-57984).
+        stateView.titleLabel.numberOfLines = 0
         stateView.imageView.tintColor = CometChatTheme.neutralColor300
         stateView.accessibilityIdentifier = StateContract.empty("connect-to-load-messages")
         addSubview(stateView)
@@ -370,7 +385,8 @@ extension CometChatMessageList {
         guard !hideOfflineNotices else { return }
         CometChatToast.show(message: OfflineText.notice(notice), on: controller,
                             duration: OfflineText.duration(of: notice),
-                            contractIdentifier: StateContract.notice(OfflineText.noticeKey(notice)))
+                            contractIdentifier: StateContract.notice(OfflineText.noticeKey(notice)),
+                            overlayDirection: kitOverlayDirection)
     }
 
     // MARK: - State contract

@@ -84,6 +84,11 @@ extension CometChatMessageList: UIGestureRecognizerDelegate, UIViewControllerTra
         popupView.messageAlignment = messageAlignment
         popupView.messageSnapShotView = cell.bubbleStackView.snapshotView(afterScreenUpdates: true)
         popupView.messageOptions = option
+        // The popup is presented outside this view tree: hand it this list's direction.
+        popupView.kitInheritLayoutDirection(from: self)
+        // buildUI() below runs before the popup is in a window, so give it the direction the
+        // bubble really lays out in (the app's, when the kit direction is on Auto).
+        popupView.sourceIsRightToLeft = cell.bubbleStackView.isRtl
 
         // Falls back to the responder chain so an omitted set(controller:) degrades instead
         // of trapping: buildUI() below reads bubbleCoordinates, which only bubbleFrame's

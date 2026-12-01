@@ -23,7 +23,10 @@ extension CometChatMessageComposer : CometChatActionSheetDelegate {
         } else if item.id == ComposerAttachmentConstants.file {
             documentPressed()
         } else {
-            item.onActionClick?()
+            // A custom option (polls, stickers) opens its own screen: let it use this direction.
+            CometChatLayoutDirectionStore.withOverlay(kitOverlayDirection) {
+                item.onActionClick?()
+            }
         }
     }
 

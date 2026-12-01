@@ -100,20 +100,25 @@ public struct CallLogStyle: ListItemStyle, ListBaseStyle {
     /// Not applied: the back button is the system navigation back button, tinted by `navigationBarItemsTintColor`. Kept for source compatibility.
     public var backIconTint: UIColor? = CometChatTheme.iconColorPrimary
     
-    public var incomingCallIcon: UIImage? = UIImage(systemName: "arrow.down.left")?.withRenderingMode(.alwaysTemplate) ?? UIImage()
+    /// The kit's own arrow is flagged to flip for right to left, so the arrow follows the kit's direction
+    /// (an app-supplied icon keeps whatever setting it has).
+    public var incomingCallIcon: UIImage? = UIImage(systemName: "arrow.down.left")?.withRenderingMode(.alwaysTemplate).imageFlippedForRightToLeftLayoutDirection() ?? UIImage()
     
     public var incomingCallIconTint: UIColor? = CometChatTheme.successColor
     
-    public var outgoingCallIcon: UIImage? = UIImage(systemName: "arrow.up.right")?.withRenderingMode(.alwaysTemplate) ?? UIImage()
+    /// Flagged to flip for right to left, like `incomingCallIcon`.
+    public var outgoingCallIcon: UIImage? = UIImage(systemName: "arrow.up.right")?.withRenderingMode(.alwaysTemplate).imageFlippedForRightToLeftLayoutDirection() ?? UIImage()
     
     public var outgoingCallIconTint: UIColor? = CometChatTheme.successColor
     
     public var missedCallTitleColor: UIColor? = CometChatTheme.errorColor
     
-    /// An app-supplied `missedCall` asset wins; otherwise the Kit's own missed-call icon.
-    public var missedCallIcon: UIImage = (UIImage(named: "missedCall")
-        ?? UIImage(named: "missed-audio-call", in: CometChatUIKit.bundle, compatibleWith: nil))?
-        .withRenderingMode(.alwaysOriginal) ?? UIImage()
+    /// An app-supplied `missedCall` asset wins (kept as supplied); otherwise the Kit's own missed-call icon, flagged
+    /// to flip for right to left in code so it follows the kit's resolved direction exactly once.
+    public var missedCallIcon: UIImage = UIImage(named: "missedCall")?.withRenderingMode(.alwaysOriginal)
+        ?? UIImage(named: "missed-audio-call", in: CometChatUIKit.bundle, compatibleWith: nil)?
+            .withRenderingMode(.alwaysOriginal).imageFlippedForRightToLeftLayoutDirection()
+        ?? UIImage()
     
     public var missedCallIconTint: UIColor? = CometChatTheme.errorColor
     

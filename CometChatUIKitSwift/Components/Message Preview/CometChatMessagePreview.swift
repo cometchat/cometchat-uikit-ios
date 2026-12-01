@@ -11,6 +11,15 @@ import CometChatSDK
 
 
 open class CometChatMessagePreview: UIView {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Keeps the layout direction pushed to views added since the last pass (ENG-41328).
+    open override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     
     var title: String
     var subTitle: NSAttributedString
@@ -368,7 +377,7 @@ open class CometChatMessagePreview: UIView {
         // Deleted message override
         if message.deletedAt > 0 {
             attributed = NSAttributedString(
-                string: "This message was deleted",
+                string: "MESSAGE_WAS_DELETED".localize(),
                 attributes: [
                     .font: effectiveStyle.subtitleTextFont,
                     .foregroundColor: effectiveStyle.subtitleTextColor
@@ -384,20 +393,20 @@ open class CometChatMessagePreview: UIView {
                 .foregroundColor: effectiveStyle.subtitleTextColor
             ]
             if let convText = cm.conversationText, !convText.isEmpty {
-                subtitleAttr = NSAttributedString(string: cm.deletedAt > 0 ? "This message was deleted" : convText, attributes: customMessageAttributes)
+                subtitleAttr = NSAttributedString(string: cm.deletedAt > 0 ? "MESSAGE_WAS_DELETED".localize() : convText, attributes: customMessageAttributes)
             } else if let push = cm.metaData?["pushNotification"] as? String {
-                subtitleAttr = NSAttributedString(string: cm.deletedAt > 0 ? "This message was deleted" : push, attributes: customMessageAttributes)
+                subtitleAttr = NSAttributedString(string: cm.deletedAt > 0 ? "MESSAGE_WAS_DELETED".localize() : push, attributes: customMessageAttributes)
             } else {
                 var fallback = cm.type ?? ""
                 switch cm.type {
-                case "extension_sticker": fallback = "Sticker"
-                case "extension_poll": fallback = "Polls"
-                case "extension_whiteboard": fallback = "Collaborative Whiteboard"
-                case "extension_document": fallback = "Collaborative Document"
-                case "meeting": fallback = "Meeting"
+                case "extension_sticker": fallback = "CUSTOM_MESSAGE_STICKER".localize()
+                case "extension_poll": fallback = "CUSTOM_MESSAGE_POLL".localize()
+                case "extension_whiteboard": fallback = "COLLABORATIVE_WHITEBOARD".localize()
+                case "extension_document": fallback = "COLLABORATIVE_DOCUMENT".localize()
+                case "meeting": fallback = "MESSAGE_MEETING".localize()
                 default: break
                 }
-                subtitleAttr = NSAttributedString(string: cm.deletedAt > 0 ? "This message was deleted" : fallback, attributes: customMessageAttributes)
+                subtitleAttr = NSAttributedString(string: cm.deletedAt > 0 ? "MESSAGE_WAS_DELETED".localize() : fallback, attributes: customMessageAttributes)
             }
         }
         

@@ -9,6 +9,9 @@ import Foundation
 import CometChatSDK
 
 open class CometChatMessageList: UIView {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
     
     // MARK: - UI Components
     lazy var container: UIStackView = {
@@ -436,7 +439,14 @@ open class CometChatMessageList: UIView {
         setupViewModel()
     }
     
+    /// Keeps the layout direction pushed to views added since the last pass (slot views, cells).
+    open override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     open override func willMove(toWindow newWindow: UIWindow?) {
+        kitApplyLayoutDirection()
         if newWindow != nil {
             
             // Reload table to show any updates that happened while view was not visible
@@ -1602,7 +1612,7 @@ open class CometChatMessageList: UIView {
             label.font = specificMessageTypeStyle?.threadedIndicatorTextFont ?? bubbleStyle.threadedIndicatorTextFont
             label.adjustsFontForContentSizeCategory = true
             label.textColor = specificMessageTypeStyle?.threadedIndicatorTextColor ?? bubbleStyle.threadedIndicatorTextColor
-            label.text = forMessage.replyCount > 1 ? "\(forMessage.replyCount)" + " " + "REPLIES_R".localize() : "ONE_REPLY".localize()
+            label.text = forMessage.replyCount > 1 ? CometChatLocalize.localizedNumber(forMessage.replyCount) + " " + "REPLIES_R".localize() : "ONE_REPLY".localize()
             
             let icon = UIImageView().withoutAutoresizingMaskConstraints()
             icon.pin(anchors: [.height, .width], to: 16)
@@ -2499,6 +2509,14 @@ extension CometChatMessageList {
 extension CometChatMessageList: CometChatMessageOptionDelegate {
     
     func onItemClick(messageOption: CometChatMessageOption, forMessage: BaseMessage?, indexPath: IndexPath?) {
+        // Option closures (extensions, custom options) have no reference to this list; the scope
+        // lets whatever they open take this list's direction (ENG-41328).
+        CometChatLayoutDirectionStore.withOverlay(kitOverlayDirection) {
+            performItemClick(messageOption: messageOption, forMessage: forMessage, indexPath: indexPath)
+        }
+    }
+
+    private func performItemClick(messageOption: CometChatMessageOption, forMessage: BaseMessage?, indexPath: IndexPath?) {
         if let message = forMessage {
             switch messageOption.id {
             case MessageOptionConstants.markMessageAsUnread:
@@ -2514,7 +2532,7 @@ extension CometChatMessageList: CometChatMessageOptionDelegate {
                     }
                 }, failure: {
                     DispatchQueue.main.async {
-                        self.controller?.showAlert(message: "Something went wrong. Please try again later.")
+                        self.controller?.showAlert(message: "SOMETHING_WENT_WRONG_TRY_LATER".localize(), overlay: self.kitOverlayDirection)
                     }
                 })
             case MessageOptionConstants.replyMessage, MessageOptionConstants.reply :
@@ -2541,7 +2559,8 @@ extension CometChatMessageList: CometChatMessageOptionDelegate {
                 vc.messageId = forMessage?.id
                 vc.flagReasonLocalizer = flagReasonLocalizer
                 vc.hideFlagRemarkFeild = hideFlagRemarkFeild
-                resolvedController?.present(vc, animated: false)
+                // Report screen opens in this list's direction.
+                kitPresent(vc, from: resolvedController, animated: false)
 
             case MessageOptionConstants.deleteMessage :
                 if messageOption.onItemClick == nil {
@@ -2560,7 +2579,7 @@ extension CometChatMessageList: CometChatMessageOptionDelegate {
                     let cancelAction: UIAlertAction = UIAlertAction(title: ConversationConstants.cancel, style: .cancel) { action -> Void in }
                     actionSheetController.addAction(firstAction)
                     actionSheetController.addAction(cancelAction)
-                    resolvedController?.present(actionSheetController, animated: true)
+                    kitPresent(actionSheetController, from: resolvedController, animated: true)
                     
                 } else {
                     if let forMessage = forMessage {
@@ -2608,7 +2627,7 @@ extension CometChatMessageList: CometChatMessageOptionDelegate {
                     if shouldPin {
                         didPinMessageClicked(message: message, shouldPin: true)
                     } else {
-                        PinSaveConfirmation.present(.unpinMessage, on: controller) { [weak self] in
+                        PinSaveConfirmation.present(.unpinMessage, on: controller, overlayDirection: kitOverlayDirection) { [weak self] in
                             self?.didPinMessageClicked(message: message, shouldPin: false)
                         }
                     }
@@ -2623,7 +2642,7 @@ extension CometChatMessageList: CometChatMessageOptionDelegate {
                     if shouldSave {
                         didSaveMessageClicked(message: message, shouldSave: true)
                     } else {
-                        PinSaveConfirmation.present(.unsaveMessage, on: controller) { [weak self] in
+                        PinSaveConfirmation.present(.unsaveMessage, on: controller, overlayDirection: kitOverlayDirection) { [weak self] in
                             self?.didSaveMessageClicked(message: message, shouldSave: false)
                         }
                     }
@@ -2676,7 +2695,7 @@ extension CometChatMessageList: CometChatMessageOptionDelegate {
                 self?.viewModel.updatePinSaveState(message: updated)
                 CometChatMessageEvents.ccMessagePinned(message: updated, status: .success)
                 CometChatToast.show(message: (shouldPin ? "MESSAGE_PINNED_TOAST" : "MESSAGE_UNPINNED_TOAST").localize(),
-                                    on: self?.controller)
+                                    on: self?.controller, overlayDirection: self?.kitOverlayDirection)
             }
         }
 
@@ -2688,7 +2707,7 @@ extension CometChatMessageList: CometChatMessageOptionDelegate {
                 self?.viewModel.updatePinSaveState(message: message)
                 CometChatMessageEvents.ccMessagePinned(message: message, status: .error)
                 CometChatToast.show(message: Self.pinSaveErrorMessage(for: error, isPin: true),
-                                    on: self?.controller)
+                                    on: self?.controller, overlayDirection: self?.kitOverlayDirection)
             }
         }
 
@@ -2715,7 +2734,7 @@ extension CometChatMessageList: CometChatMessageOptionDelegate {
                 self?.viewModel.updatePinSaveState(message: updated)
                 CometChatMessageEvents.ccMessageSaved(message: updated, status: .success)
                 CometChatToast.show(message: (shouldSave ? "MESSAGE_SAVED_TOAST" : "MESSAGE_UNSAVED_TOAST").localize(),
-                                    on: self?.controller)
+                                    on: self?.controller, overlayDirection: self?.kitOverlayDirection)
             }
         }
 
@@ -2726,7 +2745,7 @@ extension CometChatMessageList: CometChatMessageOptionDelegate {
                 self?.viewModel.updatePinSaveState(message: message)
                 CometChatMessageEvents.ccMessageSaved(message: message, status: .error)
                 CometChatToast.show(message: Self.pinSaveErrorMessage(for: error, isPin: false),
-                                    on: self?.controller)
+                                    on: self?.controller, overlayDirection: self?.kitOverlayDirection)
             }
         }
 
@@ -2745,14 +2764,14 @@ extension CometChatMessageList: CometChatMessageOptionDelegate {
         let limitKey = isPin ? "PIN_MESSAGE_LIMIT_REACHED" : "SAVE_MESSAGE_LIMIT_REACHED"
 
         if let limit = error.errorParams?["limit"] {
-            return String(format: limitKey.localize(), "\(limit)")
+            return String(format: limitKey.localize(), CometChatLocalize.isolatedNumber(limit))
         }
         // Staging does not send `errorParams` yet — the cap is only in the message
         // ("...reached the allowed limit of 5."). Recover it so the toast can still
         // quote the real, tenant-overridable number instead of a hard-coded one.
         if PinSaveErrorCodes.limitCodes.contains(error.errorCode) {
             if let limit = trailingLimit(in: error.errorDescription) {
-                return String(format: limitKey.localize(), "\(limit)")
+                return String(format: limitKey.localize(), CometChatLocalize.isolatedNumber(limit))
             }
             // Right category, but no cap to quote — fall back to the generic copy
             // rather than inventing a number.
@@ -2798,7 +2817,7 @@ extension CometChatMessageList: CometChatMessageOptionDelegate {
                 ThreadSubscriptionToggleGuard.shared.end(parentMessageId: parentMessageId)
                 // Unsubscribing is not permanent, so say so rather than let the user discover it.
                 let toast = wasSubscribed ? "THREAD_UNSUBSCRIBED_TOAST" : "THREAD_SUBSCRIBED_TOAST"
-                CometChatToast.show(message: toast.localize(), on: self?.controller)
+                CometChatToast.show(message: toast.localize(), on: self?.controller, overlayDirection: self?.kitOverlayDirection)
             }
         }
 
@@ -2811,7 +2830,7 @@ extension CometChatMessageList: CometChatMessageOptionDelegate {
                 CometChatThreadEvents.ccThreadSubscriptionChanged(parentMessageId: parentMessageId,
                                                                   isSubscribed: wasSubscribed)
                 CometChatToast.show(message: "THREAD_SUBSCRIPTION_FAILED".localize(),
-                                    on: self?.controller)
+                                    on: self?.controller, overlayDirection: self?.kitOverlayDirection)
             }
         }
 
@@ -2856,7 +2875,7 @@ extension CometChatMessageList: CometChatMessageOptionDelegate {
                     let items = attachmentList.compactMap { GalleryMedia.shareItem(for: $0) }
                     if items.contains(.unavailableOffline) {
                         DispatchQueue.main.async { [weak self] in
-                            GalleryMedia.showUnavailableNotice(on: self?.resolvedController)
+                            GalleryMedia.showUnavailableNotice(on: self?.resolvedController, overlay: self?.kitOverlayDirection)
                         }
                     }
                     shareMediaItems(items, completion: { [weak self] fileLocations in

@@ -9,6 +9,26 @@
 import UIKit
 
 class CometChatCreatePollQuestions: UITableViewCell, UITextFieldDelegate {
+    /// Layout direction state (ENG-41328); the cell takes the direction of the component it sits in.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // Rows are created on dequeue and scrolled in without a parent layout pass.
+        kitApplyLayoutDirection()
+        alignPlaceholder(of: question)
+    }
+
+    /// UITextField draws its placeholder with `.natural` alignment resolved from the app's direction, not the
+    /// field's, so in RTL the placeholder sat at the left (end) edge while typed text started at the right.
+    /// Pin the alignment to the field's own layout direction; typed text resolves `.natural` the same way.
+    private func alignPlaceholder(of field: UITextField) {
+        let alignment: NSTextAlignment = field.effectiveUserInterfaceLayoutDirection == .rightToLeft ? .right : .left
+        if field.textAlignment != alignment {
+            field.textAlignment = alignment
+        }
+    }
+
 
     lazy var question: UITextField = {
         let textField = UITextField().withoutAutoresizingMaskConstraints()

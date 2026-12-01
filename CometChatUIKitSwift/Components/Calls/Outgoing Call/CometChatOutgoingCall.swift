@@ -11,6 +11,15 @@ import CometChatSDK
 #if canImport(CometChatCallsSDK)
 
 open class CometChatOutgoingCall: UIViewController {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Keeps the layout direction pushed to views added since the last pass (ENG-41328).
+    open override func viewDidLayoutSubviews() {
+        kitApplyLayoutDirection()
+        super.viewDidLayoutSubviews()
+    }
+
     
     public lazy var avatarTopView: UIView = {
         let avatarView = UIView().withoutAutoresizingMaskConstraints()
@@ -120,7 +129,7 @@ open class CometChatOutgoingCall: UIViewController {
                 CometChatSoundManager().pause()
                 weak var pvc = self.presentingViewController
                 self.dismiss(animated: false, completion: {
-                    pvc?.present(ongoingCall, animated: false, completion: nil)
+                    self.kitPresent(ongoingCall, from: pvc, animated: false)
                 })
             }
         }

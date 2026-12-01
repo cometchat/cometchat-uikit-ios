@@ -9,6 +9,16 @@ import Foundation
 import UIKit
 
 public class CometChatSuggestionView: UIView {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Applies the component's (or the global) direction to this view and its subviews.
+    public override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     
     var suggestionItems = [SuggestionItem]()
     var tableView = UITableView()
@@ -172,7 +182,7 @@ extension CometChatSuggestionView: UITableViewDataSource, UITableViewDelegate {
             }
             
             if data.name?.contains(where: {$0 == "@"}) == true{
-                let notifyText = "(Notify everyone in this group)"
+                let notifyText = "NOTIFY_EVERYONE_IN_GROUP".localize()
                 let titleText = "\(data.name ?? "")  \(notifyText)"
 
                 let defaultAttributes: [NSAttributedString.Key: Any] = [

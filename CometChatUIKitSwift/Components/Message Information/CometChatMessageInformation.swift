@@ -461,7 +461,7 @@ extension Int {
             // Create a DateFormatter
             let dateFormatter = DateFormatter()
             dateFormatter.dateFormat = pattern
-            dateFormatter.locale = Locale(identifier: CometChatLocalize.getLocale())
+            dateFormatter.locale = CometChatLocalize.formattingLocale
             
             // Convert the date to the desired string format
             return dateFormatter.string(from: date)

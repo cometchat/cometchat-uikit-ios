@@ -70,7 +70,8 @@ public struct CompactMessageComposerStyle {
     public var codeBlockPlaceholderColor: UIColor = CometChatTheme.textColorTertiary
     
     // MARK: - Send Button Styling
-    public var sendButtonImage: UIImage = UIImage(named: "custom-send", in: CometChatUIKit.bundle, with: nil)?.withRenderingMode(.alwaysTemplate) ?? UIImage()
+    // Flagged to flip for right to left in code (not in the asset catalog, whose "Mirrors" follows the app's trait collection, not the kit's direction), so the arrow follows the kit's resolved direction exactly once.
+    public var sendButtonImage: UIImage = UIImage(named: "custom-send", in: CometChatUIKit.bundle, with: nil)?.withRenderingMode(.alwaysTemplate).imageFlippedForRightToLeftLayoutDirection() ?? UIImage()
     public var sendButtonImageTint: UIColor = CometChatTheme.white
     
     private var _activeSendButtonBackgroundColor: UIColor?

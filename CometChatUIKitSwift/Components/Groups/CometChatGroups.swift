@@ -168,12 +168,15 @@ open class CometChatGroups: CometChatListBase {
         }else{
             let button = UIButton(type: .custom)
             button.widthAnchor.constraint(equalToConstant: 50).isActive = true
-            button.setTitle("\(selectedCellCount)", for: .normal)
+            button.setTitle(CometChatLocalize.localizedNumber(selectedCellCount), for: .normal)
             button.setImage(UIImage(systemName: "xmark"), for: .normal)
             button.imageView?.tintColor = CometChatTheme.iconColorPrimary
             button.titleLabel?.font = CometChatTypography.Heading1.regular
             button.setTitleColor(CometChatTheme.textColorPrimary, for: .normal)
-            button.titleEdgeInsets = UIEdgeInsets(top: 0, left: 15, bottom: 0, right: 0)
+            // titleEdgeInsets is absolute (left/right): in RTL the icon is on the right of the
+            // count, so the gap goes on the title's right.
+            let isRTL = (kitResolvedDirection ?? UIView.userInterfaceLayoutDirection(for: view.semanticContentAttribute)) == .rightToLeft
+            button.titleEdgeInsets = UIEdgeInsets(top: 0, left: isRTL ? 0 : 15, bottom: 0, right: isRTL ? 15 : 0)
             button.addTarget(self, action: #selector(crossButtonTapped), for: .touchUpInside)
             // The title is the selection count, not a description of the action —
             // VoiceOver reading "3" does not say this button cancels selection.
@@ -186,6 +189,8 @@ open class CometChatGroups: CometChatListBase {
             tickButton?.first?.accessibilityLabel = "a11y_confirm_selection".localize()
             navigationItem.rightBarButtonItems = tickButton
         }
+        // The close button is a new custom view in the navigation bar, outside the view tree.
+        kitApplyLayoutDirection()
     }
 
     // MARK: - Tick Button Action
@@ -413,7 +418,7 @@ open class CometChatGroups: CometChatListBase {
         loadingIndicator.color = CometChatTheme.iconColorSecondary
         loadingIndicator.startAnimating()
         joiningGroupAlert!.view.addSubview(loadingIndicator)
-        self.present(joiningGroupAlert!, animated: true, completion: nil)
+        if let alert = joiningGroupAlert { kitPresent(alert, from: self, animated: true) }
     }
     
     open func hideJoiningGroupAlert(completion: @escaping (() -> Void)) {
@@ -421,10 +426,10 @@ open class CometChatGroups: CometChatListBase {
     }
     
     open func showBannedUserAlert() {
-        bannedFromGroupAlert = UIAlertController(title: "Can't join group", message: "BANNED_FROM_GROUP".localize(), preferredStyle: .alert)
+        bannedFromGroupAlert = UIAlertController(title: "CANT_JOIN_GROUP".localize(), message: "BANNED_FROM_GROUP".localize(), preferredStyle: .alert)
         let okAction = UIAlertAction(title: "OK".localize(), style: .default, handler: nil)
         bannedFromGroupAlert?.addAction(okAction)
-        self.present(bannedFromGroupAlert!, animated: true, completion: nil)
+        if let alert = bannedFromGroupAlert { kitPresent(alert, from: self, animated: true) }
     }
 }
 
@@ -469,8 +474,8 @@ extension CometChatGroups {
         } else {
             let label = UILabel()
             label.text = group.membersCount <= 1
-                ? "\(group.membersCount) \("MEMBER".localize())"
-                : "\(group.membersCount) \("MEMBERS".localize())"
+                ? "\(CometChatLocalize.localizedNumber(group.membersCount)) \("MEMBER".localize())"
+                : "\(CometChatLocalize.localizedNumber(group.membersCount)) \("MEMBERS".localize())"
             label.textColor = style.listItemSubTitleTextColor
             label.font = style.listItemSubTitleFont
             label.adjustsFontForContentSizeCategory = true

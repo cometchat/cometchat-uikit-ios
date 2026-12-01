@@ -11,6 +11,9 @@ import CometChatSDK
 import CometChatCardsSwift
 
 public class CometChatStreamBubble: UITableViewCell, StreamCallback {
+    /// Layout direction state (ENG-41328); the cell takes the direction of the list it sits in.
+    let kitDirection = CometChatLayoutDirectionState()
+
     public let containerStackView = UIStackView()
     public let avatarView = CometChatAvatar(image: nil).withoutAutoresizingMaskConstraints()
     public let bubbleView = UIView()
@@ -62,6 +65,15 @@ public class CometChatStreamBubble: UITableViewCell, StreamCallback {
         setupUI()
     }
     
+    public override func layoutSubviews() {
+        super.layoutSubviews()
+        // Streamed replies are inserted without a parent layout pass.
+        kitApplyLayoutDirection()
+        // The error text starts at the START edge: a physical `.left` stayed on the left in RTL (ENG-57144).
+        // Kept a plain UILabel so the view hierarchy (and its snapshots) is unchanged.
+        errorLabel.textAlignment = errorLabel.effectiveUserInterfaceLayoutDirection == .rightToLeft ? .right : .left
+    }
+
     public override func willMove(toWindow newWindow: UIWindow?) {
         if newWindow != nil{
             setupStyle()
@@ -139,7 +151,6 @@ public class CometChatStreamBubble: UITableViewCell, StreamCallback {
             errorLabel.font = CometChatTypography.Caption1.regular
             errorLabel.adjustsFontForContentSizeCategory = true
             errorLabel.numberOfLines = 0
-            errorLabel.textAlignment = .left
             errorLabel.translatesAutoresizingMaskIntoConstraints = false
 
             errorContainerView.addSubview(errorLabel)
@@ -333,7 +344,18 @@ public class CometChatStreamBubble: UITableViewCell, StreamCallback {
                 self.processStreamContent(runId: content.runId, content: content.delta)
                 self.updateUI?()
             case let end as AIAssistantMessageEndedEvent:
-                let finalText = self.queueManager.getBufferContent(runId: end.runId) ?? ""
+                // The shared buffer is process-wide: a process-wide cleanup (reconnect)
+                // can wipe it mid-stream, which would end the reply as an empty bubble. Fall back to this cell's own stream buffer.
+                // If the shared buffer was wiped and recreated by later chunks, it holds
+                // only the tail of the reply: prefer this cell's buffer when the shared
+                // text is a strict suffix of it.
+                let sharedText = self.queueManager.getBufferContent(runId: end.runId)
+                let finalText: String
+                if let sharedText = sharedText {
+                    finalText = (sharedText.count < self.streamBuffer.count && self.streamBuffer.hasSuffix(sharedText)) ? self.streamBuffer : sharedText
+                } else {
+                    finalText = self.streamBuffer
+                }
                 self.completeStreaming(finalText: finalText)
                 self.queueManager.removeBuffer(runId: end.runId)
                 self.updateUI?()
@@ -435,7 +457,7 @@ public class CometChatStreamBubble: UITableViewCell, StreamCallback {
         
         let label = UILabel()
         label.translatesAutoresizingMaskIntoConstraints = false
-        label.text = (executionText?.isEmpty == false) ? executionText : "Loading card..."
+        label.text = (executionText?.isEmpty == false) ? executionText : "AI_LOADING_CARD".localize()
         label.font = CometChatTypography.Caption1.regular
         label.adjustsFontForContentSizeCategory = true
         label.textColor = CometChatTheme.textColorSecondary
@@ -613,7 +635,7 @@ public class TypingIndicatorView: UILabel {
     
     // MARK: - Setup
     private func setupLabel() {
-        text = "Thinking"
+        text = "AI_THINKING".localize()
         font = CometChatTypography.Heading4.regular
         textColor = CometChatTheme.textColorTertiary
         textAlignment = .center
@@ -647,7 +669,7 @@ public class TypingIndicatorView: UILabel {
             guard let self = self else { return }
             self.dotCount = (self.dotCount + 1) % 4
             let dots = String(repeating: ".", count: self.dotCount)
-            self.text = "Thinking" + dots
+            self.text = "AI_THINKING".localize() + dots
         }
     }
     
@@ -655,7 +677,7 @@ public class TypingIndicatorView: UILabel {
         timer?.invalidate()
         timer = nil
         stopShimmer()
-        self.text = "Thinking"
+        self.text = "AI_THINKING".localize()
     }
     
     // MARK: - Shimmer Logic

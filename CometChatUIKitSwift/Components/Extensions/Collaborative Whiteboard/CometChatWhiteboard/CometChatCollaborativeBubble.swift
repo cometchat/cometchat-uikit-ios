@@ -9,6 +9,16 @@ import UIKit
 import CometChatSDK
 
 public class CometChatCollaborativeBubble: UIStackView {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Applies the component's (or the global) direction to this view and its subviews.
+    public override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     // MARK: - Properties
     public lazy var topImageView: UIImageView = {
         let imageView = UIImageView().withoutAutoresizingMaskConstraints()
@@ -21,7 +31,8 @@ public class CometChatCollaborativeBubble: UIStackView {
     // Title label
     public lazy var title: UILabel = {
         let label = UILabel().withoutAutoresizingMaskConstraints()
-        label.textAlignment = .left
+        // .natural follows the layout direction, so in RTL the text starts next to the icon at the start edge (ENG-41504); .left pinned it to the far end edge.
+        label.textAlignment = .natural
         return label
     }()
 
@@ -36,7 +47,8 @@ public class CometChatCollaborativeBubble: UIStackView {
     // Subtitle label
     public lazy var subTitle: UILabel = {
         let label = UILabel().withoutAutoresizingMaskConstraints()
-        label.textAlignment = .left
+        // .natural follows the layout direction, so in RTL the text starts next to the icon at the start edge (ENG-41504); .left pinned it to the far end edge.
+        label.textAlignment = .natural
         return label
     }()
 

@@ -14,14 +14,25 @@ import MobileCoreServices
 @IBDesignable
 open class GrowingTextView: UITextView {
     override open var text: String! {
-        didSet { setNeedsDisplay() }
+        didSet {
+            setNeedsDisplay()
+            if keyboardDirection != nil { setNeedsLayout() }
+            reapplyKeyboardDirection()
+        }
     }
     
     override open var attributedText: NSAttributedString! {
         didSet {
             setNeedsDisplay()
+            if keyboardDirection != nil { setNeedsLayout() }
+            reapplyKeyboardDirection()
         }
     }
+
+    /// Direction of the keyboard the user is typing with, or nil when no keyboard is known
+    /// (not first responder, or the keyboard reports no language). Drives the direction of a
+    /// line with no letters yet, the empty-composer caret and the placeholder side.
+    private var keyboardDirection: NSWritingDirection?
     private var heightConstraint: NSLayoutConstraint?
     
     // Maximum length of text. 0 means no limit.
@@ -97,6 +108,93 @@ open class GrowingTextView: UITextView {
         associateConstraints()
         NotificationCenter.default.addObserver(self, selector: #selector(textDidChange), name: UITextView.textDidChangeNotification, object: self)
         NotificationCenter.default.addObserver(self, selector: #selector(textDidEndEditing), name: UITextView.textDidEndEditingNotification, object: self)
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardDirectionNeedsRefresh(_:)), name: UITextView.textDidBeginEditingNotification, object: self)
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardDirectionNeedsRefresh(_:)), name: UITextInputMode.currentInputModeDidChangeNotification, object: nil)
+    }
+
+    // MARK: - Keyboard direction
+
+    /// A line with no letters yet (empty, or only digits, emoji or punctuation) runs in the
+    /// current keyboard's direction, so its caret and the placeholder start on that keyboard's
+    /// side (ENG-57280). A line that has letters keeps the direction of its first letter:
+    /// switching the keyboard mid-message must not re-lay out what is already typed. Before
+    /// ENG-57399, Hello then an Arabic keyboard moved the whole English line to the right edge.
+    @objc private func keyboardDirectionNeedsRefresh(_ notification: Notification) {
+        guard isFirstResponder else { return }
+        let language = textInputMode?.primaryLanguage ?? (notification.object as? UITextInputMode)?.primaryLanguage
+        applyKeyboardDirection(forLanguage: language)
+    }
+
+    /// Records the keyboard's direction for `language` and applies the caret line's direction
+    /// (its first letter's, or the keyboard's while it has none) to that line and to what is
+    /// typed next. A nil or direction-less language (for example the emoji keyboard) leaves
+    /// things as they are, so with no keyboard known the text keeps today's behaviour.
+    func applyKeyboardDirection(forLanguage language: String?) {
+        guard let language,
+              let direction = Self.writingDirection(forLanguage: language) else { return }
+        keyboardDirection = direction
+        let lineDirection = caretParagraphDirection(keyboard: direction)
+        applyKeyboardDirectionToCaretParagraph(lineDirection)
+        applyKeyboardDirectionToTypingAttributes(lineDirection)
+        setNeedsDisplay()
+    }
+
+    /// The direction of the caret's paragraph: that of its first letter, or `keyboard` while it
+    /// has no letters.
+    private func caretParagraphDirection(keyboard: NSWritingDirection) -> NSWritingDirection {
+        let string = textStorage.string as NSString
+        let location = min(selectedRange.location, string.length)
+        let paragraph = string.paragraphRange(for: NSRange(location: location, length: 0))
+        switch CometChatLayoutDirectionStore.contentDirection(of: string.substring(with: paragraph)) {
+        case .some(.rightToLeft): return .rightToLeft
+        case .some(.leftToRight): return .leftToRight
+        default: return keyboard
+        }
+    }
+
+    private static func writingDirection(forLanguage language: String) -> NSWritingDirection? {
+        switch NSLocale.characterDirection(forLanguage: language) {
+        case .rightToLeft: return .rightToLeft
+        case .leftToRight: return .leftToRight
+        default: return nil
+        }
+    }
+
+    /// Keeps the caret line's direction after an edit. The composers reset `typingAttributes`
+    /// (font and colour only) before each character is inserted, so without this the inserted
+    /// text drops the paragraph back to natural and the direction is lost on the next keystroke.
+    /// Re-reading the line also hands it back to the keyboard once its last letter is deleted.
+    private func reapplyKeyboardDirection() {
+        guard let direction = keyboardDirection, isFirstResponder else { return }
+        let lineDirection = caretParagraphDirection(keyboard: direction)
+        applyKeyboardDirectionToCaretParagraph(lineDirection)
+        applyKeyboardDirectionToTypingAttributes(lineDirection)
+    }
+
+    private func applyKeyboardDirectionToCaretParagraph(_ direction: NSWritingDirection) {
+        let storage = textStorage
+        guard storage.length > 0 else { return }
+        let location = min(selectedRange.location, storage.length)
+        let paragraph = (storage.string as NSString).paragraphRange(for: NSRange(location: location, length: 0))
+        guard paragraph.length > 0 else { return }
+        let current = storage.attribute(.paragraphStyle, at: paragraph.location, effectiveRange: nil) as? NSParagraphStyle
+        guard current?.baseWritingDirection != direction,
+              let start = position(from: beginningOfDocument, offset: paragraph.location),
+              let end = position(from: start, offset: paragraph.length),
+              let range = textRange(from: start, to: end) else { return }
+        let selection = selectedRange
+        setBaseWritingDirection(direction, for: range)
+        if selectedRange != selection { selectedRange = selection }
+    }
+
+    private func applyKeyboardDirectionToTypingAttributes(_ direction: NSWritingDirection) {
+        var attributes: [NSAttributedString.Key: Any] = typingAttributes
+        let existing = attributes[.paragraphStyle] as? NSParagraphStyle
+        guard existing?.baseWritingDirection != direction else { return }
+        let style = (existing?.mutableCopy() as? NSMutableParagraphStyle) ?? NSMutableParagraphStyle()
+        style.baseWritingDirection = direction
+        attributes[.paragraphStyle] = style
+        typingAttributes = attributes
     }
     
     // MARK: - Context Menu Actions
@@ -144,7 +242,7 @@ open class GrowingTextView: UITextView {
         
         // Bold
         if !disabledFormats.contains(.bold) {
-            let boldAction = UIAction(title: "Bold", image: UIImage(systemName: "bold")) { [weak self] _ in
+            let boldAction = UIAction(title: "FORMAT_BOLD".localize(), image: UIImage(systemName: "bold")) { [weak self] _ in
                 self?.formatBold()
             }
             menuActions.append(boldAction)
@@ -152,7 +250,7 @@ open class GrowingTextView: UITextView {
         
         // Italic
         if !disabledFormats.contains(.italic) {
-            let italicAction = UIAction(title: "Italic", image: UIImage(systemName: "italic")) { [weak self] _ in
+            let italicAction = UIAction(title: "FORMAT_ITALIC".localize(), image: UIImage(systemName: "italic")) { [weak self] _ in
                 self?.formatItalic()
             }
             menuActions.append(italicAction)
@@ -160,7 +258,7 @@ open class GrowingTextView: UITextView {
         
         // Underline
         if !disabledFormats.contains(.underline) {
-            let underlineAction = UIAction(title: "Underline", image: UIImage(systemName: "underline")) { [weak self] _ in
+            let underlineAction = UIAction(title: "FORMAT_UNDERLINE".localize(), image: UIImage(systemName: "underline")) { [weak self] _ in
                 self?.formatUnderline()
             }
             menuActions.append(underlineAction)
@@ -168,7 +266,7 @@ open class GrowingTextView: UITextView {
         
         // Strikethrough
         if !disabledFormats.contains(.strikethrough) {
-            let strikethroughAction = UIAction(title: "Strikethrough", image: UIImage(systemName: "strikethrough")) { [weak self] _ in
+            let strikethroughAction = UIAction(title: "FORMAT_STRIKETHROUGH".localize(), image: UIImage(systemName: "strikethrough")) { [weak self] _ in
                 self?.formatStrikethrough()
             }
             menuActions.append(strikethroughAction)
@@ -176,7 +274,7 @@ open class GrowingTextView: UITextView {
         
         // Inline Code
         if !disabledFormats.contains(.code) {
-            let codeAction = UIAction(title: "Code", image: UIImage(systemName: "chevron.left.forwardslash.chevron.right")) { [weak self] _ in
+            let codeAction = UIAction(title: "FORMAT_CODE".localize(), image: UIImage(systemName: "chevron.left.forwardslash.chevron.right")) { [weak self] _ in
                 self?.formatCode()
             }
             menuActions.append(codeAction)
@@ -185,7 +283,7 @@ open class GrowingTextView: UITextView {
         // Only create and insert the Format menu if there are compatible actions
         if !menuActions.isEmpty {
             let formatMenu = UIMenu(
-                title: "Format",
+                title: "FORMAT".localize(),
                 image: UIImage(systemName: "textformat"),
                 identifier: UIMenu.Identifier("com.cometchat.format"),
                 options: [],
@@ -614,6 +712,11 @@ open class GrowingTextView: UITextView {
     
     override open func layoutSubviews() {
         super.layoutSubviews()
+
+        // Code that resets `typingAttributes` (font and colour only) drops the caret line's direction.
+        if let direction = keyboardDirection, isFirstResponder {
+            applyKeyboardDirectionToTypingAttributes(caretParagraphDirection(keyboard: direction))
+        }
         
         if text == oldText && bounds.size == oldSize { return }
         oldText = text
@@ -664,19 +767,43 @@ open class GrowingTextView: UITextView {
         
         // Don't show placeholder if hidePlaceholder is true (e.g., in code block mode)
         if text.isEmpty && !hidePlaceholder {
-            let xValue = textContainerInset.left + textContainer.lineFragmentPadding
+            // In RTL the line fragment padding belongs on the right (start) side, as it does for typed text.
+            // With a known keyboard the placeholder sits on that keyboard's side, as the caret does.
+            let isRTL = keyboardDirection.map { $0 == .rightToLeft } ?? (effectiveUserInterfaceLayoutDirection == .rightToLeft)
+            let padding = textContainer.lineFragmentPadding
+            let xValue = textContainerInset.left + (isRTL ? 0 : padding)
             let yValue = textContainerInset.top
-            let width = rect.size.width - xValue - textContainerInset.right
+            let width = rect.size.width - xValue - textContainerInset.right - (isRTL ? padding : 0)
             let height = rect.size.height - yValue - textContainerInset.bottom
             let placeholderRect = CGRect(x: xValue, y: yValue, width: width, height: height)
             
             if let attributedPlaceholder = attributedPlaceholder {
                 // Prefer to use attributedPlaceholder
-                attributedPlaceholder.draw(in: placeholderRect)
+                // NSAttributedString drawing resolves a missing or `.natural` alignment from the app's direction,
+                // so a custom placeholder in an RTL composer inside an LTR app drew at the left (end) edge.
+                // Resolve those from this view's layout direction; explicit alignments set by the integrator are kept.
+                let resolvedAlignment: NSTextAlignment = isRTL ? .right : .left
+                let placeholderToDraw = NSMutableAttributedString(attributedString: attributedPlaceholder)
+                let fullRange = NSRange(location: 0, length: placeholderToDraw.length)
+                placeholderToDraw.enumerateAttribute(.paragraphStyle, in: fullRange, options: []) { value, range, _ in
+                    let existing = value as? NSParagraphStyle
+                    guard existing == nil || existing?.alignment == .natural else { return }
+                    let style = (existing?.mutableCopy() as? NSMutableParagraphStyle) ?? NSMutableParagraphStyle()
+                    style.alignment = resolvedAlignment
+                    placeholderToDraw.addAttribute(.paragraphStyle, value: style, range: range)
+                }
+                placeholderToDraw.draw(in: placeholderRect)
             } else if let placeholder = placeholder {
                 // Otherwise user placeholder and inherit `text` attributes
                 let paragraphStyle = NSMutableParagraphStyle()
-                paragraphStyle.alignment = textAlignment
+                // NSString drawing resolves `.natural` from the app's direction, not this view's,
+                // so an RTL-mirrored composer in an LTR app drew the placeholder at the left (end) edge.
+                // Resolve `.natural` from the view's own layout direction; explicit alignments are kept.
+                if textAlignment == .natural {
+                    paragraphStyle.alignment = isRTL ? .right : .left
+                } else {
+                    paragraphStyle.alignment = textAlignment
+                }
                 var attributes: [NSAttributedString.Key: Any] = [
                     .foregroundColor: placeholderColor,
                     .paragraphStyle: paragraphStyle,
@@ -694,6 +821,16 @@ open class GrowingTextView: UITextView {
     // Trim white space and new line characters when end editing.
     @objc func textDidEndEditing(notification: Notification) {
         if let sender = notification.object as? GrowingTextView, sender == self {
+            // Without focus there is no keyboard: go back to today's behaviour for the empty composer.
+            if keyboardDirection != nil {
+                keyboardDirection = nil
+                if let style = typingAttributes[.paragraphStyle] as? NSParagraphStyle, style.baseWritingDirection != .natural {
+                    let reset = (style.mutableCopy() as? NSMutableParagraphStyle) ?? NSMutableParagraphStyle()
+                    reset.baseWritingDirection = .natural
+                    typingAttributes[.paragraphStyle] = reset
+                }
+                setNeedsDisplay()
+            }
             if trimWhiteSpaceWhenEndEditing {
                 // Preserve attributed text formatting when trimming
                 if let currentAttributedText = attributedText, currentAttributedText.length > 0 {
@@ -748,6 +885,7 @@ open class GrowingTextView: UITextView {
                 undoManager?.removeAllActions()
             }
             setNeedsDisplay()
+            reapplyKeyboardDirection()
         }
     }
 }

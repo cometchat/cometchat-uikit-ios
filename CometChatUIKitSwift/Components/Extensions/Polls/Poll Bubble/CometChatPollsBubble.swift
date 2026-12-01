@@ -10,6 +10,16 @@ import CometChatSDK
 
 /// A view that displays a poll message bubble in CometChat, allowing users to view poll options and cast votes.
 open class CometChatPollsBubble: UIView {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Applies the component's (or the global) direction to this view and its subviews.
+    open override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     
     /// A label that displays the poll question.
     public lazy var headingLabel: UILabel = {

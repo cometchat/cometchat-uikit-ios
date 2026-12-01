@@ -132,9 +132,14 @@ public class CometChatPollsViewModel : DataSourceDecorator, CometChatMessageEven
         if let group = group {
             createPoll.set(group: group)
         }
+        // Opened from a composer's attachment sheet: take that composer's direction.
+        if let overlay = CometChatLayoutDirectionStore.overlay {
+            createPoll.kitAdopt(overlay)
+        }
         createPoll.quotedMessage = self.quotedMessage
         createPoll.quotedMessageId = self.quotedMessageId
         let navigationController = UINavigationController(rootViewController: createPoll)
+        CometChatLayoutDirectionStore.inherit(CometChatLayoutDirectionStore.overlay, into: navigationController)
         controller?.present(navigationController, animated: true, completion: nil)
     }
     

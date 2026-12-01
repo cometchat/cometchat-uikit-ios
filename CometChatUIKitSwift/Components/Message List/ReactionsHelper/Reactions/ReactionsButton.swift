@@ -91,7 +91,7 @@ class ReactionsView: UIView {
 
     /// Constructs the user interface for the reactions view, setting up constraints and embedding subviews.
     private func buildUI() {
-        self.countLabel.text = String(reaction.count)
+        self.countLabel.text = CometChatLocalize.localizedNumber(reaction.count)
         self.emojiStackView.spacing = style.reactionSpacing
         self.withoutAutoresizingMaskConstraints()
         self.emojiStackView.alignment = .center

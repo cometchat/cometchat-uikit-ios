@@ -44,8 +44,8 @@ public struct CallBubbleStyle: BaseMessageBubbleStyle {
         set { _callImageTintColor = newValue }
     }
     
-    public var audioCallImage: UIImage = UIImage(systemName: "phone.arrow.down.left.fill")?.withRenderingMode(.alwaysTemplate) ?? UIImage()
-    public var videoCallImage: UIImage = UIImage(systemName: "arrow.down.left.video.fill")?.withRenderingMode(.alwaysTemplate) ?? UIImage()
+    public var audioCallImage: UIImage = UIImage(systemName: "phone.arrow.down.left.fill")?.withRenderingMode(.alwaysTemplate).imageFlippedForRightToLeftLayoutDirection() ?? UIImage()
+    public var videoCallImage: UIImage = UIImage(systemName: "arrow.down.left.video.fill")?.withRenderingMode(.alwaysTemplate).imageFlippedForRightToLeftLayoutDirection() ?? UIImage()
     public var callImageBackgroundColor : UIColor = CometChatTheme.white
     public var callImageBorderWidth : CGFloat = 0
     public var callImageBorderColor : UIColor = .clear
@@ -67,15 +67,15 @@ public struct CallBubbleStyle: BaseMessageBubbleStyle {
             // Don't set _joinButtonTextColor for incoming - let it use computed property
             // which will fetch CometChatTheme.textColorHighlight dynamically
             _joinButtonTextColor = nil  // This will make it use textColorHighlight
-            videoCallImage = UIImage(systemName: "arrow.down.left.video.fill")?.withRenderingMode(.alwaysTemplate) ?? UIImage()
-            audioCallImage = UIImage(systemName: "phone.arrow.down.left.fill")?.withRenderingMode(.alwaysTemplate) ?? UIImage()
+            videoCallImage = UIImage(systemName: "arrow.down.left.video.fill")?.withRenderingMode(.alwaysTemplate).imageFlippedForRightToLeftLayoutDirection() ?? UIImage()
+            audioCallImage = UIImage(systemName: "phone.arrow.down.left.fill")?.withRenderingMode(.alwaysTemplate).imageFlippedForRightToLeftLayoutDirection() ?? UIImage()
             separatorBackgroundColor = CometChatTheme.borderColorDark
         case .outgoing:
             titleTextColor = CometChatTheme.white
             subtitleTextColor = CometChatTheme.white
             _joinButtonTextColor = CometChatTheme.white
-            videoCallImage = UIImage(systemName: "arrow.up.right.video.fill")?.withRenderingMode(.alwaysTemplate) ?? UIImage()
-            audioCallImage = UIImage(systemName: "phone.arrow.up.right.fill")?.withRenderingMode(.alwaysTemplate) ?? UIImage()
+            videoCallImage = UIImage(systemName: "arrow.up.right.video.fill")?.withRenderingMode(.alwaysTemplate).imageFlippedForRightToLeftLayoutDirection() ?? UIImage()
+            audioCallImage = UIImage(systemName: "phone.arrow.up.right.fill")?.withRenderingMode(.alwaysTemplate).imageFlippedForRightToLeftLayoutDirection() ?? UIImage()
             separatorBackgroundColor = CometChatTheme.white.withAlphaComponent(0.3)
         }
     }

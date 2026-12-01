@@ -202,12 +202,12 @@ extension CometChatCompactMessageComposer: GrowingTextViewDelegate {
                             self.blockquoteBarView.translatesAutoresizingMaskIntoConstraints = true
                             
                             let barFrame = CGRect(
-                                x: -2,
+                                x: self.blockquoteBarOriginX,
                                 y: caretRect.origin.y - self.textView.contentOffset.y,
                                 width: 4,
                                 height: caretRect.height
                             )
-                            self.blockquoteBarView.frame = barFrame
+                            self.setBlockquoteBarFrame(barFrame)
                             self.blockquoteBarView.isHidden = false
                         }
                     }
@@ -1673,12 +1673,12 @@ extension CometChatCompactMessageComposer: GrowingTextViewDelegate {
                             this.blockquoteBarView.translatesAutoresizingMaskIntoConstraints = true
                             
                             let barFrame = CGRect(
-                                x: -2,
+                                x: this.blockquoteBarOriginX,
                                 y: caretRect.origin.y - this.textView.contentOffset.y,
                                 width: 4,
                                 height: caretRect.height
                             )
-                            this.blockquoteBarView.frame = barFrame
+                            this.setBlockquoteBarFrame(barFrame)
                             this.blockquoteBarView.isHidden = false
                         }
                     }
@@ -1691,12 +1691,12 @@ extension CometChatCompactMessageComposer: GrowingTextViewDelegate {
                             this.blockquoteBarView.translatesAutoresizingMaskIntoConstraints = true
                             
                             let barFrame = CGRect(
-                                x: -2,
+                                x: this.blockquoteBarOriginX,
                                 y: caretRect.origin.y - this.textView.contentOffset.y,
                                 width: 4,
                                 height: caretRect.height
                             )
-                            this.blockquoteBarView.frame = barFrame
+                            this.setBlockquoteBarFrame(barFrame)
                             this.blockquoteBarView.isHidden = false
                         }
                     }

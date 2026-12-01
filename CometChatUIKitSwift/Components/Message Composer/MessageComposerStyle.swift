@@ -21,7 +21,8 @@ public struct MessageComposerStyle {
     public var cornerRadius: CometChatCornerStyle?
     public var borderWidth: CGFloat = 0
     public var borderColor: UIColor = .clear
-    public var sendButtonImage: UIImage = UIImage(named: "custom-send", in: CometChatUIKit.bundle, with: nil)?.withRenderingMode(.alwaysTemplate) ?? UIImage()
+    // Flagged to flip for right to left in code (not in the asset catalog, whose "Mirrors" follows the app's trait collection, not the kit's direction), so the arrow follows the kit's resolved direction exactly once.
+    public var sendButtonImage: UIImage = UIImage(named: "custom-send", in: CometChatUIKit.bundle, with: nil)?.withRenderingMode(.alwaysTemplate).imageFlippedForRightToLeftLayoutDirection() ?? UIImage()
     public var sendButtonImageTint: UIColor = CometChatTheme.white
     
     private var _activeSendButtonImageBackgroundColor: UIColor?

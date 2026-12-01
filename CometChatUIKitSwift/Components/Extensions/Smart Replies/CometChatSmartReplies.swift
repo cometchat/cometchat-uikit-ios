@@ -19,7 +19,11 @@ protocol CometChatSmartRepliesDelegate: AnyObject {
 /*  ----------------------------------------------------------------------------------------- */
 
 @IBDesignable public  class CometChatSmartReplies: UIView {
-    
+
+    /// Layout direction state (ENG-41453): a base view, so it never has its own setting.
+    /// Used on its own it follows the global direction instead of staying left-to-right.
+    let kitDirection = CometChatLayoutDirectionState()
+
     // MARK: - Declaration of Variables
     private lazy var collectionLayout: UICollectionViewFlowLayout = {
         let layout = UICollectionViewFlowLayout()
@@ -68,6 +72,11 @@ protocol CometChatSmartRepliesDelegate: AnyObject {
         setupView()
     }
     
+    public override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     private func setupView() {
         addSubview(collectionView)
         

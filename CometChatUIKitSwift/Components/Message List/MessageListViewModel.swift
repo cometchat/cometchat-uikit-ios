@@ -288,6 +288,8 @@ open class MessageListViewModel: NSObject, MessageListViewModelProtocol {
     }
     
     private var pendingAIMessages: [Int: AIAssistantMessage] = [:]
+    /// Run ids this list's stream bubbles buffer replies under, when they differ from the placeholder's.
+    private var bubbleStreamRunIds: Set<Int> = []
 
     public var showMarkAsUnreadOption: Bool = true{
         didSet{
@@ -2346,6 +2348,7 @@ extension MessageListViewModel: AIAssistantEventsDelegate, QueueCompletionCallba
     
     public func onAIAssistantEventReceived(_ event: AIAssistantBaseEvent) {
         let runId = event.id
+        rememberBubbleRunId(of: event)
         
         CometChatAIStreamService.shared.handleIncomingEvent(runId: runId, event: event)
         if CometChatAIStreamService.shared.runExists(runId: runId) {
@@ -2474,7 +2477,7 @@ extension MessageListViewModel: AIAssistantEventsDelegate, QueueCompletionCallba
                 }), let placeholder = group.messages[rowIndex] as? StreamMessage {
                     
                     placeholder.metaData?["__streaming_error__"] = error.localizedDescription
-                    placeholder.text = "Error: \(error.localizedDescription)"
+                    placeholder.text = "ERROR".localize() + ": " + error.localizedDescription
                     
                     this.messages[sectionIndex].messages[rowIndex] = placeholder
                     this.updateAtIndex?(sectionIndex, rowIndex, placeholder)
@@ -2513,10 +2516,28 @@ extension MessageListViewModel: AIAssistantEventsDelegate, QueueCompletionCallba
         pendingAIMessages.removeAll()
     }
 
-    /// Run ids this list owns: its stream placeholders, its pending AI messages and
-    /// the runs whose queue-completion callback is this view model.
+    /// The stream bubble keeps a reply's state (buffered text) under the event's `runId`,
+    /// which can differ from the id the placeholder and the service queue use (`event.id`).
+    /// Remembers that id when the event belongs to a run this list owns, so teardown can
+    /// free the state kept under it too. It never records another chat's runs.
+    private func rememberBubbleRunId(of event: AIAssistantBaseEvent) {
+        let placeholderRunId = event.id
+        guard event.responds(to: NSSelectorFromString("runId")),
+              let bubbleRunId = event.value(forKey: "runId") as? Int,
+              bubbleRunId > 0, bubbleRunId != placeholderRunId else { return }
+        // `messages` is UI state: read it on the main thread (SDK callbacks may arrive elsewhere).
+        let record = { [weak self] in
+            guard let self = self, self.ownedStreamRunIds().contains(placeholderRunId) else { return }
+            self.bubbleStreamRunIds.insert(bubbleRunId)
+        }
+        if Thread.isMainThread { record() } else { DispatchQueue.main.async(execute: record) }
+    }
+
+    /// Run ids this list owns: its stream placeholders, its pending AI messages, the runs
+    /// whose queue-completion callback is this view model, and the ids its stream bubbles
+    /// buffer replies under.
     private func ownedStreamRunIds() -> Set<Int> {
-        var runIds = Set(pendingAIMessages.keys)
+        var runIds = Set(pendingAIMessages.keys).union(bubbleStreamRunIds)
         for group in messages {
             for message in group.messages where message.metaData?["__streaming_placeholder__"] as? Bool == true {
                 if let runId = message.metaData?["runId"] as? Int { runIds.insert(runId) }
@@ -2537,10 +2558,11 @@ extension MessageListViewModel: AIAssistantEventsDelegate, QueueCompletionCallba
         for runId in ownedStreamRunIds() {
             service.stopStreamingForClosedRun(runId: runId)
         }
+        bubbleStreamRunIds.removeAll()
         // A list that owns no run yet (send in flight, send failed, no reply) still
         // set `isAIBusy` on send. Clear it unless a stream is actually being drained,
         // so closing the chat doesn't leave every composer's send button disabled.
-        if !service.getAllRunIds().contains(where: { service.isStreamingActive(runId: $0) }) {
+        if !service.hasActiveStream() {
             service.isAIBusy = false
         }
     }

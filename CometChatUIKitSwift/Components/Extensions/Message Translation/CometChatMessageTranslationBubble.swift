@@ -13,6 +13,16 @@ import MessageUI
 /// The class handles the layout of the original and translated messages and provides functionality for tapping on URLs, phone numbers, and email addresses.
 public class CometChatMessageTranslationBubble: UIView, MFMailComposeViewControllerDelegate {
 
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Applies the component's (or the global) direction to this view and its subviews.
+    public override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
+
     // MARK: - Properties
     
     /// The parent view controller, if any, used for presenting additional interfaces such as a mail composer.
@@ -211,6 +221,8 @@ public class CometChatMessageTranslationBubble: UIView, MFMailComposeViewControl
                 confirmDialog.set(cancelButtonText: "CANCEL".localize())
                 confirmDialog.set(title: "WARNING".localize())
                 confirmDialog.set(messageText: "MAIL_APP_NOT_FOUND_MESSAGE".localize())
+                // Opens in the direction of the component this bubble sits in (ENG-41328).
+                confirmDialog.set(overlayDirection: this.kitEnclosingHost?.kitOverlayDirection)
                 confirmDialog.open(onConfirm: {})
             }
         }

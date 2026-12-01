@@ -12,6 +12,10 @@ import UIKit
 /// Default rendering: "AI" text with an optional icon, themed with `agentBadge*` tokens.
 /// Zero-config renders the default badge; customizable via `AgentBadgeStyle`.
 public class CometChatAgentBadge: UIView {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
     
     // MARK: - Style
     public static var style = AgentBadgeStyle()
@@ -74,6 +78,7 @@ public class CometChatAgentBadge: UIView {
     }
     
     public override func layoutSubviews() {
+        kitApplyLayoutDirection()
         super.layoutSubviews()
         layer.cornerRadius = bounds.height / 2
     }

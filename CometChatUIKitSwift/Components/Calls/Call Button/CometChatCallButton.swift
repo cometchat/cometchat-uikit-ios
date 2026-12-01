@@ -13,6 +13,15 @@ import UIKit
 import CometChatSDK
 
 public class CometChatCallButtons: UIStackView {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Keeps the layout direction pushed to views added since the last pass (ENG-41328).
+    public override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     
     public var user: User?
     public var group: Group?
@@ -273,7 +282,7 @@ public class CometChatCallButtons: UIStackView {
             }
             ongoingCall.set(callWorkFlow: .directCalling)
             ongoingCall.modalPresentationStyle = .fullScreen
-            self.controller?.present(ongoingCall, animated: true, completion: { [weak self] in
+            self.kitPresent(ongoingCall, from: self.controller, animated: true, completion: { [weak self] in
                 self?.disabled = false
             })
         }
@@ -367,7 +376,7 @@ extension CometChatCallButtons {
                 }
                 this.setupOutgoingCallConfiguration(outgoingCall: outgoingCall)
                
-                this.controller?.present(outgoingCall, animated: true)
+                this.kitPresent(outgoingCall, from: this.controller, animated: true)
             }
         }, { error in
             // The call was never placed, so no call event will re-enable the buttons.
@@ -394,7 +403,7 @@ extension CometChatCallButtons {
                 }
                 this.setupOutgoingCallConfiguration(outgoingCall: outgoingCall)
                 
-                this.controller?.present(outgoingCall, animated: true)
+                this.kitPresent(outgoingCall, from: this.controller, animated: true)
             }
         }, { error in
             // The call was never placed, so no call event will re-enable the buttons.

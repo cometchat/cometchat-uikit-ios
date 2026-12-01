@@ -10,6 +10,8 @@ import UIKit
 import CometChatSDK
 
 final class CometChatFlagMessage: UIViewController, UITextViewDelegate {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
 
     // MARK: - Dynamic Data
     var reasons: [FlagReason] = [] {
@@ -100,6 +102,7 @@ final class CometChatFlagMessage: UIViewController, UITextViewDelegate {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        kitApplyLayoutDirection()
         updateCollectionHeight()
     }
 
@@ -243,9 +246,13 @@ final class CometChatFlagMessage: UIViewController, UITextViewDelegate {
         placeholderLabel.text = "REPORT_MESSAGE_PLACEHOLDER".localize()
         textView.addSubview(placeholderLabel)
         placeholderLabel.translatesAutoresizingMaskIntoConstraints = false
+        // Pin to the text view's frame guide, not its own anchors: a UITextView is a
+        // scroll view, so its leading/top anchors bind to the content area, which in
+        // RTL puts the placeholder at x < 0, clipped, so the empty field looks blank.
         NSLayoutConstraint.activate([
-            placeholderLabel.leadingAnchor.constraint(equalTo: textView.leadingAnchor, constant: 8),
-            placeholderLabel.topAnchor.constraint(equalTo: textView.topAnchor, constant: 8)
+            placeholderLabel.leadingAnchor.constraint(equalTo: textView.frameLayoutGuide.leadingAnchor, constant: 8),
+            placeholderLabel.trailingAnchor.constraint(lessThanOrEqualTo: textView.frameLayoutGuide.trailingAnchor, constant: -8),
+            placeholderLabel.topAnchor.constraint(equalTo: textView.frameLayoutGuide.topAnchor, constant: 8)
         ])
 
         let reasonStack = UIStackView(arrangedSubviews: [reasonTitleLabel, textView])
@@ -355,7 +362,7 @@ final class CometChatFlagMessage: UIViewController, UITextViewDelegate {
 
         alert.addAction(UIAlertAction(title: "OK".localize(), style: .default))
 
-        presenter.present(alert, animated: true, completion: nil)
+        kitPresent(alert, from: presenter, animated: true)
     }
 
 
@@ -486,13 +493,21 @@ class LeftAlignedFlowLayout: UICollectionViewFlowLayout {
         
         var y: CGFloat = sectionInset.top
         var prevMaxY: CGFloat = -1
+        // In RTL the chips start at the trailing (right) edge. Pinning x to sectionInset.left
+        // left every reason chip at the left edge, with the free space on the right.
+        let isRTL = collectionView?.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        let containerWidth = collectionView?.bounds.width ?? 0
         
         for attribute in attributes {
             // Each item goes to a new line
             if attribute.frame.origin.y >= prevMaxY {
                 y = attribute.frame.origin.y
             }
-            attribute.frame.origin.x = sectionInset.left
+            if isRTL {
+                attribute.frame.origin.x = containerWidth - sectionInset.right - attribute.frame.width
+            } else {
+                attribute.frame.origin.x = sectionInset.left
+            }
             attribute.frame.origin.y = y
             prevMaxY = attribute.frame.maxY + minimumLineSpacing
             y = prevMaxY

@@ -9,6 +9,9 @@ import UIKit
 import CometChatSDK
 
 class MessagePopupViewController: UIViewController {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
     
     lazy var reactionView: CometChatQuickReactions = {
         let reactionView = CometChatQuickReactions()
@@ -46,6 +49,27 @@ class MessagePopupViewController: UIViewController {
     }()
     
     var messageAlignment: MessageBubbleAlignment = .left
+
+    /// Whether the bubble's own list lays out right to left, set by the list before `buildUI()`.
+    /// Used when the kit direction is on Auto, so the popup does not have to read its own
+    /// view, which is not in a window yet. nil: read the popup's view.
+    var sourceIsRightToLeft: Bool?
+
+    /// Whether the bubble sits on the right of the screen. `messageAlignment` is
+    /// start/end (`.left` for a received bubble, `.right` for a sent one) and the bubble
+    /// mirrors in right-to-left, so the menu, the reaction row and the emoji keyboard must
+    /// anchor to the physical side the bubble is really on; otherwise they start at the
+    /// wrong edge of the bubble and run off screen.
+    private var isBubbleOnRight: Bool {
+        // The last resort is the app's direction, not `view.isRtl`: callers build the popup
+        // before presenting it, while its view is in no window and still reads left to right,
+        // which put the menu of a sent bubble off the left edge in an RTL app with the
+        // direction on Auto.
+        let isRightToLeft = kitResolvedDirection.map { $0 == .rightToLeft }
+            ?? sourceIsRightToLeft
+            ?? (UIView.userInterfaceLayoutDirection(for: view.semanticContentAttribute) == .rightToLeft)
+        return (messageAlignment == .right) != isRightToLeft
+    }
     var messageSnapShotView: UIView!
     var bubbleFrame: CGRect! {
         didSet {
@@ -89,6 +113,7 @@ class MessagePopupViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        kitApplyLayoutDirection()
         
         blurBackgroundView.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(onViewTap)))
     }
@@ -119,7 +144,7 @@ class MessagePopupViewController: UIViewController {
         var doesBubbleViewNeedsToMove = false
         if (reactionView.frame.maxY - 300) > minY {
             emojiKeyboard.view.frame = CGRect(
-                x: messageAlignment == .left ? Int(self.reactionView.frame.minX) : Int(self.reactionView.frame.maxX - 300) ,
+                x: isBubbleOnRight ? Int(self.reactionView.frame.maxX - 300) : Int(self.reactionView.frame.minX),
                 y: Int(reactionView.frame.maxY - 300),
                 width: 300,
                 height: 300
@@ -127,7 +152,7 @@ class MessagePopupViewController: UIViewController {
         } else {
             doesBubbleViewNeedsToMove = true
             emojiKeyboard.view.frame = CGRect(
-                x: messageAlignment == .left ? Int(self.reactionView.frame.minX) : Int(self.reactionView.frame.maxX - 300),
+                x: isBubbleOnRight ? Int(self.reactionView.frame.maxX - 300) : Int(self.reactionView.frame.minX),
                 y: Int(reactionView.frame.maxY - 300) + Int(minY - (reactionView.frame.maxY - 300) ),
                 width: 300,
                 height: 300
@@ -164,6 +189,13 @@ class MessagePopupViewController: UIViewController {
         view.addSubview(optionMenuTableView)
 
         layoutOptionMenu()
+        // Opens in the direction of the component that presented it.
+        kitApplyLayoutDirection()
+    }
+
+    override func viewDidLayoutSubviews() {
+        kitApplyLayoutDirection()
+        super.viewDidLayoutSubviews()
     }
 
     /// Height the menu wants, capped to the visible band so a long list stays reachable.
@@ -191,7 +223,7 @@ class MessagePopupViewController: UIViewController {
         // text sizes, but never past the screen's edges.
         let maxRowWidth = max(238, Int(view.bounds.width) - 16)
         let reactionRowWidth = min(238 * reactionRowHeight / reactionViewHeight, maxRowWidth)
-        let proposedX = messageAlignment == .right ? Int(bubbleCoordinates.x + (messageSnapShotView.bounds.width - CGFloat(reactionRowWidth))) : Int(bubbleCoordinates.x)
+        let proposedX = isBubbleOnRight ? Int(bubbleCoordinates.x + (messageSnapShotView.bounds.width - CGFloat(reactionRowWidth))) : Int(bubbleCoordinates.x)
         // Only a row widened for large text is kept on screen; the default row keeps its
         // bubble-aligned position exactly as before.
         let reactionRowX = (reactionRowWidth > 238 && view.bounds.width > 0)
@@ -205,7 +237,7 @@ class MessagePopupViewController: UIViewController {
         )
 
         optionMenuTableView.frame = CGRect(
-            x: messageAlignment == .right ? Int(bubbleCoordinates.x + (messageSnapShotView.bounds.width - 250)) : Int(bubbleCoordinates.x),
+            x: isBubbleOnRight ? Int(bubbleCoordinates.x + (messageSnapShotView.bounds.width - 250)) : Int(bubbleCoordinates.x),
             y: (Int(bubbleCoordinates.y) + Int(messageSnapShotView.bounds.height) + spacing ),
             width: 250,
             height: Int(optionMenuHeight)
@@ -423,6 +455,15 @@ class ContextMenuTableView: UITableView, UITableViewDataSource, UITableViewDeleg
 
 
 class ContextMenuTextCell: UITableViewCell {
+    /// Layout direction state (ENG-41328); the cell takes the direction of the component it sits in.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // Rows are created on dequeue and scrolled in without a parent layout pass.
+        kitApplyLayoutDirection()
+    }
+
     
     lazy var titleLabel: UILabel = {
         let tLabel = UILabel()

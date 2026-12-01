@@ -29,7 +29,8 @@ public struct MessageListStyle {
     public var errorStateSubtitleColor: UIColor = CometChatTheme.textColorSecondary
     public var errorStateSubtitleFont: UIFont = CometChatTypography.Body.regular
 
-    public var threadedMessageImage = UIImage(systemName: "arrow.turn.down.right")?.withRenderingMode(.alwaysTemplate)
+    // Directional: flagged so the threaded-replies arrow mirrors in RTL (otherwise it keeps pointing right), like AssetConstants.thread.
+    public var threadedMessageImage = UIImage(systemName: "arrow.turn.down.right")?.withRenderingMode(.alwaysTemplate).imageFlippedForRightToLeftLayoutDirection()
     /// Not applied: the default `errorStateView` is a blank view with no image slot, and a view passed to `set(errorView:)` keeps its own image. Kept for source compatibility.
     public var errorImage = UIImage(named: "error-icon", in: CometChatUIKit.bundle, compatibleWith: nil)?.withRenderingMode(.alwaysOriginal)
     public var emptyImage = UIImage(named: "empty-icon", in: CometChatUIKit.bundle, compatibleWith: nil)?.withRenderingMode(.alwaysOriginal)

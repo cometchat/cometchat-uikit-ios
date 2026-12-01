@@ -9,6 +9,9 @@ import Foundation
 import UIKit
 
 final class UnreadSeparatorCell: UITableViewCell {
+    /// Layout direction state (ENG-41328); the cell takes the direction of the list it sits in.
+    let kitDirection = CometChatLayoutDirectionState()
+
     
     static let identifier = "UnreadSeparatorCell"
 
@@ -66,6 +69,12 @@ final class UnreadSeparatorCell: UITableViewCell {
         label.textColor = style.newMessageIndicatorTextColor
         lineLeft.backgroundColor = style.newMessageIndicatorBackgroundColor
         lineRight.backgroundColor = style.newMessageIndicatorBackgroundColor
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // Rows are created on dequeue and scrolled in without a parent layout pass.
+        kitApplyLayoutDirection()
     }
 
     required init?(coder: NSCoder) {

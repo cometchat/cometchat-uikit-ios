@@ -26,7 +26,7 @@ public struct MessageHeaderStyle {
     public var cornerRadius: CometChatCornerStyle? = nil
     public var borderWidth: CGFloat = 0
     public var borderColor: UIColor = .clear
-    public var backButtonIcon = UIImage(systemName: "chevron.left")?.withRenderingMode(.alwaysTemplate)
+    public var backButtonIcon = UIImage(systemName: "chevron.left")?.withRenderingMode(.alwaysTemplate).imageFlippedForRightToLeftLayoutDirection()
     public var privateGroupIcon = UIImage(systemName: "shield.fill")?.withRenderingMode(.alwaysTemplate)
     public var protectedGroupIcon = UIImage(systemName: "lock.fill")?.withRenderingMode(.alwaysTemplate)
     public var backgroundImage: UIImage?

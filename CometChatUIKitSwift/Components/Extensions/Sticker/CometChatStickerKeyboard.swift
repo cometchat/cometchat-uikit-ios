@@ -17,7 +17,9 @@ protocol StickerkeyboardDelegate {
 
 @objc @IBDesignable
 public class CometChatStickerKeyboard: UIView {
-    
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
     /// Collection view to display sticker sets in a horizontal scrollable layout.
     lazy var stickerSetCollectionView: UICollectionView = {
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: UICollectionViewFlowLayout()).withoutAutoresizingMaskConstraints()
@@ -295,6 +297,20 @@ public class CometChatStickerKeyboard: UIView {
         errorLabel.textColor = style.errorStateTextColor
         errorLabel.font = style.errorStateTextFont
         errorLabel.adjustsFontForContentSizeCategory = true
+    }
+
+    public override func layoutSubviews() {
+        super.layoutSubviews()
+        kitApplyLayoutDirection()
+        // contentInset is absolute (left/right): the 20 pt lead-in belongs on the right in RTL,
+        // where the sticker sets start, or the first set sits flush against the edge.
+        let leadIn: CGFloat = 20
+        let inset = stickerSetCollectionView.effectiveUserInterfaceLayoutDirection == .rightToLeft
+            ? UIEdgeInsets(top: 0, left: 0, bottom: 0, right: leadIn)
+            : UIEdgeInsets(top: 0, left: leadIn, bottom: 0, right: 0)
+        if stickerSetCollectionView.contentInset != inset {
+            stickerSetCollectionView.contentInset = inset
+        }
     }
 
     /// This method is called when the view is about to be added to a window.

@@ -28,6 +28,8 @@ extension CometChatMessageList {
                     .set(message: message)
                     .set(defaultReaction: reactionCount.reaction)
                     .set(configuration: this.reactionListConfiguration)
+                // Presented outside this view tree: opens in the list's direction.
+                reactionList.kitInheritLayoutDirection(from: this)
                 
                 if let onReactionListItemClick = self?.onReactionListItemClick{
                     reactionList.set { reaction, baseMessage in

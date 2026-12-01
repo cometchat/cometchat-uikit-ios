@@ -12,6 +12,16 @@ import CometChatSDK
 /// for a specific message in the chat interface. It supports gesture recognition for both taps
 /// and long presses on the reaction views and manages the styling and layout of the reactions.
 open class CometChatReactions: UIStackView {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Applies the component's (or the global) direction to this view and its subviews.
+    open override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     
     /// The optional width of the reactions view, used to limit the number of reactions displayed.
     private(set) var width: CGFloat?

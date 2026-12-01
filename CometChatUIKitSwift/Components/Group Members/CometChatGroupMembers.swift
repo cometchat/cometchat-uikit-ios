@@ -163,7 +163,7 @@ open class CometChatGroupMembers: CometChatListBase {
 
     private func makeBackChevronItem() -> UIBarButtonItem {
         let item = UIBarButtonItem(
-            image: UIImage(systemName: "chevron.left")?.withRenderingMode(.alwaysTemplate),
+            image: UIImage(systemName: "chevron.backward")?.withRenderingMode(.alwaysTemplate),
             style: .plain,
             target: self,
             action: #selector(didTapBackButton)
@@ -408,13 +408,13 @@ open class CometChatGroupMembers: CometChatListBase {
                                         return 505
                                     })]
                                     presentationController.prefersGrabberVisible = true
-                                    self?.present(scopeChangeViewController, animated: true)
+                                    this.kitPresent(scopeChangeViewController, from: this, animated: true)
                                 } else {
-                                    self?.present(scopeChangeViewController, animated: true)
+                                    this.kitPresent(scopeChangeViewController, from: this, animated: true)
                                 }
                             }
                         } else {
-                            self?.present(scopeChangeViewController, animated: true)
+                            this.kitPresent(scopeChangeViewController, from: this, animated: true)
                         }
                     })
                     completionHandler(false)
@@ -474,11 +474,34 @@ open class CometChatGroupMembers: CometChatListBase {
     }
     
     
+    // MARK: - Confirmation text (ENG-57361)
+
+    /// The title and message of the ban confirmation for a member named `name`.
+    ///
+    /// Each is one localized format string with the name as its only argument, so every
+    /// language can put the name where its word order needs it. Joining separate pieces
+    /// ("Are you sure you want to ban" + name + "from this group" + "?") can't read naturally
+    /// in languages whose verb comes last (Japanese, Korean, Turkish, Hindi).
+    static func banConfirmation(for name: String) -> (title: String, message: String) {
+        let member = name.bidiIsolated
+        return (String(format: "BAN_MEMBER_CONFIRM_TITLE".localize(), member),
+                String(format: "BAN_MEMBER_CONFIRM_MESSAGE".localize(), member))
+    }
+
+    /// The title and message of the kick (remove from group) confirmation for a member named
+    /// `name`. See `banConfirmation(for:)`.
+    static func kickConfirmation(for name: String) -> (title: String, message: String) {
+        let member = name.bidiIsolated
+        return (String(format: "KICK_MEMBER_CONFIRM_TITLE".localize(), member),
+                String(format: "KICK_MEMBER_CONFIRM_MESSAGE".localize(), member))
+    }
+
     open func onBanMemberSelected(for groupMember: GroupMember) {
+        let confirmation = Self.banConfirmation(for: groupMember.name ?? "")
         // create an actionSheet
         let actionSheetController: UIAlertController = UIAlertController(
-            title: "\("BAN".localize()) \(groupMember.name ?? "")",
-            message: "\("BAN_MEMBER_ALERT".localize()) \(groupMember.name ?? "") \("FROM_THIS_GROUP_TEXT".localize())?",
+            title: confirmation.title,
+            message: confirmation.message,
             preferredStyle: .actionSheet
         )
         
@@ -501,12 +524,13 @@ open class CometChatGroupMembers: CometChatListBase {
         
         actionSheetController.addAction(firstAction)
         actionSheetController.addAction(cancelAction)
-        present(actionSheetController, animated: true)
+        kitPresent(actionSheetController, from: self, animated: true)
     }
     
     open func onRemoveMemberSelected(for groupMember: GroupMember) {
         // create an actionSheet
-        let actionSheetController: UIAlertController = UIAlertController(title: "Kick \(groupMember.name ?? "")", message: "\("KICK_MEMBER_ALERT".localize()) \(groupMember.name ?? "") \("FROM_THIS_GROUP_TEXT".localize())?", preferredStyle: .actionSheet)
+        let confirmation = Self.kickConfirmation(for: groupMember.name ?? "")
+        let actionSheetController: UIAlertController = UIAlertController(title: confirmation.title, message: confirmation.message, preferredStyle: .actionSheet)
         
         // create an action
         let firstAction: UIAlertAction = UIAlertAction(title: "YES".localize(), style: .destructive) { action -> Void in
@@ -520,7 +544,7 @@ open class CometChatGroupMembers: CometChatListBase {
         }
         actionSheetController.addAction(firstAction)
         actionSheetController.addAction(cancelAction)
-        present(actionSheetController, animated: true)
+        kitPresent(actionSheetController, from: self, animated: true)
     }
         
     open func onScopeChangeSelected(for groupMember: GroupMember, onCancelled: @escaping (() -> Void), onCompleted: @escaping (() -> Void)) {

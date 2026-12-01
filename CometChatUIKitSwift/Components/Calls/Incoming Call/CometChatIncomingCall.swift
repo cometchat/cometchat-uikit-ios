@@ -11,6 +11,15 @@ import UIKit
 import CometChatSDK
 
 public class CometChatIncomingCall: UIViewController {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Keeps the layout direction pushed to views added since the last pass (ENG-41328).
+    public override func viewDidLayoutSubviews() {
+        kitApplyLayoutDirection()
+        super.viewDidLayoutSubviews()
+    }
+
     
     public lazy var containerView: UIView = {
         let view = UIView().withoutAutoresizingMaskConstraints()
@@ -139,7 +148,7 @@ public class CometChatIncomingCall: UIViewController {
                 CometChatSoundManager().pause()
                 weak var pvc = this.presentingViewController
                 this.dismiss(animated: false, completion: {
-                    pvc?.present(ongoingCall, animated: false, completion: nil)
+                    this.kitPresent(ongoingCall, from: pvc, animated: false)
                 })
             }
         }
@@ -266,7 +275,8 @@ public class CometChatIncomingCall: UIViewController {
         if let callByUser = (viewModel.call?.sender as? User) {
             avatar.setAvatar(avatarUrl: callByUser.avatar, with: callByUser.name)
             nameLabel.text = callByUser.name
-            callLabel.text = viewModel.call?.callType == .audio ?  "Voice Call" : "Video Call"
+            // Localised so the call type line follows the kit language (it read English in Arabic).
+            callLabel.text = viewModel.call?.callType == .audio ? "AUDIO_CALL".localize() : "VIDEO_CALL".localize()
         }
     }
     

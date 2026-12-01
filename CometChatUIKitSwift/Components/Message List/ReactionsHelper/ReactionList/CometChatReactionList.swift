@@ -9,7 +9,33 @@ import UIKit
 import CometChatSDK
 import Foundation
 
+/// A label whose `.natural` alignment is drawn against the start edge of the layout direction the
+/// label itself sits in, in both directions. Observed: a `.natural` subtitle created in `cellForRowAt`
+/// and stretched wider than its text drew at the left edge of a forced right to left row. The text is
+/// drawn in a rect narrowed to its width, at the right edge for right to left and the left edge
+/// otherwise, so a kit forced either way inside an app running the other way still lines up.
+private final class StartAlignedLabel: UILabel {
+    override func drawText(in rect: CGRect) {
+        guard textAlignment == .natural else {
+            super.drawText(in: rect)
+            return
+        }
+        let width = min(rect.width, ceil(textRect(forBounds: rect, limitedToNumberOfLines: numberOfLines).width))
+        let originX = effectiveUserInterfaceLayoutDirection == .rightToLeft ? rect.maxX - width : rect.minX
+        super.drawText(in: CGRect(x: originX, y: rect.minY, width: width, height: rect.height))
+    }
+}
+
 open class CometChatReactionList: UIViewController {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Keeps the layout direction pushed to views added since the last pass (ENG-41328).
+    open override func viewDidLayoutSubviews() {
+        kitApplyLayoutDirection()
+        super.viewDidLayoutSubviews()
+    }
+
     
     //global styling
     public static var style = ReactionListStyle()
@@ -506,12 +532,13 @@ extension CometChatReactionList: UITableViewDataSource, UITableViewDelegate {
             listItem.hide(statusIndicator: true)
             
             if LoggedInUserInformation.isLoggedInUser(uid: reaction.reactedBy?.uid) {
-                let tapToRemoveLabel = UILabel()
+                let tapToRemoveLabel = StartAlignedLabel()
                 tapToRemoveLabel.text = "TAP_TO_REMOVE".localize()
                 tapToRemoveLabel.font = style.subTitleTextFont
                 tapToRemoveLabel.adjustsFontForContentSizeCategory = true
                 tapToRemoveLabel.textColor = style.subTitleTextColor
-                tapToRemoveLabel.textAlignment = .left
+                // Not a hard-coded .left: under a name wider than this text the subtitle sat at the end edge in RTL.
+                tapToRemoveLabel.textAlignment = .natural
                 
                 listItem.set(subtitle: tapToRemoveLabel)
             }
@@ -520,7 +547,8 @@ extension CometChatReactionList: UITableViewDataSource, UITableViewDelegate {
             reactionLabel.text = reaction.reaction
             reactionLabel.font = style.tailViewTextFont
             reactionLabel.adjustsFontForContentSizeCategory = true
-            reactionLabel.textAlignment = .right
+            // Centered, not a hard-coded .right: a tail wider than the emoji put it at the inner edge in RTL.
+            reactionLabel.textAlignment = .center
 
             listItem.set(tail: reactionLabel)
             

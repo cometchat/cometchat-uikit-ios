@@ -30,7 +30,7 @@ class AIStateManagementView: UIStackView {
 
         self.translatesAutoresizingMaskIntoConstraints = false
         self.spacing = 10
-        self.layoutMargins = UIEdgeInsets(top: 0, left: 15, bottom: 0, right: 20)
+        self.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 15, bottom: 0, trailing: 20)
         self.isLayoutMarginsRelativeArrangement = true
         self.backgroundColor = CometChatTheme_v4.palatte.background
                 

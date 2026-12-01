@@ -9,7 +9,77 @@
 
 import UIKit
 
+/// Flow layout whose single row runs right to left, used while the tray is in a
+/// right-to-left layout direction.
+///
+/// UIKit's flow layout mirrors a horizontal row only while its content fits: once the tiles
+/// are wider than the tray it keeps them left to right, so the first tile sat at the far
+/// left and the tray opened scrolled to its right end, showing the last tiles first
+/// (ENG-57120). `flipsHorizontallyInOppositeLayoutDirection` doesn't help, because the
+/// kit's forced direction doesn't reach the flip. So this layout places the frames itself,
+/// from the right (start) edge. The tray uses a plain flow layout in left to right.
+private final class CometChatAttachmentTrayRTLFlowLayout: UICollectionViewFlowLayout {
+
+    private var attributes: [UICollectionViewLayoutAttributes] = []
+    private var contentWidth: CGFloat = 0
+
+    /// Width available to the tiles, inside the scroll view's insets.
+    private var availableWidth: CGFloat {
+        guard let collectionView else { return 0 }
+        let inset = collectionView.adjustedContentInset
+        return collectionView.bounds.width - inset.left - inset.right
+    }
+
+    override func prepare() {
+        super.prepare()
+        attributes = []
+        guard let collectionView else { return }
+
+        let delegate = collectionView.delegate as? UICollectionViewDelegateFlowLayout
+        let count = collectionView.numberOfItems(inSection: 0)
+        let sizes: [CGSize] = (0..<count).map { item in
+            let path = IndexPath(item: item, section: 0)
+            return delegate?.collectionView?(collectionView, layout: self, sizeForItemAt: path) ?? itemSize
+        }
+        let tilesWidth = sizes.reduce(0) { $0 + $1.width } + CGFloat(max(count - 1, 0)) * minimumLineSpacing
+        // A short row still fills the tray, so it stays against the right (start) edge.
+        contentWidth = max(sectionInset.left + tilesWidth + sectionInset.right, availableWidth)
+
+        var trailingX = contentWidth - sectionInset.right
+        for (item, size) in sizes.enumerated() {
+            let itemAttributes = UICollectionViewLayoutAttributes(forCellWith: IndexPath(item: item, section: 0))
+            itemAttributes.frame = CGRect(x: trailingX - size.width, y: sectionInset.top,
+                                          width: size.width, height: size.height)
+            attributes.append(itemAttributes)
+            trailingX -= size.width + minimumLineSpacing
+        }
+    }
+
+    override var collectionViewContentSize: CGSize {
+        CGSize(width: contentWidth, height: super.collectionViewContentSize.height)
+    }
+
+    override func layoutAttributesForElements(in rect: CGRect) -> [UICollectionViewLayoutAttributes]? {
+        attributes.filter { $0.frame.intersects(rect) }
+    }
+
+    override func layoutAttributesForItem(at indexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
+        attributes.indices.contains(indexPath.item) ? attributes[indexPath.item] : nil
+    }
+}
+
 public final class CometChatAttachmentTray: UIView {
+
+    /// Layout direction state (ENG-41328): a base component, so it never has its own setting.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Applies the component's (or the global) direction to this view and its subviews.
+    public override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+        updateLayoutForDirection()
+    }
+
 
     /// Tapped the remove/cancel control on a tile.
     public var onRemove: ((AttachmentTile) -> Void)?
@@ -22,15 +92,18 @@ public final class CometChatAttachmentTray: UIView {
 
     private let rowHeight: CGFloat = 72
 
-    private lazy var collectionView: UICollectionView = {
-        let layout = UICollectionViewFlowLayout()
+    private static func makeLayout(rightToLeft: Bool) -> UICollectionViewFlowLayout {
+        let layout: UICollectionViewFlowLayout = rightToLeft ? CometChatAttachmentTrayRTLFlowLayout() : UICollectionViewFlowLayout()
         layout.scrollDirection = .horizontal
         layout.minimumLineSpacing = 8
         layout.minimumInteritemSpacing = 8
         layout.sectionInset = UIEdgeInsets(top: 0, left: CometChatSpacing.Padding.p3,
                                            bottom: 0, right: CometChatSpacing.Padding.p3)
+        return layout
+    }
 
-        let collection = UICollectionView(frame: .zero, collectionViewLayout: layout)
+    private lazy var collectionView: UICollectionView = {
+        let collection = UICollectionView(frame: .zero, collectionViewLayout: Self.makeLayout(rightToLeft: false))
         collection.translatesAutoresizingMaskIntoConstraints = false
         collection.backgroundColor = .clear
         collection.showsHorizontalScrollIndicator = false
@@ -63,6 +136,21 @@ public final class CometChatAttachmentTray: UIView {
             collectionView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -6),
             collectionView.heightAnchor.constraint(equalToConstant: rowHeight)
         ])
+    }
+
+    /// Switches the collection view between the plain flow layout and the right-to-left one
+    /// when the tray's direction changes, and opens the tray on its first tile: the right end
+    /// in right to left (ENG-57120), the left end otherwise.
+    private func updateLayoutForDirection() {
+        let rightToLeft = collectionView.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        guard rightToLeft != (collectionView.collectionViewLayout is CometChatAttachmentTrayRTLFlowLayout) else { return }
+        collectionView.setCollectionViewLayout(Self.makeLayout(rightToLeft: rightToLeft), animated: false)
+        collectionView.layoutIfNeeded()
+        let inset = collectionView.adjustedContentInset
+        let startX = rightToLeft
+            ? collectionView.contentSize.width - collectionView.bounds.width + inset.right
+            : -inset.left
+        collectionView.contentOffset.x = max(startX, -inset.left)
     }
 
     /// Replace the tray contents and reload.

@@ -8,9 +8,21 @@
 import UIKit
 
 class AIRepliesCell: UITableViewCell {
+    /// Layout direction state (ENG-41328); the cell takes the direction of the component it sits in.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // Rows are created on dequeue and scrolled in without a parent layout pass.
+        kitApplyLayoutDirection()
+    }
+
     
+    // The reply is AI-generated text, so it follows its own language like a text bubble
+    // (ENG-57168, ENG-41306): a `MarkdownParagraphLabel` is skipped by the kit's direction push, so an
+    // English reply in an RTL chat is not forced right to left, nor an Arabic one in an LTR chat.
     let cellLabel: UILabel = {
-        let label = UILabel().withoutAutoresizingMaskConstraints()
+        let label = MarkdownParagraphLabel().withoutAutoresizingMaskConstraints()
         label.numberOfLines = 0
         return label
     }()

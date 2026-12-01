@@ -10,6 +10,15 @@ import UIKit
 import CometChatSDK
 
 open class CometChatAIAssistanceChatHistory: UIViewController {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Keeps the layout direction pushed to views added since the last pass (ENG-41328).
+    open override func viewDidLayoutSubviews() {
+        kitApplyLayoutDirection()
+        super.viewDidLayoutSubviews()
+    }
+
     
     // MARK: - Inputs
     public var user: User?
@@ -42,7 +51,7 @@ open class CometChatAIAssistanceChatHistory: UIViewController {
         ])
         
         let label = UILabel()
-        label.text = "New Chat"
+        label.text = "NEW_CHAT".localize()
         label.font = CometChatTypography.Button.regular
         label.adjustsFontForContentSizeCategory = true
         label.textColor = CometChatTheme.textColorPrimary
@@ -209,7 +218,7 @@ open class CometChatAIAssistanceChatHistory: UIViewController {
         loadingShimmerView = AIAssistanceChatHistoryShimmerView()
         tableView.backgroundColor = .clear
         
-        navigationItem.title = "Chat History".localize()
+        navigationItem.title = "CHAT_HISTORY".localize()
         navigationController?.navigationBar.prefersLargeTitles = true
         
         // Separator under nav bar

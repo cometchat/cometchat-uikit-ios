@@ -9,6 +9,15 @@ import UIKit
 import Foundation
 
 class ReactionListCollectionCell: UICollectionViewCell {
+    /// Layout direction state (ENG-41328); the cell takes the direction of the component it sits in.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // Rows are created on dequeue and scrolled in without a parent layout pass.
+        kitApplyLayoutDirection()
+    }
+
     
     private var backgroundContainerView = UIView()
     private var purpleBarView = UIView()
@@ -54,7 +63,7 @@ class ReactionListCollectionCell: UICollectionViewCell {
         reactionLabel.font = font
         reactionLabel.adjustsFontForContentSizeCategory = true
         if let reaction = reaction, let count = count {
-            reactionLabel.text = "\(reaction) \(count)"
+            reactionLabel.text = "\(reaction) \(CometChatLocalize.localizedNumber(count))"
         }
         reactionLabel.textAlignment = .center
         reactionLabel.adjustsFontSizeToFitWidth = true

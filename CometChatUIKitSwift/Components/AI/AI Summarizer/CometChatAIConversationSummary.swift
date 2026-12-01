@@ -9,6 +9,15 @@ import Foundation
 import UIKit
 
 open class CometChatAIConversationSummary: UIView {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Keeps the layout direction pushed to views added since the last pass (ENG-41328).
+    open override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
 
     // Title Label
     public let titleLabel: UILabel = {
@@ -19,8 +28,11 @@ open class CometChatAIConversationSummary: UIView {
     }()
     
     // Description Label
+    // The summary is AI-generated text, so it follows its own language like a text bubble
+    // (ENG-57146, ENG-41306): a `MarkdownParagraphLabel` is skipped by the kit's direction push, so an
+    // English summary in an RTL chat is not forced right to left, nor an Arabic one in an LTR chat.
     public let descriptionLabel: UILabel = {
-        let label = UILabel()
+        let label = MarkdownParagraphLabel()
         label.text = ""
         label.numberOfLines = 0
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -155,7 +167,12 @@ open class CometChatAIConversationSummary: UIView {
     
     @discardableResult
     public func set(summary: String) -> Self {
-        descriptionLabel.text = summary
+        // Through `attributedText` so each paragraph is aligned and ordered by its own first strong
+        // letter (plain `text` would keep `.natural`, which TextKit resolves from the app direction).
+        descriptionLabel.attributedText = NSAttributedString(string: summary, attributes: [
+            .font: descriptionLabel.font as Any,
+            .foregroundColor: descriptionLabel.textColor as Any
+        ])
         return self
     }
     

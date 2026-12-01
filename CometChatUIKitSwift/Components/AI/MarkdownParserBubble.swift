@@ -8,6 +8,17 @@
 import Foundation
 import UIKit
 
+/// A paragraph of an AI or streamed reply. The reply text follows its own language like a text
+/// bubble does (ENG-57126, ENG-41306): the kit's direction push skips this label
+/// (`CometChatMessageTextContent`), and each paragraph is aligned and ordered by its own first
+/// strong letter, so an English reply in an RTL chat is not drawn at the right edge.
+final class MarkdownParagraphLabel: UILabel, CometChatMessageTextContent {
+    override var attributedText: NSAttributedString? {
+        get { super.attributedText }
+        set { super.attributedText = newValue?.kitParagraphsFollowingTheirOwnLanguage() }
+    }
+}
+
 class CombinedMarkdownBubbleView: UIView {
     private let stackView = UIStackView()
     fileprivate let inlineCodeRegex = "(?<!`)`([^`]+)`(?!`)"
@@ -164,7 +175,7 @@ class CombinedMarkdownBubbleView: UIView {
             fixLinkColors(attributed)
 
             // 4) assign once — do not override with label.font / label.textColor
-            let label = UILabel()
+            let label = MarkdownParagraphLabel()
             label.isUserInteractionEnabled = true
             label.numberOfLines = 0
             label.attributedText = attributed
@@ -285,6 +296,7 @@ class CodeBlockView: UIView {
         textView.font = CometChatTypography.Body.regular
         textView.adjustsFontForContentSizeCategory = true
         textView.textColor = CometChatTheme.textColorPrimary
+        textView.textAlignment = .left
         textView.translatesAutoresizingMaskIntoConstraints = false
         addSubview(textView)
 
@@ -308,6 +320,11 @@ class CodeBlockView: UIView {
             copyButton.widthAnchor.constraint(equalToConstant: 22),
             copyButton.heightAnchor.constraint(equalToConstant: 22)
         ])
+
+        // Code reads left to right under every direction setting (ENG-41306), as in text
+        // bubbles. Without this the kit's direction push forces the chat's direction onto the
+        // block, so an English reply's code turns right to left in an RTL chat.
+        CometChatLayoutDirectionStore.keepLeftToRight(self)
     }
 
     // MARK: - Syntax Highlighting
@@ -317,6 +334,13 @@ class CodeBlockView: UIView {
 
         attributedString.addAttribute(.font, value: CometChatTypography.Body.regular, range: fullRange)
         attributedString.addAttribute(.foregroundColor, value: UIColor.label, range: fullRange)
+
+        // An LTR paragraph, so code that starts with an Arabic comment keeps its punctuation
+        // on the left instead of taking the direction of its first letter.
+        let paragraphStyle = NSMutableParagraphStyle()
+        paragraphStyle.alignment = .left
+        paragraphStyle.baseWritingDirection = .leftToRight
+        attributedString.addAttribute(.paragraphStyle, value: paragraphStyle, range: fullRange)
 
         // Keywords come from the block's language; an unknown language gets no
         // keyword highlighting rather than another language's keyword set.
@@ -422,6 +446,14 @@ class MarkdownTableView: UIView {
             verticalStack.addArrangedSubview(makeRow(cells: row, isHeader: false))
         }
 
+        // The table follows its own language, like the reply's paragraphs (ENG-57126): an English
+        // table in an RTL chat keeps its first column at the left, an Arabic one in an LTR chat at
+        // the right. Without this the kit's direction push mirrors the columns to the chat's
+        // direction. A table with no letters (only digits) keeps following the chat.
+        if let direction = CometChatLayoutDirectionStore.contentDirection(of: header.joined()) {
+            CometChatLayoutDirectionStore.keep(self, in: direction)
+        }
+
         // Border styling
         layer.borderColor = CometChatTheme.borderColorDefault.cgColor
         layer.borderWidth = 1
@@ -447,7 +479,8 @@ class MarkdownTableView: UIView {
             ? (CometChatTheme.backgroundColor04) // Darker themed background
             : (CometChatTheme.backgroundColor01)
 
-            let label = UILabel()
+            // Cell text follows its own language, like the reply's paragraphs (ENG-57126).
+            let label = MarkdownParagraphLabel()
             label.numberOfLines = 0
             label.textAlignment = .center
             label.lineBreakMode = .byWordWrapping
@@ -469,6 +502,16 @@ class MarkdownTableView: UIView {
                 .font: font,
                 .foregroundColor: color
             ], range: NSRange(location: 0, length: mutableAttrText.length))
+            // Cells are centred. Put the alignment in the text's paragraph style: the label's text
+            // setter gives a paragraph with no explicit alignment the side of its own language,
+            // and would otherwise replace `textAlignment = .center` (ENG-57126).
+            let fullRange = NSRange(location: 0, length: mutableAttrText.length)
+            mutableAttrText.enumerateAttribute(.paragraphStyle, in: fullRange) { value, range, _ in
+                let style = (value as? NSParagraphStyle)?.mutableCopy() as? NSMutableParagraphStyle
+                    ?? NSMutableParagraphStyle()
+                style.alignment = .center
+                mutableAttrText.addAttribute(.paragraphStyle, value: style, range: range)
+            }
             label.attributedText = mutableAttrText
 
             // Add padding

@@ -19,7 +19,8 @@ open class AIAssistViewController: CometChatListBase {
     private var configuration = AIAssistBotConfiguration()
     private var sendButton = UIButton()
     private var onSendButtonClick: ((BaseMessage) -> ())?
-    private var sendButtonIcon = UIImage(named: "message-composer-send.png", in: CometChatUIKit.bundle, compatibleWith: nil)?.withRenderingMode(.alwaysTemplate) ?? UIImage()
+    // Flagged to flip for right to left in code, so the send arrow follows the kit's resolved direction exactly once.
+    private var sendButtonIcon = UIImage(named: "message-composer-send.png", in: CometChatUIKit.bundle, compatibleWith: nil)?.withRenderingMode(.alwaysTemplate).imageFlippedForRightToLeftLayoutDirection() ?? UIImage()
     private let dividerView = UIView()
     private let titleLabel = UILabel()
     private let headerView = UIView()

@@ -8,6 +8,15 @@
 import CometChatSDK
 
 open class CometChatScopeChange: UIViewController {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Keeps the layout direction pushed to views added since the last pass (ENG-41328).
+    open override func viewDidLayoutSubviews() {
+        kitApplyLayoutDirection()
+        super.viewDidLayoutSubviews()
+    }
+
     
     public var options = [(String, CometChat.MemberScope)]()
     

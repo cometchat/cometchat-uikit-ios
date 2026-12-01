@@ -88,6 +88,8 @@ class AIAssistBotDecorator: DataSourceDecorator {
         
         
         var actionSheetItems = [ActionItem]()
+        // Opened from a composer's attachment sheet: its screens take that composer's direction.
+        let overlay = CometChatLayoutDirectionStore.overlay
         
         for bot in botList {
             //TODO: AI-flow
@@ -125,7 +127,7 @@ class AIAssistBotDecorator: DataSourceDecorator {
 //                ))
                 
             let actionItem = ActionItem(id: bot.uid ?? "", text: bot.name, leadingIcon: nil) { [weak self] in
-                self?.startAskBot(bot: bot)
+                self?.startAskBot(bot: bot, overlay: overlay)
             }
             
             actionSheetItems.append(actionItem)
@@ -161,6 +163,7 @@ class AIAssistBotDecorator: DataSourceDecorator {
         }
         actionSheetItems.append(cancelActionItems)
         aiActionSheet.set(actionItems: actionSheetItems)
+        if let overlay { aiActionSheet.kitAdopt(overlay) }
         controller?.presentPanModal(aiActionSheet)
     }
     
@@ -172,7 +175,7 @@ class AIAssistBotDecorator: DataSourceDecorator {
         }
     }
     
-    private func startAskBot(bot: User?) {
+    private func startAskBot(bot: User?, overlay: CometChatOverlayDirection? = nil) {
         
         //adding first message for the bot
         var botFirstMessageString = "AI_BOT_FIRST_MESSAGE".localize()
@@ -226,6 +229,7 @@ class AIAssistBotDecorator: DataSourceDecorator {
         }
         
         if let aiAssistView = aiAssistView {
+            CometChatLayoutDirectionStore.inherit(overlay, into: aiAssistView)
             navigationController?.present(aiAssistView, animated: true)
         }
         

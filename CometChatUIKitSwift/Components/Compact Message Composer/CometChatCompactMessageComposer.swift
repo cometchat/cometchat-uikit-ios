@@ -10,6 +10,9 @@ import CometChatSDK
 
 /// A compact message composer with rich text formatting support
 open class CometChatCompactMessageComposer: UIView {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
     
     // MARK: - UI Components
     
@@ -321,6 +324,26 @@ open class CometChatCompactMessageComposer: UIView {
     
     /// Constraints for the blockquote bar view (used when in full blockquote mode)
     internal var blockquoteBarConstraints: [NSLayoutConstraint] = []
+
+    /// X origin for the frame-based blockquote bar (width 4), at the start edge of the text area.
+    /// A hard-coded -2 is always the left edge, so in RTL the bar was drawn away from the quoted
+    /// text; this mirrors it like the leadingAnchor constraint used in full blockquote mode.
+    internal var blockquoteBarOriginX: CGFloat {
+        textViewContainer.effectiveUserInterfaceLayoutDirection == .rightToLeft
+            ? textViewContainer.bounds.width - 2
+            : -2
+    }
+
+    /// Sets the frame of the frame-based blockquote bar and pins it to the start edge of the text area.
+    /// The x from `blockquoteBarOriginX` is a snapshot of the container width, so in RTL the bar needs a
+    /// flexible left margin to follow the right edge when the container resizes (mic button hiding,
+    /// rotation, iPad resize); without it the bar is left inside the Arabic text. Ignored in constraint mode.
+    internal func setBlockquoteBarFrame(_ frame: CGRect) {
+        blockquoteBarView.autoresizingMask = textViewContainer.effectiveUserInterfaceLayoutDirection == .rightToLeft
+            ? [.flexibleLeftMargin]
+            : [.flexibleRightMargin]
+        blockquoteBarView.frame = frame
+    }
     
     /// Start position of blockquote content (used to position bar after code block content)
     internal var blockquoteStartPosition: Int?
@@ -403,7 +426,14 @@ open class CometChatCompactMessageComposer: UIView {
     
     // MARK: - Lifecycle
     
+    /// Keeps the layout direction pushed to views added since the last pass (slot views, cells).
+    open override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     open override func willMove(toWindow newWindow: UIWindow?) {
+        kitApplyLayoutDirection()
         if newWindow != nil {
             setupStyle()
             connect()
@@ -506,7 +536,8 @@ open class CometChatCompactMessageComposer: UIView {
         }
         viewModel.onOfflineEditFailed = { [weak self] error in
             let key = OfflineErrors.isNotConnected(code: error.errorCode) ? "ERROR_INTERNET_UNAVAILABLE" : "SOMETHING_WENT_WRONG_ERROR"
-            CometChatToast.show(message: key.localize(), on: self?.controller, contractIdentifier: StateContract.notice(key))
+            CometChatToast.show(message: key.localize(), on: self?.controller, contractIdentifier: StateContract.notice(key),
+                                overlayDirection: self?.kitOverlayDirection)
         }
         viewModel.showReplyView = { [weak self] message in
             self?.showReplyPreview(for: message)
@@ -1197,6 +1228,8 @@ open class CometChatCompactMessageComposer: UIView {
         let actionSheet = CometChatActionSheet()
         actionSheet.style = attachmentSheetStyle
         actionSheet.actionSheetDelegate = self
+        // Presented outside this view tree: opens in this component's direction.
+        actionSheet.kitInheritLayoutDirection(from: self)
         actionSheet.set(actionItems: actionItems)
         
         if #available(iOS 15.0, *) {
@@ -2083,12 +2116,12 @@ open class CometChatCompactMessageComposer: UIView {
                             if !caretRect.isNull && !caretRect.isInfinite && caretRect.height > 0 {
                                 // Position bar starting from the cursor position
                                 let barFrame = CGRect(
-                                    x: -2,
+                                    x: blockquoteBarOriginX,
                                     y: caretRect.origin.y - textView.contentOffset.y,
                                     width: 4,
                                     height: caretRect.height
                                 )
-                                blockquoteBarView.frame = barFrame
+                                setBlockquoteBarFrame(barFrame)
                             }
                         }
                         blockquoteBarView.isHidden = false
@@ -2849,13 +2882,13 @@ open class CometChatCompactMessageComposer: UIView {
         dialog.onTapOutside = { [weak self] in
             self?.textView.becomeFirstResponder()
         }
-        controller?.present(dialog, animated: true)
+        kitPresent(dialog, from: controller, animated: true)
     }
 
     /// Presents an alert with tap-to-dismiss functionality
     /// - Parameter alert: The UIAlertController to present
     private func presentAlertWithDismissGesture(_ alert: UIAlertController) {
-        controller?.present(alert, animated: true) { [weak self, weak alert] in
+        kitPresent(alert, from: controller, animated: true) { [weak self, weak alert] in
             guard let self = self, let alert = alert else { return }
             
             // Add tap gesture to the dimming view (superview of alert view)
@@ -4580,12 +4613,12 @@ extension CometChatCompactMessageComposer: CometChatUIEventListener {
         let maxY = endRect.origin.y + endRect.height
         
         let frame = CGRect(
-            x: -2,
+            x: blockquoteBarOriginX,
             y: minY - contentOffset,
             width: 4,
             height: max(maxY - minY, startRect.height) // Ensure minimum height of one line
         )
-        blockquoteBarView.frame = frame
+        setBlockquoteBarFrame(frame)
     }
     
     /// Updates the blockquote bar frame directly for a given range without storing it
@@ -4627,12 +4660,12 @@ extension CometChatCompactMessageComposer: CometChatUIEventListener {
         let maxY = endRect.origin.y + endRect.height
         
         let frame = CGRect(
-            x: -2,
+            x: blockquoteBarOriginX,
             y: minY - contentOffset,
             width: 4,
             height: max(maxY - minY, startRect.height) // Ensure minimum height of one line
         )
-        blockquoteBarView.frame = frame
+        setBlockquoteBarFrame(frame)
     }
     
     /// Updates the blockquote bar to start from a specific text position
@@ -4671,12 +4704,12 @@ extension CometChatCompactMessageComposer: CometChatUIEventListener {
         // Only show the bar if there's space for it
         if endY > startY {
             let frame = CGRect(
-                x: -2,
+                x: blockquoteBarOriginX,
                 y: startY + 2,
                 width: 4,
                 height: endY - startY - 4
             )
-            blockquoteBarView.frame = frame
+            setBlockquoteBarFrame(frame)
         } else {
             // No space for blockquote bar - hide it
             blockquoteBarView.isHidden = true

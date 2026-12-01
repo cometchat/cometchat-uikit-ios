@@ -9,9 +9,21 @@ import Foundation
 import UIKit
 
 class AIConversationStarterCell: UITableViewCell {
+    /// Layout direction state (ENG-41328); the cell takes the direction of the component it sits in.
+    let kitDirection = CometChatLayoutDirectionState()
 
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // Rows are created on dequeue and scrolled in without a parent layout pass.
+        kitApplyLayoutDirection()
+    }
+
+
+    // The suggestion is AI-generated text, so it follows its own language like a text bubble
+    // (ENG-57168, ENG-41306): a `MarkdownParagraphLabel` is skipped by the kit's direction push, so an
+    // English suggestion in an RTL chat is not forced right to left, nor an Arabic one in an LTR chat.
     let cellLabel: UILabel = {
-        let label = UILabel().withoutAutoresizingMaskConstraints()
+        let label = MarkdownParagraphLabel().withoutAutoresizingMaskConstraints()
         label.numberOfLines = 0
         label.lineBreakMode = .byWordWrapping
         return label
@@ -62,7 +74,12 @@ class AIConversationStarterCell: UITableViewCell {
     }
     
     func configure(with text: String, maxWidth: CGFloat) {
-        cellLabel.text = text
+        // Through `attributedText` so the paragraph is aligned and ordered by its own first strong
+        // letter (plain `text` would keep `.natural`, which TextKit resolves from the app direction).
+        cellLabel.attributedText = NSAttributedString(string: text, attributes: [
+            .font: cellLabel.font as Any,
+            .foregroundColor: cellLabel.textColor as Any
+        ])
         
         if cellLabel.intrinsicContentSize.width > (self.contentView.frame.width + 50){
             containerView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -CometChatSpacing.Padding.p).isActive = true

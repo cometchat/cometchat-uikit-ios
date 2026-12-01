@@ -11,6 +11,9 @@ import UIKit
 import CometChatSDK
 
 @objc @IBDesignable public class CometChatMessageHeader: UIView {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
 
     // MARK: - Lazy Properties
     public lazy var backButton: UIButton = {
@@ -243,7 +246,14 @@ import CometChatSDK
         buildUI()
     }
     
+    /// Keeps the layout direction pushed to views added since the last pass (slot views, cells).
+    public override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     public override func willMove(toWindow newWindow: UIWindow?) {
+        kitApplyLayoutDirection()
         if newWindow != nil{
             setupStyle()
             connect()
@@ -498,7 +508,7 @@ import CometChatSDK
     open func configure(group: Group) {
         titleLabel.text = group.name ?? ""
         avatar.setAvatar(avatarUrl: group.icon, with: group.name)
-        subtitleLabel.text = "\(group.membersCount) \(group.membersCount > 1 ? MessageHeaderConstants.members : MessageHeaderConstants.member)"
+        subtitleLabel.text = "\(CometChatLocalize.localizedNumber(group.membersCount)) \(group.membersCount > 1 ? MessageHeaderConstants.members : MessageHeaderConstants.member)"
     }
 
     open func configureGroupSubtitleStyling() {
@@ -602,7 +612,7 @@ import CometChatSDK
                                                                   isSubscribed: !isSubscribed)
                 // Unsubscribing is not permanent, so say so rather than let the user discover it.
                 let toast = isSubscribed ? "THREAD_UNSUBSCRIBED_TOAST" : "THREAD_SUBSCRIBED_TOAST"
-                CometChatToast.show(message: toast.localize(), on: this.controller)
+                CometChatToast.show(message: toast.localize(), on: this.controller, overlayDirection: this.kitOverlayDirection)
             }
         }
 
@@ -611,7 +621,7 @@ import CometChatSDK
                 guard let this = self else { return }
                 this.threadSubscriptionButton.isEnabled = true
                 this.renderThreadSubscription(isSubscribed: isSubscribed)
-                CometChatToast.show(message: "THREAD_SUBSCRIPTION_FAILED".localize(), on: this.controller)
+                CometChatToast.show(message: "THREAD_SUBSCRIPTION_FAILED".localize(), on: this.controller, overlayDirection: this.kitOverlayDirection)
             }
         }
 
@@ -651,10 +661,20 @@ import CometChatSDK
         viewModel.updateGroupCount = { [weak self] group in
             DispatchQueue.main.async {
                 guard let self = self else { return }
-                let text = "\(group.membersCount) \(group.membersCount > 1 ? MessageHeaderConstants.members : MessageHeaderConstants.member)"
+                let text = "\(CometChatLocalize.localizedNumber(group.membersCount)) \(group.membersCount > 1 ? MessageHeaderConstants.members : MessageHeaderConstants.member)"
                 self.configureSubTitleView(text: text, isTyping: false)
             }
         }
+    }
+
+    /// "Last seen" for a time more than an hour ago, in the kit's language and digits. A
+    /// template, not a fixed format: the fixed "d MMM 'at' h:mm a" put the English "at" into
+    /// every language (ENG-57973).
+    static func datedLastSeen(_ date: Date) -> String {
+        let dateFormatter = DateFormatter()
+        dateFormatter.locale = CometChatLocalize.formattingLocale
+        dateFormatter.setLocalizedDateFormatFromTemplate("dMMMjmm")
+        return "\("LAST_SEEN".localize()) \(dateFormatter.string(from: date))"
     }
 
     open func updateUserStatus(_ isOnline: Bool) {
@@ -702,14 +722,11 @@ import CometChatSDK
                             if minutesAgo <= 1{
                                 subtitleLabel.text = "LAST_SEEN_A_MINUTE_AGO".localize()
                             }else{
-                                subtitleLabel.text = "\("LAST_SEEN".localize()) \(minutesAgo) \("MINUTES_AGO".localize())"
+                                subtitleLabel.text = "\("LAST_SEEN".localize()) \(CometChatLocalize.localizedNumber(minutesAgo)) \("MINUTES_AGO".localize())"
                             }
                         }
                         else {
-                            let dateFormatter = DateFormatter()
-                            dateFormatter.locale = Locale(identifier: CometChatLocalize.getLocale())
-                            dateFormatter.dateFormat = "d MMM 'at' h:mm a"
-                            subtitleLabel.text = "\("LAST_SEEN".localize()) \(dateFormatter.string(from: lastSeenTime))"
+                            subtitleLabel.text = Self.datedLastSeen(lastSeenTime)
                         }
                     }
                     subtitleLabel.textColor = style.subtitleTextColor
@@ -728,14 +745,14 @@ import CometChatSDK
             if isTyping && OfflinePresence.isHidden() { return }
             if isTyping && !disableTyping {
                 if let group = viewModel.group {
-                    let text = (user?.name ?? "") + " " + MessageHeaderConstants.isTyping
+                    let text = (user?.name ?? "").bidiIsolated + " " + MessageHeaderConstants.isTyping
                     configureSubTitleView(text: text, isTyping: true)
                 } else {
                     configureSubTitleView(text: MessageHeaderConstants.typing, isTyping: true)
                 }
             } else {
                 if let group = viewModel.group {
-                    let groupText = "\(group.membersCount) \(group.membersCount > 1 ? MessageHeaderConstants.members : MessageHeaderConstants.member)"
+                    let groupText = "\(CometChatLocalize.localizedNumber(group.membersCount)) \(group.membersCount > 1 ? MessageHeaderConstants.members : MessageHeaderConstants.member)"
                     configureSubTitleView(text: groupText, isTyping: false)
                 } else {
                     updateUserStatus(user?.status == .online)

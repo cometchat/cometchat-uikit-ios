@@ -21,7 +21,8 @@ class AIMessageComposer: UIView {
     private var style: MessageInputStyle?
     private var sendIconTint: UIColor?
     
-    private var sendIcon = UIImage(named: "message-composer-send.png", in: CometChatUIKit.bundle, compatibleWith: nil)?.withRenderingMode(.alwaysTemplate) ?? UIImage()
+    // Flagged to flip for right to left in code, so the send arrow follows the kit's resolved direction exactly once.
+    private var sendIcon = UIImage(named: "message-composer-send.png", in: CometChatUIKit.bundle, compatibleWith: nil)?.withRenderingMode(.alwaysTemplate).imageFlippedForRightToLeftLayoutDirection() ?? UIImage()
     
     override init(frame: CGRect) {
         super.init(frame: UIScreen.main.bounds)

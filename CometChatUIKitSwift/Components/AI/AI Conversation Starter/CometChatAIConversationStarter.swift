@@ -9,6 +9,15 @@ import Foundation
 import UIKit
 
 open class CometChatAIConversationStarter: UIView {
+    /// Layout direction state (ENG-41328); the global is captured when the object is created.
+    let kitDirection = CometChatLayoutDirectionState()
+
+    /// Keeps the layout direction pushed to views added since the last pass (ENG-41328).
+    open override func layoutSubviews() {
+        kitApplyLayoutDirection()
+        super.layoutSubviews()
+    }
+
     
     // MARK: - Properties
     public let errorView: UIView = {
