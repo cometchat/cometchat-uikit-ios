@@ -1,0 +1,11 @@
+/* سلاسل منتقي اللغة. تُقرأ عبر String.masterLocalized(). */
+"APP_LANGUAGE" = "اللغة";
+"APP_LANGUAGE_SYSTEM" = "النظام";
+
+/* Login, add members and the iPad split view. */
+"LOGIN_UID" = "معرّف المستخدم";
+"ADD_MEMBERS_FAILED" = "تعذّرت إضافة الأعضاء.";
+"SPLIT_WELCOME_TITLE" = "مرحبًا بك في محادثاتك";
+"SPLIT_WELCOME_SUBTITLE" = "اختر محادثة من القائمة لتصفّح رسائلك أو ابدأ محادثة جديدة";
+"LOGIN_UID_NOT_FOUND" = "المعرّف %@ غير موجود. أنشئ مستخدمًا بهذا المعرّف أولًا.";
+"LOGIN_FAILED" = "تعذّر تسجيل الدخول. حاول مرة أخرى.";

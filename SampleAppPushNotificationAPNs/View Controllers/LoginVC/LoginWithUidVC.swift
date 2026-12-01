@@ -6,6 +6,7 @@
 //
 
 import UIKit
+import CometChatSDK
 import CometChatUIKitSwift
 
 class LoginWithUidVC: UIViewController {
@@ -79,7 +80,7 @@ class LoginWithUidVC: UIViewController {
     }()
     
     lazy var uidTextField: CustomTextFiled = {
-        let textFiled = CustomTextFiled(leadingText: "UID", placeholderText: "ENTER_UID".localize())
+        let textFiled = CustomTextFiled(leadingText: "LOGIN_UID".masterLocalized(), placeholderText: "ENTER_UID".localize())
         textFiled.textField.delegate = self
         textFiled.translatesAutoresizingMaskIntoConstraints = false
         return textFiled
@@ -321,7 +322,7 @@ class LoginWithUidVC: UIViewController {
                 case .onError(let error):
                     DispatchQueue.main.async {
                         self.continueButton.hideLoading(withTitle: "CONTINUE".localize())
-                        self.presentSomethingWentWrongAlert(error: error.errorDescription)
+                        self.presentSomethingWentWrongAlert(error: Self.loginErrorMessage(error, uid: uid))
                     }
                 @unknown default:
                     break
@@ -330,6 +331,17 @@ class LoginWithUidVC: UIViewController {
         }
     }
     
+    /// The login error in the app's language. The SDK's own description is English only,
+    /// so it is shown as it is only when the kit is in English.
+    static func loginErrorMessage(_ error: CometChatException, uid: String) -> String {
+        if error.errorCode == "ERR_UID_NOT_FOUND" {
+            // The UID is isolated so a Latin UID doesn't reorder the Arabic sentence around it.
+            return String(format: "LOGIN_UID_NOT_FOUND".masterLocalized(), "\u{2068}\(uid)\u{2069}")
+        }
+        if CometChatLocalize.getLocale().hasPrefix("en") { return error.errorDescription }
+        return "LOGIN_FAILED".masterLocalized()
+    }
+
     func presentSomethingWentWrongAlert(error: String) {
         DispatchQueue.main.async {
             let alert = UIAlertController(

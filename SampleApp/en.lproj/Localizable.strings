@@ -1,0 +1,11 @@
+/* Language picker strings. Looked up through String.masterLocalized(). */
+"APP_LANGUAGE" = "Language";
+"APP_LANGUAGE_SYSTEM" = "System";
+
+/* Login, add members and the iPad split view. */
+"LOGIN_UID" = "UID";
+"ADD_MEMBERS_FAILED" = "Unable to add members.";
+"SPLIT_WELCOME_TITLE" = "Welcome to your Conversations";
+"SPLIT_WELCOME_SUBTITLE" = "Select a chat from the list to start exploring your messages or begin a new conversation";
+"LOGIN_UID_NOT_FOUND" = "The UID %@ does not exist. Create a user with this UID first.";
+"LOGIN_FAILED" = "Couldn't log in. Please try again.";

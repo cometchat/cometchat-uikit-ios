@@ -268,7 +268,11 @@ extension BannedMembersVC {
         let indexPath = IndexPath(row: row, section: 0)
         let bannedMember = viewModel.isSearching ? viewModel.filteredBannedGroupMembers[indexPath.row] : viewModel.bannedGroupMembers[indexPath.row]
         tableView.isUserInteractionEnabled = false
-        showAlert("UNBAN_MEMBER".localize(), "\("Are you sure you want to unban".localize()) \(bannedMember.name ?? "") ", "CANCEL".localize(), "UNBAN".localize()) { [weak self] in
+        // One format string per language, so the name sits where each language's word order
+        // puts it. The name is isolated (U+2068 ... U+2069) so it keeps its own direction.
+        let memberName = (bannedMember.name ?? "").isEmpty ? "" : "\u{2068}\(bannedMember.name ?? "")\u{2069}"
+        let message = String(format: "UNBAN_MEMBER_CONFIRM_MESSAGE".localize(), memberName)
+        showAlert("UNBAN_MEMBER".localize(), message, "CANCEL".localize(), "UNBAN".localize()) { [weak self] in
             self?.viewModel.unbanGroupMember(member: bannedMember)
         } cancelHandler: {
             self.tableView.isUserInteractionEnabled = true

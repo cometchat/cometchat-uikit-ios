@@ -101,7 +101,7 @@ class ConversationsWelcomeViewController: UIViewController {
 
     private let titleLabel: UILabel = {
         let label = UILabel()
-        label.text = "Welcome to your Conversations"
+        label.text = "SPLIT_WELCOME_TITLE".masterLocalized()
         label.font = UIFont.boldSystemFont(ofSize: 20)
         label.textColor = CometChatTheme.textColorPrimary
         label.textAlignment = .center
@@ -112,7 +112,7 @@ class ConversationsWelcomeViewController: UIViewController {
 
     private let subtitleLabel: UILabel = {
         let label = UILabel()
-        label.text = "Select a chat from the list to start exploring your messages or begin a new conversation"
+        label.text = "SPLIT_WELCOME_SUBTITLE".masterLocalized()
         label.font = UIFont.systemFont(ofSize: 14)
         label.textColor = CometChatTheme.textColorSecondary
         label.textAlignment = .center

@@ -449,7 +449,9 @@ extension UserDetailsViewController: CometChatUserEventListener, CometChatUserDe
                 else {
                     let dateFormatter = DateFormatter()
                     dateFormatter.locale = Locale(identifier: CometChatLocalize.getLocale())
-                    dateFormatter.dateFormat = "d MMM 'at' h:mm a"
+                    // A template, not a fixed format: the locale picks the order, separators and
+                    // digits, so Arabic gets no English "at" and no Western digits.
+                    dateFormatter.setLocalizedDateFormatFromTemplate("dMMMjmm")
                     statusLabel.text = "\("LAST_SEEN".localize()) \(dateFormatter.string(from: lastSeenTime))"
                 }
             }

@@ -1,0 +1,6 @@
+/* Permission prompts in Arabic. */
+"NSCameraUsageDescription" = "الوصول إلى الكاميرا";
+"NSMicrophoneUsageDescription" = "الوصول إلى الميكروفون";
+"NSPhotoLibraryUsageDescription" = "الوصول إلى الصور";
+"NSPhotoLibraryAddUsageDescription" = "استخدام الصور";
+"NSLocationWhenInUseUsageDescription" = "شغّل خدمات الموقع لمشاركة موقعك مع الجميع.";

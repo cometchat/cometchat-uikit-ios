@@ -1,0 +1,5 @@
+/* Permission prompts. Same text as the INFOPLIST_KEY_* build settings. */
+"NSCameraUsageDescription" = "Access Camera";
+"NSMicrophoneUsageDescription" = "Access Microphone";
+"NSPhotoLibraryUsageDescription" = "Access Photos";
+"NSPhotoLibraryAddUsageDescription" = "Use Photos";

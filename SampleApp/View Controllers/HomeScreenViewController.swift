@@ -30,7 +30,7 @@ class HomeScreenViewController: UITabBarController {
             }
         })
         
-        conversations.onSearchClick = {
+        conversations.onSearchClick = { [weak self] in
             let searchVC = CometChatSearch()
             searchVC.hidesBottomBarWhenPushed = true
             
@@ -74,7 +74,7 @@ class HomeScreenViewController: UITabBarController {
                     self?.navigationController?.pushViewController(messagesVC, animated: true)
                 }
             }
-            self.navigationController?.pushViewController(searchVC, animated: false)
+            self?.navigationController?.pushViewController(searchVC, animated: false)
         }
         return conversations
     }()
@@ -168,6 +168,13 @@ class HomeScreenViewController: UITabBarController {
     var splitScreenCallBack: ((_ viewController: UIViewController) -> Void)?
     var loggedInUserAvatarImage: UIImage?
     
+    /// Stops the conversations list listening to the SDK and kit events. The list only does this
+    /// when it is deallocated, so the root being replaced calls it first: a list that is still
+    /// alive would go on handling events (and playing the incoming-message sound) next to the new one.
+    func disconnectKitListeners() {
+        conversations.disconnect()
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         setupTabs()
@@ -315,21 +322,22 @@ class HomeScreenViewController: UITabBarController {
     
         let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
         let menu = UIMenu(title: "\(appVersion ?? "v5.0.0")", children: [
-            UIAction(title: "CREATE_CONVERSATION".localize(), image: UIImage(systemName: "plus.bubble"), handler: { _ in
+            UIAction(title: "CREATE_CONVERSATION".localize(), image: UIImage(systemName: "plus.bubble"), handler: { [weak self] _ in
                 let startNewConversationNVC = CreateConversationVC()
                 startNewConversationNVC.hidesBottomBarWhenPushed = true
-                self.navigationController?.pushViewController(startNewConversationNVC, animated: true)
+                self?.navigationController?.pushViewController(startNewConversationNVC, animated: true)
             }),
             // Same key the screen titles itself with; the count slot stays empty here.
             UIAction(title: String(format: "SAVED_MESSAGES_TITLE".localize(), "").trimmingCharacters(in: .whitespaces),
                      image: UIImage(systemName: "bookmark"), handler: { [weak self] _ in
                 self?.openSavedMessages()
             }),
+            languageMenu(),
             UIAction(title: "\(CometChat.getLoggedInUser()?.name ?? "")", image: UIImage(systemName: "person.circle"), handler: { _ in
 
             }),
-            UIAction(title: "LOGOUT".localize(), image: UIImage(systemName: "rectangle.portrait.and.arrow.right"), attributes: .destructive, handler: { _ in
-                self.logoutTapped()
+            UIAction(title: "LOGOUT".localize(), image: UIImage(systemName: "rectangle.portrait.and.arrow.right"), attributes: .destructive, handler: { [weak self] _ in
+                self?.logoutTapped()
             }),
         ])
 
@@ -355,6 +363,22 @@ class HomeScreenViewController: UITabBarController {
         conversations.rightBarButtonItem = [logoutBarButtonItem]
     }
     
+    /// English / العربية / System. A language switch flips the whole app, so the root is rebuilt.
+    private func languageMenu() -> UIMenu {
+        let actions = AppLanguageSetting.allCases.map { setting in
+            UIAction(title: setting.title,
+                     state: setting == AppLanguageSetting.current ? .on : .off,
+                     handler: { _ in
+                guard setting != AppLanguageSetting.current else { return }
+                AppLanguageSetting.choose(setting)
+                (UIApplication.shared.connectedScenes.first?.delegate as? SceneDelegate)?.rebuildChatRoot()
+            })
+        }
+        return UIMenu(title: "APP_LANGUAGE".masterLocalized(),
+                      image: UIImage(systemName: "globe"),
+                      children: actions)
+    }
+
     //Logging out
     @objc func logoutTapped() {
         if Reachability.isConnectedToNetwork(){
