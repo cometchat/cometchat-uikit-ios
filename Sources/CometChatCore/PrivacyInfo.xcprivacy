@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!--
+	  The UI Kit renders; it does not collect or transmit data of its own, and it
+	  performs no tracking. Messages and receipts travel through CometChatSDK,
+	  which declares its own manifest — an app's report is the union of both.
+
+	  NSPrivacyAccessedAPITypes is empty because it is TRUE, not as a default:
+	  the Kit uses none of the required-reason APIs (UserDefaults, file
+	  timestamps, system boot time, disk space, active keyboards). Verified by
+	  source audit 2026-08-12. Re-check when adding persistence — offline caching
+	  would almost certainly introduce UserDefaults or file-timestamp usage and
+	  this file would then be wrong.
+	-->
+	<key>NSPrivacyTracking</key>
+	<false/>
+	<key>NSPrivacyTrackingDomains</key>
+	<array/>
+	<key>NSPrivacyCollectedDataTypes</key>
+	<array/>
+	<key>NSPrivacyAccessedAPITypes</key>
+	<array/>
+</dict>
+</plist>
