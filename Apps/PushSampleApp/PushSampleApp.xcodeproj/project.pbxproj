@@ -1,0 +1,1283 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		004CFE0DE3B0D269145AD130 /* AppSupportPush in Frameworks */ = {isa = PBXBuildFile; productRef = 625226DA554BB1F16C81A4F9 /* AppSupportPush */; };
+		088792875D47B93A82B1DBF5 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 471214D43B7EC348F9988B18 /* AppDelegate.swift */; };
+		0923324E69880510F6984067 /* CometChatCardsSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 14FF13019BF74C1E686148CC /* CometChatCardsSwift */; };
+		0EB3A52B6FFAC7B09BEF4F3E /* CreateConversationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2BCFB683091131566547F22 /* CreateConversationViewController.swift */; };
+		12D28D515E32462CBF30CB53 /* UIKitChatsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32B72220507C23CDD5DEE7DA /* UIKitChatsTab.swift */; };
+		139A7F480DF4BA6ECE9EA862 /* NotificationService-UIKit.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A8F03DC9081A522C0A8C59ED /* NotificationService-UIKit.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		15B8437C1A99B9747025D0AC /* SwiftUIHome.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB86BA974B883515461625BE /* SwiftUIHome.swift */; };
+		167AA5E56F648054EA666E48 /* PushRouting.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4A6F4F7BDD1FE96332AA55 /* PushRouting.swift */; };
+		1713BEAB3E566C67E6CD63A1 /* ThreadBarBell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0ABC8990D5D5EC0971BC6240 /* ThreadBarBell.swift */; };
+		1CAA7792102024E0899A9C8E /* UIKitSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = B56ECBF67C1A946EE7E331A2 /* UIKitSearch.swift */; };
+		1F34583F24D4078C78143C79 /* UserDetailsSDK.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7CA7E502080C15BEC68C96E /* UserDetailsSDK.swift */; };
+		22D03AAE5F66D3687013F7EA /* ChatScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A253EE65D6D044FAA8CB479A /* ChatScreen.swift */; };
+		370CF074CB9FF76B32F10649 /* SwiftUI-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 5552D0F7C777B5DC73E81B18 /* SwiftUI-Info.plist */; };
+		39783F6843917EE676FDB5B7 /* SavedMessageRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07FFDBD9CCB1106F010A4598 /* SavedMessageRoute.swift */; };
+		3B0B17AC62A96A0835B0BECC /* SwiftUIChatsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED1C73D1DE2D644D5A998306 /* SwiftUIChatsTab.swift */; };
+		3DCC3DB5539C954FB3A3184B /* ThreadViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D462EB796D03E7081965A243 /* ThreadViewController.swift */; };
+		3F6458D8AC6E06BA2E238BFA /* CometChatSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 5B0197EEB80BB615EA602BE2 /* CometChatSwiftUI */; };
+		42FCAAF39674507A99A6BC18 /* ChatsMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7F6256B04AC2493622EC97D /* ChatsMenu.swift */; };
+		48F1DE3FAC00B8C739866C7F /* NewChatScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDD9CAA19765A6F814BC4230 /* NewChatScreen.swift */; };
+		4B3FAAC3B3D69C0057199432 /* UserDetailsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FADF05EE9E93C21ADE139B6 /* UserDetailsViewModel.swift */; };
+		4BE8FA07B7FE025C6D47F7CC /* AppSupportPush in Frameworks */ = {isa = PBXBuildFile; productRef = E30443AF61CDC81F299D94DC /* AppSupportPush */; };
+		53849D02F8031FBFD83515B0 /* SavedMessagesScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1FEF31D54C99AC35F5C8F78 /* SavedMessagesScreen.swift */; };
+		56DCD2C5D917A9FF9F92E9F8 /* UIKitChatViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45F09F5297F98C2410913368 /* UIKitChatViewController.swift */; };
+		5E835019AA68C32731372DAE /* CometChatPushNotificationsSwift in Frameworks */ = {isa = PBXBuildFile; productRef = FA8F2759A7FEF1C7292602D0 /* CometChatPushNotificationsSwift */; };
+		5FEA3B22FC3C23C6B90C13DA /* FeedEngagement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2895598BD23A9EC8E9BCE20E /* FeedEngagement.swift */; };
+		6088FD1FF856F05D88928705 /* CometChatCardsSwift in Frameworks */ = {isa = PBXBuildFile; productRef = D8AE2754E4AA303CEA338E53 /* CometChatCardsSwift */; };
+		6BDFB28ACB56F201D5D792EB /* ChatTarget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B676CFA7C23B3867CC75472E /* ChatTarget.swift */; };
+		71CDD8EADE1A3BA59FEE5931 /* GroupFlows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A712929C2641B48358A6AEC /* GroupFlows.swift */; };
+		76E61022443B59C674E80143 /* UserDetailsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E45DB66BBD7E0CA2B03AD77 /* UserDetailsScreen.swift */; };
+		772DF10AF4AD1883409E9C8F /* NotificationsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3836CE69E0C453176928F4 /* NotificationsTab.swift */; };
+		7C3E8D8A7E20D105842875E5 /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 325408C69C00B4B773845324 /* NotificationService.swift */; };
+		7D15217AD42230BA36865500 /* FeedEngagement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2895598BD23A9EC8E9BCE20E /* FeedEngagement.swift */; };
+		820980A0A5C1A94E7C0DC136 /* ThreadScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9E52697A782EB47F91ED215 /* ThreadScreen.swift */; };
+		85029FB29EA44865672E1DED /* PushSampleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ACF54D52115FD578A08860A /* PushSampleApp.swift */; };
+		8B2B6A46A6F96C467F758C33 /* CometChatUIKit in Frameworks */ = {isa = PBXBuildFile; productRef = 60DDC84E264AC00AD9E031DC /* CometChatUIKit */; };
+		8F8643F4EF4134B07B48A5EA /* SwiftUISplitRouting.swift in Sources */ = {isa = PBXBuildFile; fileRef = E12A9ECF71FFE6DE99F178BD /* SwiftUISplitRouting.swift */; };
+		90E185FB61A9D07B9DEEC9AC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C6232A645C52C0E3534F2DE3 /* Assets.xcassets */; };
+		937752A9653CED40603BBACD /* CometChatSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 5C1C829E42EFFFBF8FFE77EC /* CometChatSwiftUI */; };
+		9717B5DA575226B9FD71541C /* UIKitUsersTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6391F2F6373BDC1A04347B6C /* UIKitUsersTab.swift */; };
+		A529ECBA14E0EFD89E87C857 /* NotificationService-SwiftUI.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 22B27EF019BE486516ABD5C2 /* NotificationService-SwiftUI.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		ADB85602BADB1E0C16633C66 /* SavedMessageRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07FFDBD9CCB1106F010A4598 /* SavedMessageRoute.swift */; };
+		AE2B7DE3DDFEE00BE8CD8A5E /* NotificationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 325408C69C00B4B773845324 /* NotificationService.swift */; };
+		B4BBC8D4A6A0CB9919B21A41 /* CometChatPushNotificationsChat in Frameworks */ = {isa = PBXBuildFile; productRef = 26350CCE35FB31CDC8A1E770 /* CometChatPushNotificationsChat */; };
+		B94FC47ED44BA364D12E7A96 /* AppSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 955A633468524A350AD8EA8E /* AppSupport */; };
+		BBF297A5BA7149C6DFEC67D2 /* UIKitSavedMessages.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20288A799129219547C519D4 /* UIKitSavedMessages.swift */; };
+		BD4C18422D001E7B47545BB3 /* UserDetailsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FADF05EE9E93C21ADE139B6 /* UserDetailsViewModel.swift */; };
+		BD8E134E07599A295670B7A9 /* CometChatPushNotificationsChat in Frameworks */ = {isa = PBXBuildFile; productRef = 2534EECAFA11C6BE321BF183 /* CometChatPushNotificationsChat */; };
+		BECDC0438F695232A6A62A52 /* UIKit-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 1D1BFAEC29EAE2F8E35C8FF7 /* UIKit-Info.plist */; };
+		C602E903D5953C5BF8CFAECE /* UIKitNotificationsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEEFB966A7EC25FBCE6C8EB9 /* UIKitNotificationsTab.swift */; };
+		CC0283A6C67DE5FAC581D239 /* SearchScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9E141BF33CBE5B905DCA2F6 /* SearchScreen.swift */; };
+		D0DAA0D0E6BE0C8DFB881D35 /* ChatTarget.swift in Sources */ = {isa = PBXBuildFile; fileRef = B676CFA7C23B3867CC75472E /* ChatTarget.swift */; };
+		D347082D0A15E12D2A8CF389 /* GroupsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = 976D3F0432E565713290BA53 /* GroupsTab.swift */; };
+		D4A7DE0993587E9810DAAF23 /* CometChatPushNotificationsSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 696A7E913EC9F3F9780E9E86 /* CometChatPushNotificationsSwift */; };
+		D7DC53E65515FA36DF6D012D /* AppSupport in Frameworks */ = {isa = PBXBuildFile; productRef = 858BEC1E8B935FC762F34C9E /* AppSupport */; };
+		D8668FF9A1E66C24AAD14D22 /* UserDetailsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0E38BE9A1FAD93AC212C3D5 /* UserDetailsViewController.swift */; };
+		E58810BC286E722A45B0BBC0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B026D74E6979C61DE26B3A0E /* Assets.xcassets */; };
+		E9DD615BAB25963D66B3F1E3 /* UIKitGroupsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1318245594F8A6087396C96 /* UIKitGroupsTab.swift */; };
+		ED356A7BBEC313804573105F /* PushRouting.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE4A6F4F7BDD1FE96332AA55 /* PushRouting.swift */; };
+		F04E8F85818FA9815E0BF924 /* UsersTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC0E24F179DBB2F9C7E3F947 /* UsersTab.swift */; };
+		F124F4AA3E48547125C5F691 /* UIKitHome.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4D6CABECE58CAC517FA93F7 /* UIKitHome.swift */; };
+		F3A96DD1C26308EDE71ADF01 /* UserDetailsSDK.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7CA7E502080C15BEC68C96E /* UserDetailsSDK.swift */; };
+		FB24866BFA86E4A69B9A7BD2 /* GroupFlows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A712929C2641B48358A6AEC /* GroupFlows.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		57B73B9251A222BA387AF4AF /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F6B1B1868BC6012F067742A1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AD9E0A873AB3FA2161C34B47;
+			remoteInfo = "NotificationService-UIKit";
+		};
+		FDD49DA400409B63564BA0D9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F6B1B1868BC6012F067742A1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 511CDE191A747D4EE8DFD0AA;
+			remoteInfo = "NotificationService-SwiftUI";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		3910D19748CDEE46231B8A3D /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A529ECBA14E0EFD89E87C857 /* NotificationService-SwiftUI.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5352236DFCE5FE78E049984F /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				139A7F480DF4BA6ECE9EA862 /* NotificationService-UIKit.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		07FFDBD9CCB1106F010A4598 /* SavedMessageRoute.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedMessageRoute.swift; sourceTree = "<group>"; };
+		0A712929C2641B48358A6AEC /* GroupFlows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupFlows.swift; sourceTree = "<group>"; };
+		0ABC8990D5D5EC0971BC6240 /* ThreadBarBell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreadBarBell.swift; sourceTree = "<group>"; };
+		1D1BFAEC29EAE2F8E35C8FF7 /* UIKit-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "UIKit-Info.plist"; sourceTree = "<group>"; };
+		20288A799129219547C519D4 /* UIKitSavedMessages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIKitSavedMessages.swift; sourceTree = "<group>"; };
+		22B27EF019BE486516ABD5C2 /* NotificationService-SwiftUI.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = "NotificationService-SwiftUI.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		2895598BD23A9EC8E9BCE20E /* FeedEngagement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedEngagement.swift; sourceTree = "<group>"; };
+		325408C69C00B4B773845324 /* NotificationService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationService.swift; sourceTree = "<group>"; };
+		32B72220507C23CDD5DEE7DA /* UIKitChatsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIKitChatsTab.swift; sourceTree = "<group>"; };
+		45F09F5297F98C2410913368 /* UIKitChatViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIKitChatViewController.swift; sourceTree = "<group>"; };
+		471214D43B7EC348F9988B18 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		5552D0F7C777B5DC73E81B18 /* SwiftUI-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "SwiftUI-Info.plist"; sourceTree = "<group>"; };
+		61C7D3A0524966671B14758D /* PushSampleApp-SwiftUI.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "PushSampleApp-SwiftUI.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		6391F2F6373BDC1A04347B6C /* UIKitUsersTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIKitUsersTab.swift; sourceTree = "<group>"; };
+		68A43CF31AAD59DE90A43525 /* PushSampleApp-SwiftUI.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "PushSampleApp-SwiftUI.entitlements"; sourceTree = "<group>"; };
+		6ABB849EB80EBB739AD9E7A2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		7966467D8AEABFBB9B053D6E /* NotificationService-SwiftUI.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "NotificationService-SwiftUI.entitlements"; sourceTree = "<group>"; };
+		7FADF05EE9E93C21ADE139B6 /* UserDetailsViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDetailsViewModel.swift; sourceTree = "<group>"; };
+		8610BA328FF8A8BE40269B1F /* cometchat-uikit-ios */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "cometchat-uikit-ios"; path = ../..; sourceTree = SOURCE_ROOT; };
+		864AB3360FF5BD135B3064C7 /* PushSampleApp-UIKit.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "PushSampleApp-UIKit.entitlements"; sourceTree = "<group>"; };
+		976D3F0432E565713290BA53 /* GroupsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupsTab.swift; sourceTree = "<group>"; };
+		98BA84E1F416E0958A27C055 /* NotificationService-UIKit.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "NotificationService-UIKit.entitlements"; sourceTree = "<group>"; };
+		9ACF54D52115FD578A08860A /* PushSampleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushSampleApp.swift; sourceTree = "<group>"; };
+		9E45DB66BBD7E0CA2B03AD77 /* UserDetailsScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDetailsScreen.swift; sourceTree = "<group>"; };
+		A253EE65D6D044FAA8CB479A /* ChatScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatScreen.swift; sourceTree = "<group>"; };
+		A2BCFB683091131566547F22 /* CreateConversationViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateConversationViewController.swift; sourceTree = "<group>"; };
+		A8F03DC9081A522C0A8C59ED /* NotificationService-UIKit.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = "NotificationService-UIKit.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A9E141BF33CBE5B905DCA2F6 /* SearchScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchScreen.swift; sourceTree = "<group>"; };
+		AE1EC4CE90E8D0A7407C3DBC /* PushSampleApp-UIKit.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "PushSampleApp-UIKit.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		B026D74E6979C61DE26B3A0E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B56ECBF67C1A946EE7E331A2 /* UIKitSearch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIKitSearch.swift; sourceTree = "<group>"; };
+		B676CFA7C23B3867CC75472E /* ChatTarget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatTarget.swift; sourceTree = "<group>"; };
+		BFDECDA80C5E84E2E6823DEA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		C4D6CABECE58CAC517FA93F7 /* UIKitHome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIKitHome.swift; sourceTree = "<group>"; };
+		C6232A645C52C0E3534F2DE3 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C9117FF5F7A18DDA011B0D4D /* AppSupportPush */ = {isa = PBXFileReference; lastKnownFileType = folder; name = AppSupportPush; path = ../AppSupportPush; sourceTree = SOURCE_ROOT; };
+		CEEFB966A7EC25FBCE6C8EB9 /* UIKitNotificationsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIKitNotificationsTab.swift; sourceTree = "<group>"; };
+		D462EB796D03E7081965A243 /* ThreadViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreadViewController.swift; sourceTree = "<group>"; };
+		D7CA7E502080C15BEC68C96E /* UserDetailsSDK.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDetailsSDK.swift; sourceTree = "<group>"; };
+		D7F6256B04AC2493622EC97D /* ChatsMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatsMenu.swift; sourceTree = "<group>"; };
+		DB86BA974B883515461625BE /* SwiftUIHome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftUIHome.swift; sourceTree = "<group>"; };
+		DE4A6F4F7BDD1FE96332AA55 /* PushRouting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PushRouting.swift; sourceTree = "<group>"; };
+		E10BD0C91820EF1B86A812A7 /* AppSupport */ = {isa = PBXFileReference; lastKnownFileType = folder; name = AppSupport; path = ../AppSupport; sourceTree = SOURCE_ROOT; };
+		E12A9ECF71FFE6DE99F178BD /* SwiftUISplitRouting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftUISplitRouting.swift; sourceTree = "<group>"; };
+		E1318245594F8A6087396C96 /* UIKitGroupsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIKitGroupsTab.swift; sourceTree = "<group>"; };
+		ED1C73D1DE2D644D5A998306 /* SwiftUIChatsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftUIChatsTab.swift; sourceTree = "<group>"; };
+		EDD9CAA19765A6F814BC4230 /* NewChatScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewChatScreen.swift; sourceTree = "<group>"; };
+		F0E38BE9A1FAD93AC212C3D5 /* UserDetailsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDetailsViewController.swift; sourceTree = "<group>"; };
+		F1FEF31D54C99AC35F5C8F78 /* SavedMessagesScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedMessagesScreen.swift; sourceTree = "<group>"; };
+		F9E52697A782EB47F91ED215 /* ThreadScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreadScreen.swift; sourceTree = "<group>"; };
+		FAA98C1805C129F00321E4C0 /* Secrets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Secrets.xcconfig; sourceTree = "<group>"; };
+		FC0E24F179DBB2F9C7E3F947 /* UsersTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UsersTab.swift; sourceTree = "<group>"; };
+		FF3836CE69E0C453176928F4 /* NotificationsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationsTab.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		10AD4292B186256069D71325 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D4A7DE0993587E9810DAAF23 /* CometChatPushNotificationsSwift in Frameworks */,
+				B4BBC8D4A6A0CB9919B21A41 /* CometChatPushNotificationsChat in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C29ADFE39E72CFF0C96E44A8 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B94FC47ED44BA364D12E7A96 /* AppSupport in Frameworks */,
+				4BE8FA07B7FE025C6D47F7CC /* AppSupportPush in Frameworks */,
+				3F6458D8AC6E06BA2E238BFA /* CometChatSwiftUI in Frameworks */,
+				0923324E69880510F6984067 /* CometChatCardsSwift in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CD4AC5E9A4A9908B34B090CE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5E835019AA68C32731372DAE /* CometChatPushNotificationsSwift in Frameworks */,
+				BD8E134E07599A295670B7A9 /* CometChatPushNotificationsChat in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EE17E8DADB75FD20BE669315 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D7DC53E65515FA36DF6D012D /* AppSupport in Frameworks */,
+				004CFE0DE3B0D269145AD130 /* AppSupportPush in Frameworks */,
+				8B2B6A46A6F96C467F758C33 /* CometChatUIKit in Frameworks */,
+				937752A9653CED40603BBACD /* CometChatSwiftUI in Frameworks */,
+				6088FD1FF856F05D88928705 /* CometChatCardsSwift in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		19DDF269337828CC62588F81 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				BFDECDA80C5E84E2E6823DEA /* Info.plist */,
+				864AB3360FF5BD135B3064C7 /* PushSampleApp-UIKit.entitlements */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		1B733EB3BEA9E771841F892D /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				6ABB849EB80EBB739AD9E7A2 /* Info.plist */,
+				68A43CF31AAD59DE90A43525 /* PushSampleApp-SwiftUI.entitlements */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		20FB9A46F8B9447C9F121CED /* Chat */ = {
+			isa = PBXGroup;
+			children = (
+				B676CFA7C23B3867CC75472E /* ChatTarget.swift */,
+			);
+			path = Chat;
+			sourceTree = "<group>";
+		};
+		383B5A33271B2AD47B14E269 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				471214D43B7EC348F9988B18 /* AppDelegate.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		3FD8D6368F863D6B2DE5BD62 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				9ACF54D52115FD578A08860A /* PushSampleApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		4668B4A8A2231849B167ACDD /* Users */ = {
+			isa = PBXGroup;
+			children = (
+				FC0E24F179DBB2F9C7E3F947 /* UsersTab.swift */,
+			);
+			path = Users;
+			sourceTree = "<group>";
+		};
+		537C60DE3444E5FD07319702 /* SwiftUI */ = {
+			isa = PBXGroup;
+			children = (
+				C6232A645C52C0E3534F2DE3 /* Assets.xcassets */,
+				3FD8D6368F863D6B2DE5BD62 /* App */,
+				D889D75DAC6ACF404882F905 /* Chat */,
+				CF8D5681D47772CB932AEFD6 /* Chats */,
+				1B733EB3BEA9E771841F892D /* Config */,
+				BCB7B5137AC5A2ED4EA3A2C0 /* Groups */,
+				9FFF4998730CD5B524049C8D /* Home */,
+				84F0730B844B970844AD71F2 /* NewChat */,
+				9600E928B7CA3DEC6BE57DC2 /* Notifications */,
+				C1A5E7B793B1D53DE7B77F54 /* SavedMessages */,
+				AF73697032B56B5295263D06 /* Search */,
+				8E260396A2ADF70B6B470893 /* Thread */,
+				56E46F3E7CFBF7A9C73D7385 /* UserDetails */,
+				4668B4A8A2231849B167ACDD /* Users */,
+			);
+			path = SwiftUI;
+			sourceTree = "<group>";
+		};
+		56E46F3E7CFBF7A9C73D7385 /* UserDetails */ = {
+			isa = PBXGroup;
+			children = (
+				9E45DB66BBD7E0CA2B03AD77 /* UserDetailsScreen.swift */,
+			);
+			path = UserDetails;
+			sourceTree = "<group>";
+		};
+		5C188F33D191A77B3CE0F784 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				E10BD0C91820EF1B86A812A7 /* AppSupport */,
+				C9117FF5F7A18DDA011B0D4D /* AppSupportPush */,
+				8610BA328FF8A8BE40269B1F /* cometchat-uikit-ios */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		63F706E8193D1D22B31517AB /* NewChat */ = {
+			isa = PBXGroup;
+			children = (
+				A2BCFB683091131566547F22 /* CreateConversationViewController.swift */,
+			);
+			path = NewChat;
+			sourceTree = "<group>";
+		};
+		6DF8D83A51F19901CCAEF824 /* Users */ = {
+			isa = PBXGroup;
+			children = (
+				6391F2F6373BDC1A04347B6C /* UIKitUsersTab.swift */,
+			);
+			path = Users;
+			sourceTree = "<group>";
+		};
+		72119EC177083EB47AEC837A /* UIKit */ = {
+			isa = PBXGroup;
+			children = (
+				B026D74E6979C61DE26B3A0E /* Assets.xcassets */,
+				383B5A33271B2AD47B14E269 /* App */,
+				E043ACDF6BF0D323D50BFF57 /* Chat */,
+				89C7F1D730C8A8729711E3DC /* Chats */,
+				19DDF269337828CC62588F81 /* Config */,
+				BECEA3D93C82DF07E7C1B245 /* Groups */,
+				D8EA2CF788D0F3B1419FF625 /* Home */,
+				63F706E8193D1D22B31517AB /* NewChat */,
+				B001046E2D60BFED574018EA /* Notifications */,
+				B673696BE0D72C82C53F562E /* SavedMessages */,
+				F0418B55C09813AF2D5963BB /* Search */,
+				AC2C52A0561F68495F9D5C11 /* Thread */,
+				EBE45FFD72312CA78E6F900D /* UserDetails */,
+				6DF8D83A51F19901CCAEF824 /* Users */,
+			);
+			path = UIKit;
+			sourceTree = "<group>";
+		};
+		84F0730B844B970844AD71F2 /* NewChat */ = {
+			isa = PBXGroup;
+			children = (
+				EDD9CAA19765A6F814BC4230 /* NewChatScreen.swift */,
+			);
+			path = NewChat;
+			sourceTree = "<group>";
+		};
+		89C7F1D730C8A8729711E3DC /* Chats */ = {
+			isa = PBXGroup;
+			children = (
+				32B72220507C23CDD5DEE7DA /* UIKitChatsTab.swift */,
+			);
+			path = Chats;
+			sourceTree = "<group>";
+		};
+		8E260396A2ADF70B6B470893 /* Thread */ = {
+			isa = PBXGroup;
+			children = (
+				0ABC8990D5D5EC0971BC6240 /* ThreadBarBell.swift */,
+				F9E52697A782EB47F91ED215 /* ThreadScreen.swift */,
+			);
+			path = Thread;
+			sourceTree = "<group>";
+		};
+		8EB07EDC3A7B96A94E06F8D1 /* UserDetails */ = {
+			isa = PBXGroup;
+			children = (
+				D7CA7E502080C15BEC68C96E /* UserDetailsSDK.swift */,
+				7FADF05EE9E93C21ADE139B6 /* UserDetailsViewModel.swift */,
+			);
+			path = UserDetails;
+			sourceTree = "<group>";
+		};
+		916BE176A013F94713334565 /* Apps */ = {
+			isa = PBXGroup;
+			children = (
+				FAA98C1805C129F00321E4C0 /* Secrets.xcconfig */,
+			);
+			name = Apps;
+			path = ..;
+			sourceTree = "<group>";
+		};
+		9600E928B7CA3DEC6BE57DC2 /* Notifications */ = {
+			isa = PBXGroup;
+			children = (
+				FF3836CE69E0C453176928F4 /* NotificationsTab.swift */,
+			);
+			path = Notifications;
+			sourceTree = "<group>";
+		};
+		9FFF4998730CD5B524049C8D /* Home */ = {
+			isa = PBXGroup;
+			children = (
+				D7F6256B04AC2493622EC97D /* ChatsMenu.swift */,
+				DB86BA974B883515461625BE /* SwiftUIHome.swift */,
+				E12A9ECF71FFE6DE99F178BD /* SwiftUISplitRouting.swift */,
+			);
+			path = Home;
+			sourceTree = "<group>";
+		};
+		A6E9EE1630858B75D53D2500 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				22B27EF019BE486516ABD5C2 /* NotificationService-SwiftUI.appex */,
+				A8F03DC9081A522C0A8C59ED /* NotificationService-UIKit.appex */,
+				61C7D3A0524966671B14758D /* PushSampleApp-SwiftUI.app */,
+				AE1EC4CE90E8D0A7407C3DBC /* PushSampleApp-UIKit.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A8B3C39AD4E67EA954F238E5 = {
+			isa = PBXGroup;
+			children = (
+				916BE176A013F94713334565 /* Apps */,
+				EBF625457F892C2451DF122E /* NotificationService */,
+				5C188F33D191A77B3CE0F784 /* Packages */,
+				DAFE71180E6EF1E0587786F6 /* Shared */,
+				537C60DE3444E5FD07319702 /* SwiftUI */,
+				72119EC177083EB47AEC837A /* UIKit */,
+				A6E9EE1630858B75D53D2500 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		AC2C52A0561F68495F9D5C11 /* Thread */ = {
+			isa = PBXGroup;
+			children = (
+				D462EB796D03E7081965A243 /* ThreadViewController.swift */,
+			);
+			path = Thread;
+			sourceTree = "<group>";
+		};
+		AF73697032B56B5295263D06 /* Search */ = {
+			isa = PBXGroup;
+			children = (
+				A9E141BF33CBE5B905DCA2F6 /* SearchScreen.swift */,
+			);
+			path = Search;
+			sourceTree = "<group>";
+		};
+		B001046E2D60BFED574018EA /* Notifications */ = {
+			isa = PBXGroup;
+			children = (
+				CEEFB966A7EC25FBCE6C8EB9 /* UIKitNotificationsTab.swift */,
+			);
+			path = Notifications;
+			sourceTree = "<group>";
+		};
+		B673696BE0D72C82C53F562E /* SavedMessages */ = {
+			isa = PBXGroup;
+			children = (
+				20288A799129219547C519D4 /* UIKitSavedMessages.swift */,
+			);
+			path = SavedMessages;
+			sourceTree = "<group>";
+		};
+		BCB7B5137AC5A2ED4EA3A2C0 /* Groups */ = {
+			isa = PBXGroup;
+			children = (
+				976D3F0432E565713290BA53 /* GroupsTab.swift */,
+			);
+			path = Groups;
+			sourceTree = "<group>";
+		};
+		BECEA3D93C82DF07E7C1B245 /* Groups */ = {
+			isa = PBXGroup;
+			children = (
+				E1318245594F8A6087396C96 /* UIKitGroupsTab.swift */,
+			);
+			path = Groups;
+			sourceTree = "<group>";
+		};
+		C1A5E7B793B1D53DE7B77F54 /* SavedMessages */ = {
+			isa = PBXGroup;
+			children = (
+				F1FEF31D54C99AC35F5C8F78 /* SavedMessagesScreen.swift */,
+			);
+			path = SavedMessages;
+			sourceTree = "<group>";
+		};
+		C97C3BF986A4CE8B8A173DFE /* Notifications */ = {
+			isa = PBXGroup;
+			children = (
+				2895598BD23A9EC8E9BCE20E /* FeedEngagement.swift */,
+			);
+			path = Notifications;
+			sourceTree = "<group>";
+		};
+		CDF71CAC5D84DDC864A21535 /* SavedMessages */ = {
+			isa = PBXGroup;
+			children = (
+				07FFDBD9CCB1106F010A4598 /* SavedMessageRoute.swift */,
+			);
+			path = SavedMessages;
+			sourceTree = "<group>";
+		};
+		CF8D5681D47772CB932AEFD6 /* Chats */ = {
+			isa = PBXGroup;
+			children = (
+				ED1C73D1DE2D644D5A998306 /* SwiftUIChatsTab.swift */,
+			);
+			path = Chats;
+			sourceTree = "<group>";
+		};
+		D889D75DAC6ACF404882F905 /* Chat */ = {
+			isa = PBXGroup;
+			children = (
+				A253EE65D6D044FAA8CB479A /* ChatScreen.swift */,
+			);
+			path = Chat;
+			sourceTree = "<group>";
+		};
+		D8EA2CF788D0F3B1419FF625 /* Home */ = {
+			isa = PBXGroup;
+			children = (
+				C4D6CABECE58CAC517FA93F7 /* UIKitHome.swift */,
+			);
+			path = Home;
+			sourceTree = "<group>";
+		};
+		DAFE71180E6EF1E0587786F6 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				20FB9A46F8B9447C9F121CED /* Chat */,
+				DFD7139F5DF2A23D12E35336 /* Groups */,
+				C97C3BF986A4CE8B8A173DFE /* Notifications */,
+				E863B146D8D98B0A7A251F27 /* Push */,
+				CDF71CAC5D84DDC864A21535 /* SavedMessages */,
+				8EB07EDC3A7B96A94E06F8D1 /* UserDetails */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		DFD7139F5DF2A23D12E35336 /* Groups */ = {
+			isa = PBXGroup;
+			children = (
+				0A712929C2641B48358A6AEC /* GroupFlows.swift */,
+			);
+			path = Groups;
+			sourceTree = "<group>";
+		};
+		E043ACDF6BF0D323D50BFF57 /* Chat */ = {
+			isa = PBXGroup;
+			children = (
+				45F09F5297F98C2410913368 /* UIKitChatViewController.swift */,
+			);
+			path = Chat;
+			sourceTree = "<group>";
+		};
+		E863B146D8D98B0A7A251F27 /* Push */ = {
+			isa = PBXGroup;
+			children = (
+				DE4A6F4F7BDD1FE96332AA55 /* PushRouting.swift */,
+			);
+			path = Push;
+			sourceTree = "<group>";
+		};
+		EBE45FFD72312CA78E6F900D /* UserDetails */ = {
+			isa = PBXGroup;
+			children = (
+				F0E38BE9A1FAD93AC212C3D5 /* UserDetailsViewController.swift */,
+			);
+			path = UserDetails;
+			sourceTree = "<group>";
+		};
+		EBF625457F892C2451DF122E /* NotificationService */ = {
+			isa = PBXGroup;
+			children = (
+				7966467D8AEABFBB9B053D6E /* NotificationService-SwiftUI.entitlements */,
+				98BA84E1F416E0958A27C055 /* NotificationService-UIKit.entitlements */,
+				325408C69C00B4B773845324 /* NotificationService.swift */,
+				5552D0F7C777B5DC73E81B18 /* SwiftUI-Info.plist */,
+				1D1BFAEC29EAE2F8E35C8FF7 /* UIKit-Info.plist */,
+			);
+			path = NotificationService;
+			sourceTree = "<group>";
+		};
+		F0418B55C09813AF2D5963BB /* Search */ = {
+			isa = PBXGroup;
+			children = (
+				B56ECBF67C1A946EE7E331A2 /* UIKitSearch.swift */,
+			);
+			path = Search;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		00A9BD1CB1E94D6F10C971C1 /* PushSampleApp-SwiftUI */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4A2B9981F9587ADD953017CE /* Build configuration list for PBXNativeTarget "PushSampleApp-SwiftUI" */;
+			buildPhases = (
+				7AB5C3E45A32FAC399516D75 /* Sources */,
+				4F6C9856CA9129933D6783A5 /* Resources */,
+				C29ADFE39E72CFF0C96E44A8 /* Frameworks */,
+				3910D19748CDEE46231B8A3D /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4EB082CC6484EA08F96B21F5 /* PBXTargetDependency */,
+			);
+			name = "PushSampleApp-SwiftUI";
+			packageProductDependencies = (
+				955A633468524A350AD8EA8E /* AppSupport */,
+				E30443AF61CDC81F299D94DC /* AppSupportPush */,
+				5B0197EEB80BB615EA602BE2 /* CometChatSwiftUI */,
+				14FF13019BF74C1E686148CC /* CometChatCardsSwift */,
+			);
+			productName = "PushSampleApp-SwiftUI";
+			productReference = 61C7D3A0524966671B14758D /* PushSampleApp-SwiftUI.app */;
+			productType = "com.apple.product-type.application";
+		};
+		426BFA21ED9E8371B8E12DBB /* PushSampleApp-UIKit */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AEEC200E4FB0930F96C762FF /* Build configuration list for PBXNativeTarget "PushSampleApp-UIKit" */;
+			buildPhases = (
+				40085AAC3AA4E52CB61A1453 /* Sources */,
+				1C1D17385F1F58C2FBBF2950 /* Resources */,
+				EE17E8DADB75FD20BE669315 /* Frameworks */,
+				5352236DFCE5FE78E049984F /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B92950BCA91CD95C9CE93260 /* PBXTargetDependency */,
+			);
+			name = "PushSampleApp-UIKit";
+			packageProductDependencies = (
+				858BEC1E8B935FC762F34C9E /* AppSupport */,
+				625226DA554BB1F16C81A4F9 /* AppSupportPush */,
+				60DDC84E264AC00AD9E031DC /* CometChatUIKit */,
+				5C1C829E42EFFFBF8FFE77EC /* CometChatSwiftUI */,
+				D8AE2754E4AA303CEA338E53 /* CometChatCardsSwift */,
+			);
+			productName = "PushSampleApp-UIKit";
+			productReference = AE1EC4CE90E8D0A7407C3DBC /* PushSampleApp-UIKit.app */;
+			productType = "com.apple.product-type.application";
+		};
+		511CDE191A747D4EE8DFD0AA /* NotificationService-SwiftUI */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 829CB3863C3DD86B7D637A4E /* Build configuration list for PBXNativeTarget "NotificationService-SwiftUI" */;
+			buildPhases = (
+				5EC5F16DD6DEAA37B5F5EDE9 /* Sources */,
+				449C78EC20EE1C3976B21086 /* Resources */,
+				10AD4292B186256069D71325 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "NotificationService-SwiftUI";
+			packageProductDependencies = (
+				696A7E913EC9F3F9780E9E86 /* CometChatPushNotificationsSwift */,
+				26350CCE35FB31CDC8A1E770 /* CometChatPushNotificationsChat */,
+			);
+			productName = "NotificationService-SwiftUI";
+			productReference = 22B27EF019BE486516ABD5C2 /* NotificationService-SwiftUI.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		AD9E0A873AB3FA2161C34B47 /* NotificationService-UIKit */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = DD238B0DA60FEAD608991AFA /* Build configuration list for PBXNativeTarget "NotificationService-UIKit" */;
+			buildPhases = (
+				20E0850876DC115A328B0B80 /* Sources */,
+				29C143984168F2B7FCB3BE9D /* Resources */,
+				CD4AC5E9A4A9908B34B090CE /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "NotificationService-UIKit";
+			packageProductDependencies = (
+				FA8F2759A7FEF1C7292602D0 /* CometChatPushNotificationsSwift */,
+				2534EECAFA11C6BE321BF183 /* CometChatPushNotificationsChat */,
+			);
+			productName = "NotificationService-UIKit";
+			productReference = A8F03DC9081A522C0A8C59ED /* NotificationService-UIKit.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F6B1B1868BC6012F067742A1 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					00A9BD1CB1E94D6F10C971C1 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					426BFA21ED9E8371B8E12DBB = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					511CDE191A747D4EE8DFD0AA = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					AD9E0A873AB3FA2161C34B47 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = A7885711AA9EC3258FA0A8D8 /* Build configuration list for PBXProject "PushSampleApp" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = A8B3C39AD4E67EA954F238E5;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				1A64DBF5C2E8CC969BD4BE22 /* XCRemoteSwiftPackageReference "cards-sdk-ios" */,
+				66761BFA7C5C15E2266F3F4F /* XCRemoteSwiftPackageReference "push-notifications-sdk-ios" */,
+				54503511853FA94D89BE7850 /* XCLocalSwiftPackageReference "../AppSupport" */,
+				8A235DFAB6B978B91BB32B39 /* XCLocalSwiftPackageReference "../AppSupportPush" */,
+				2BE0E367EBF47A0FCDDAFE27 /* XCLocalSwiftPackageReference "../.." */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A6E9EE1630858B75D53D2500 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				511CDE191A747D4EE8DFD0AA /* NotificationService-SwiftUI */,
+				AD9E0A873AB3FA2161C34B47 /* NotificationService-UIKit */,
+				00A9BD1CB1E94D6F10C971C1 /* PushSampleApp-SwiftUI */,
+				426BFA21ED9E8371B8E12DBB /* PushSampleApp-UIKit */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		1C1D17385F1F58C2FBBF2950 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E58810BC286E722A45B0BBC0 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		29C143984168F2B7FCB3BE9D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				370CF074CB9FF76B32F10649 /* SwiftUI-Info.plist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		449C78EC20EE1C3976B21086 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BECDC0438F695232A6A62A52 /* UIKit-Info.plist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4F6C9856CA9129933D6783A5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				90E185FB61A9D07B9DEEC9AC /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		20E0850876DC115A328B0B80 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AE2B7DE3DDFEE00BE8CD8A5E /* NotificationService.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		40085AAC3AA4E52CB61A1453 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				088792875D47B93A82B1DBF5 /* AppDelegate.swift in Sources */,
+				D0DAA0D0E6BE0C8DFB881D35 /* ChatTarget.swift in Sources */,
+				0EB3A52B6FFAC7B09BEF4F3E /* CreateConversationViewController.swift in Sources */,
+				7D15217AD42230BA36865500 /* FeedEngagement.swift in Sources */,
+				FB24866BFA86E4A69B9A7BD2 /* GroupFlows.swift in Sources */,
+				ED356A7BBEC313804573105F /* PushRouting.swift in Sources */,
+				ADB85602BADB1E0C16633C66 /* SavedMessageRoute.swift in Sources */,
+				3DCC3DB5539C954FB3A3184B /* ThreadViewController.swift in Sources */,
+				56DCD2C5D917A9FF9F92E9F8 /* UIKitChatViewController.swift in Sources */,
+				12D28D515E32462CBF30CB53 /* UIKitChatsTab.swift in Sources */,
+				E9DD615BAB25963D66B3F1E3 /* UIKitGroupsTab.swift in Sources */,
+				F124F4AA3E48547125C5F691 /* UIKitHome.swift in Sources */,
+				C602E903D5953C5BF8CFAECE /* UIKitNotificationsTab.swift in Sources */,
+				BBF297A5BA7149C6DFEC67D2 /* UIKitSavedMessages.swift in Sources */,
+				1CAA7792102024E0899A9C8E /* UIKitSearch.swift in Sources */,
+				9717B5DA575226B9FD71541C /* UIKitUsersTab.swift in Sources */,
+				1F34583F24D4078C78143C79 /* UserDetailsSDK.swift in Sources */,
+				D8668FF9A1E66C24AAD14D22 /* UserDetailsViewController.swift in Sources */,
+				4B3FAAC3B3D69C0057199432 /* UserDetailsViewModel.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5EC5F16DD6DEAA37B5F5EDE9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7C3E8D8A7E20D105842875E5 /* NotificationService.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7AB5C3E45A32FAC399516D75 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				22D03AAE5F66D3687013F7EA /* ChatScreen.swift in Sources */,
+				6BDFB28ACB56F201D5D792EB /* ChatTarget.swift in Sources */,
+				42FCAAF39674507A99A6BC18 /* ChatsMenu.swift in Sources */,
+				5FEA3B22FC3C23C6B90C13DA /* FeedEngagement.swift in Sources */,
+				71CDD8EADE1A3BA59FEE5931 /* GroupFlows.swift in Sources */,
+				D347082D0A15E12D2A8CF389 /* GroupsTab.swift in Sources */,
+				48F1DE3FAC00B8C739866C7F /* NewChatScreen.swift in Sources */,
+				772DF10AF4AD1883409E9C8F /* NotificationsTab.swift in Sources */,
+				167AA5E56F648054EA666E48 /* PushRouting.swift in Sources */,
+				85029FB29EA44865672E1DED /* PushSampleApp.swift in Sources */,
+				39783F6843917EE676FDB5B7 /* SavedMessageRoute.swift in Sources */,
+				53849D02F8031FBFD83515B0 /* SavedMessagesScreen.swift in Sources */,
+				CC0283A6C67DE5FAC581D239 /* SearchScreen.swift in Sources */,
+				3B0B17AC62A96A0835B0BECC /* SwiftUIChatsTab.swift in Sources */,
+				15B8437C1A99B9747025D0AC /* SwiftUIHome.swift in Sources */,
+				8F8643F4EF4134B07B48A5EA /* SwiftUISplitRouting.swift in Sources */,
+				1713BEAB3E566C67E6CD63A1 /* ThreadBarBell.swift in Sources */,
+				820980A0A5C1A94E7C0DC136 /* ThreadScreen.swift in Sources */,
+				F3A96DD1C26308EDE71ADF01 /* UserDetailsSDK.swift in Sources */,
+				76E61022443B59C674E80143 /* UserDetailsScreen.swift in Sources */,
+				BD4C18422D001E7B47545BB3 /* UserDetailsViewModel.swift in Sources */,
+				F04E8F85818FA9815E0BF924 /* UsersTab.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4EB082CC6484EA08F96B21F5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 511CDE191A747D4EE8DFD0AA /* NotificationService-SwiftUI */;
+			targetProxy = FDD49DA400409B63564BA0D9 /* PBXContainerItemProxy */;
+		};
+		B92950BCA91CD95C9CE93260 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AD9E0A873AB3FA2161C34B47 /* NotificationService-UIKit */;
+			targetProxy = 57B73B9251A222BA387AF4AF /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		546A4612061D0AB5AAD45428 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "NotificationService/NotificationService-UIKit.entitlements";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "NotificationService/UIKit-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PUSH_BUNDLE_ID_UIKIT).NotificationService";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		55917E77691B91A8A51FFEE4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "NotificationService/NotificationService-SwiftUI.entitlements";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "NotificationService/SwiftUI-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PUSH_BUNDLE_ID_SWIFTUI).NotificationService";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		71562D6411DFE96BAE68BA4E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "NotificationService/NotificationService-SwiftUI.entitlements";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "NotificationService/SwiftUI-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PUSH_BUNDLE_ID_SWIFTUI).NotificationService";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		90EEF5FB9486C54F024D8CB1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "SwiftUI/Config/PushSampleApp-SwiftUI.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SwiftUI/Config/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PUSH_BUNDLE_ID_SWIFTUI)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		92662CEC96D5F891C47883D3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "UIKit/Config/PushSampleApp-UIKit.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = UIKit/Config/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PUSH_BUNDLE_ID_UIKIT)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		996B0E2BF8BC5025C057E88B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "SwiftUI/Config/PushSampleApp-SwiftUI.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SwiftUI/Config/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PUSH_BUNDLE_ID_SWIFTUI)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B5C3C953465BAB049D3DC8C1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = FAA98C1805C129F00321E4C0 /* Secrets.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 6.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PUSH_BUNDLE_ID_SWIFTUI = "$(CC_BUNDLE_ID_PUSHSAMPLE_SWIFTUI:default=com.cometchat.swiftui.sample.push)";
+				PUSH_BUNDLE_ID_UIKIT = "$(CC_BUNDLE_ID_PUSHSAMPLE_UIKIT:default=com.cometchat.uikit.sample.push)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		C932B3DFABA0FAF6052D80CC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = FAA98C1805C129F00321E4C0 /* Secrets.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 6.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PUSH_BUNDLE_ID_SWIFTUI = "$(CC_BUNDLE_ID_PUSHSAMPLE_SWIFTUI:default=com.cometchat.swiftui.sample.push)";
+				PUSH_BUNDLE_ID_UIKIT = "$(CC_BUNDLE_ID_PUSHSAMPLE_UIKIT:default=com.cometchat.uikit.sample.push)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		E6A122CC6895499C88174D87 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "UIKit/Config/PushSampleApp-UIKit.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = UIKit/Config/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PUSH_BUNDLE_ID_UIKIT)";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		F9F5132849FA8C52C76CD7E6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "NotificationService/NotificationService-UIKit.entitlements";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "NotificationService/UIKit-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PUSH_BUNDLE_ID_UIKIT).NotificationService";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4A2B9981F9587ADD953017CE /* Build configuration list for PBXNativeTarget "PushSampleApp-SwiftUI" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				996B0E2BF8BC5025C057E88B /* Debug */,
+				90EEF5FB9486C54F024D8CB1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		829CB3863C3DD86B7D637A4E /* Build configuration list for PBXNativeTarget "NotificationService-SwiftUI" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				55917E77691B91A8A51FFEE4 /* Debug */,
+				71562D6411DFE96BAE68BA4E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A7885711AA9EC3258FA0A8D8 /* Build configuration list for PBXProject "PushSampleApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C932B3DFABA0FAF6052D80CC /* Debug */,
+				B5C3C953465BAB049D3DC8C1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		AEEC200E4FB0930F96C762FF /* Build configuration list for PBXNativeTarget "PushSampleApp-UIKit" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				92662CEC96D5F891C47883D3 /* Debug */,
+				E6A122CC6895499C88174D87 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		DD238B0DA60FEAD608991AFA /* Build configuration list for PBXNativeTarget "NotificationService-UIKit" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F9F5132849FA8C52C76CD7E6 /* Debug */,
+				546A4612061D0AB5AAD45428 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		2BE0E367EBF47A0FCDDAFE27 /* XCLocalSwiftPackageReference "../.." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../..;
+		};
+		54503511853FA94D89BE7850 /* XCLocalSwiftPackageReference "../AppSupport" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../AppSupport;
+		};
+		8A235DFAB6B978B91BB32B39 /* XCLocalSwiftPackageReference "../AppSupportPush" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../AppSupportPush;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		1A64DBF5C2E8CC969BD4BE22 /* XCRemoteSwiftPackageReference "cards-sdk-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/cometchat/cards-sdk-ios.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.2.0;
+			};
+		};
+		66761BFA7C5C15E2266F3F4F /* XCRemoteSwiftPackageReference "push-notifications-sdk-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/cometchat/push-notifications-sdk-ios.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		14FF13019BF74C1E686148CC /* CometChatCardsSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1A64DBF5C2E8CC969BD4BE22 /* XCRemoteSwiftPackageReference "cards-sdk-ios" */;
+			productName = CometChatCardsSwift;
+		};
+		2534EECAFA11C6BE321BF183 /* CometChatPushNotificationsChat */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 66761BFA7C5C15E2266F3F4F /* XCRemoteSwiftPackageReference "push-notifications-sdk-ios" */;
+			productName = CometChatPushNotificationsChat;
+		};
+		26350CCE35FB31CDC8A1E770 /* CometChatPushNotificationsChat */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 66761BFA7C5C15E2266F3F4F /* XCRemoteSwiftPackageReference "push-notifications-sdk-ios" */;
+			productName = CometChatPushNotificationsChat;
+		};
+		5B0197EEB80BB615EA602BE2 /* CometChatSwiftUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CometChatSwiftUI;
+		};
+		5C1C829E42EFFFBF8FFE77EC /* CometChatSwiftUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CometChatSwiftUI;
+		};
+		60DDC84E264AC00AD9E031DC /* CometChatUIKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CometChatUIKit;
+		};
+		625226DA554BB1F16C81A4F9 /* AppSupportPush */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AppSupportPush;
+		};
+		696A7E913EC9F3F9780E9E86 /* CometChatPushNotificationsSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 66761BFA7C5C15E2266F3F4F /* XCRemoteSwiftPackageReference "push-notifications-sdk-ios" */;
+			productName = CometChatPushNotificationsSwift;
+		};
+		858BEC1E8B935FC762F34C9E /* AppSupport */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AppSupport;
+		};
+		955A633468524A350AD8EA8E /* AppSupport */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AppSupport;
+		};
+		D8AE2754E4AA303CEA338E53 /* CometChatCardsSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1A64DBF5C2E8CC969BD4BE22 /* XCRemoteSwiftPackageReference "cards-sdk-ios" */;
+			productName = CometChatCardsSwift;
+		};
+		E30443AF61CDC81F299D94DC /* AppSupportPush */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AppSupportPush;
+		};
+		FA8F2759A7FEF1C7292602D0 /* CometChatPushNotificationsSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 66761BFA7C5C15E2266F3F4F /* XCRemoteSwiftPackageReference "push-notifications-sdk-ios" */;
+			productName = CometChatPushNotificationsSwift;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = F6B1B1868BC6012F067742A1 /* Project object */;
+}

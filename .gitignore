@@ -1,0 +1,11 @@
+.DS_Store
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+# Your credentials. Copy Apps/Secrets.example.xcconfig to Apps/Secrets.xcconfig and fill it in.
+Secrets.xcconfig
+# Resolved by Xcode on first open; each integrator resolves their own.
+**/xcshareddata/swiftpm/Package.resolved
+Package.resolved

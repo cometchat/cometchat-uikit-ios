@@ -1,0 +1,257 @@
+# The push sample apps. GENERATED — edit this spec, not PushSampleApp.xcodeproj.
+#   xcodegen generate    (run from this directory)
+#
+# Android v6's sample-app-compose-push / sample-app-kotlin-push, one per toolkit: the Sample's
+# screens plus the push a real app has — chat notifications over APNs (a banner, a reply from it,
+# a tap that opens the chat or its thread) and calls over VoIP push and CallKit. Mirrored to the
+# public repo as the starting point for an integrator's own.
+#
+#   PushSampleApp-SwiftUI   SwiftUI/ + Shared/ on the SwiftUI toolkit
+#   PushSampleApp-UIKit     UIKit/ + Shared/ on the UIKit toolkit
+#   (five tabs: Chats, Calls, Users, Groups and Notifications)
+#   NotificationService-SwiftUI / -UIKit   each app's Notification Service Extension
+#
+# No UI-test targets: the end-to-end suites belong to the master apps (GA plan D6).
+# Splash, credentials and sign-in come from the shared package Apps/AppSupport; the push glue from
+# Apps/AppSupportPush.
+#
+# Credentials come from Apps/Secrets.xcconfig, which is gitignored. Without it the apps build and
+# show a "missing credentials" screen rather than failing to compile — a broken build would hide
+# the real, friendlier error. Without a provider id (CC_VOIP_PROVIDER_ID_PUSHSAMPLE_*) an app has
+# no push.
+name: PushSampleApp
+
+options:
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+
+packages:
+  # The Kit by its local path: in this repository, and in the public mirror
+  # (cometchat/cometchat-uikit-ios, branch v6), where Package.swift sits at the root beside Apps/.
+  # An integrator who copies the app out replaces the `path: ../..` below with
+  #     url: https://github.com/cometchat/cometchat-uikit-ios.git
+  #     from: 6.0.0
+  # and does the same for the Kit dependency in ../AppSupport/Package.swift and
+  # ../AppSupportPush/Package.swift.
+  CometChatUIKit:
+    path: ../..
+  AppSupport:
+    path: ../AppSupport
+  AppSupportPush:
+    path: ../AppSupportPush
+  # A notification card's action (Shared/Notifications/FeedEngagement.swift reads an `openUrl`
+  # action's link). Same package and floor as the Kit's own dependency, so it resolves to one copy.
+  CometChatCards:
+    url: https://github.com/cometchat/cards-sdk-ios.git
+    from: 1.2.0
+  # No Calls SDK of its own: the Kit's CometChatCore brings the public calls-sdk-ios (from 5.1.0,
+  # plans/ios-uikit-v6-calls/plan.md D1), so it resolves to one copy.
+  # The Push SDK, for the Notification Service Extensions (the apps reach it through
+  # AppSupportPush). The public package, same URL and floor as AppSupportPush's; it depends on the
+  # same public calls-sdk-ios as the Kit.
+  CometChatPushNotifications:
+    url: https://github.com/cometchat/push-notifications-sdk-ios.git
+    from: 2.0.0
+
+configFiles:
+  Debug: ../Secrets.xcconfig
+  Release: ../Secrets.xcconfig
+
+settings:
+  base:
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "6.0"
+    # The account menu's title (v5's HomeScreenViewController: the app version).
+    MARKETING_VERSION: 6.0.0
+    CURRENT_PROJECT_VERSION: 1
+    # Each app's bundle id — the key in Secrets.xcconfig runs the app under another App ID — and
+    # from it the Notification Service Extension's id and the App Group they share.
+    PUSH_BUNDLE_ID_SWIFTUI: $(CC_BUNDLE_ID_PUSHSAMPLE_SWIFTUI:default=com.cometchat.swiftui.sample.push)
+    PUSH_BUNDLE_ID_UIKIT: $(CC_BUNDLE_ID_PUSHSAMPLE_UIKIT:default=com.cometchat.uikit.sample.push)
+
+targetTemplates:
+  PushSampleApp:
+    type: application
+    platform: iOS
+    # The keys every app shares. XcodeGen merges the template's `info` into each target's, and a list
+    # in both is concatenated — so the targets add only what is theirs and never re-merge these
+    # (UIBackgroundModes listed twice in the generated Info.plist).
+    info:
+      properties: &appKeys
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        # The composer's recorder and camera option. Without the microphone key the first
+        # recording aborts the app (TCC) — an integrator needs both too.
+        NSMicrophoneUsageDescription: Record voice messages.
+        NSCameraUsageDescription: Take photos and videos to send.
+        NSPhotoLibraryUsageDescription: Pick photos and videos to send.
+        # Ringing: PushKit delivers VoIP pushes only to an app with `voip`, CallKit's call audio
+        # needs `audio`, and chat and campaign pushes `remote-notification` (the Push SDK's guide,
+        # "Prerequisites").
+        UIBackgroundModes: [voip, audio, remote-notification]
+        # Values substituted from Secrets.xcconfig at build time.
+        CC_APP_ID: $(CC_APP_ID)
+        CC_REGION: $(CC_REGION)
+        CC_AUTH_KEY: $(CC_AUTH_KEY)
+        CC_UID: $(CC_UID)
+        # Optional. An app on another environment, such as staging: Android's
+        # overrideAdminHost / overrideClientHost. Empty keeps the default hosts.
+        CC_ADMIN_HOST: $(CC_ADMIN_HOST)
+        CC_CLIENT_HOST: $(CC_CLIENT_HOST)
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1,2"
+        # Info.plist is generated by XcodeGen (see `info:`) rather than by Xcode:
+        # INFOPLIST_KEY_* honours only Apple's allowlist and silently drops custom keys like
+        # CC_APP_ID, while a hand-written plist would mean maintaining CFBundleIdentifier/
+        # Executable/Version by hand.
+        GENERATE_INFOPLIST_FILE: NO
+
+  NotificationService:
+    type: app-extension
+    platform: iOS
+    sources:
+      - NotificationService
+    info:
+      properties: &extensionKeys
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDisplayName: Notification Service
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.usernotifications.service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).NotificationService
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: NO
+    dependencies:
+      # Core + Chat, never Calls — the Push SDK's rule for an extension.
+      - package: CometChatPushNotifications
+        product: CometChatPushNotificationsSwift
+      - package: CometChatPushNotifications
+        product: CometChatPushNotificationsChat
+
+targets:
+  PushSampleApp-SwiftUI:
+    templates: [PushSampleApp]
+    sources:
+      - SwiftUI
+      - Shared
+    info:
+      path: SwiftUI/Config/Info.plist
+      properties:
+        CFBundleDisplayName: Push SwiftUI
+        UIApplicationSupportsMultipleScenes: false
+        # Optional. Empty — CI, or no APNs provider on the dashboard — and the app has no push.
+        CC_VOIP_PROVIDER_ID: $(CC_VOIP_PROVIDER_ID_PUSHSAMPLE_SWIFTUI)
+        # The App Group the Notification Service Extension shares (AppSupportPush reads it).
+        CC_PUSH_APP_GROUP: group.$(PUSH_BUNDLE_ID_SWIFTUI)
+    # The push token's environment. Development: the dashboard's provider for this bundle runs
+    # with Production Mode off.
+    entitlements:
+      path: SwiftUI/Config/PushSampleApp-SwiftUI.entitlements
+      properties:
+        aps-environment: development
+        com.apple.security.application-groups: [group.$(PUSH_BUNDLE_ID_SWIFTUI)]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(PUSH_BUNDLE_ID_SWIFTUI)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - package: AppSupport
+      - package: AppSupportPush
+      - package: CometChatUIKit
+        product: CometChatSwiftUI
+      - package: CometChatCards
+        product: CometChatCardsSwift
+      - target: NotificationService-SwiftUI
+
+  PushSampleApp-UIKit:
+    templates: [PushSampleApp]
+    sources:
+      - UIKit
+      - Shared
+    info:
+      path: UIKit/Config/Info.plist
+      properties:
+        CFBundleDisplayName: Push UIKit
+        # A UIKit app: its scene delegate builds the window (UIKit/App/AppDelegate.swift).
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default Configuration
+                UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
+        CC_VOIP_PROVIDER_ID: $(CC_VOIP_PROVIDER_ID_PUSHSAMPLE_UIKIT)
+        CC_PUSH_APP_GROUP: group.$(PUSH_BUNDLE_ID_UIKIT)
+    entitlements:
+      path: UIKit/Config/PushSampleApp-UIKit.entitlements
+      properties:
+        aps-environment: development
+        com.apple.security.application-groups: [group.$(PUSH_BUNDLE_ID_UIKIT)]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(PUSH_BUNDLE_ID_UIKIT)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - package: AppSupport
+      - package: AppSupportPush
+      - package: CometChatUIKit
+        product: CometChatUIKit
+      # The group create / join / details screens (Shared/Groups/GroupFlows.swift) are written
+      # once, in SwiftUI, and the UIKit tabs host them.
+      - package: CometChatUIKit
+        product: CometChatSwiftUI
+      - package: CometChatCards
+        product: CometChatCardsSwift
+      - target: NotificationService-UIKit
+
+  NotificationService-SwiftUI:
+    templates: [NotificationService]
+    info:
+      path: NotificationService/SwiftUI-Info.plist
+      properties:
+        <<: *extensionKeys
+        # The App Group, read by the SDK's base class.
+        CometChatExtensionGroupID: group.$(PUSH_BUNDLE_ID_SWIFTUI)
+    entitlements:
+      path: NotificationService/NotificationService-SwiftUI.entitlements
+      properties:
+        com.apple.security.application-groups: [group.$(PUSH_BUNDLE_ID_SWIFTUI)]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(PUSH_BUNDLE_ID_SWIFTUI).NotificationService
+
+  NotificationService-UIKit:
+    templates: [NotificationService]
+    info:
+      path: NotificationService/UIKit-Info.plist
+      properties:
+        <<: *extensionKeys
+        CometChatExtensionGroupID: group.$(PUSH_BUNDLE_ID_UIKIT)
+    entitlements:
+      path: NotificationService/NotificationService-UIKit.entitlements
+      properties:
+        com.apple.security.application-groups: [group.$(PUSH_BUNDLE_ID_UIKIT)]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(PUSH_BUNDLE_ID_UIKIT).NotificationService
+
+schemes:
+  PushSampleApp-SwiftUI:
+    build:
+      targets:
+        PushSampleApp-SwiftUI: all
+        NotificationService-SwiftUI: all
+    run:
+      config: Debug
+  PushSampleApp-UIKit:
+    build:
+      targets:
+        PushSampleApp-UIKit: all
+        NotificationService-UIKit: all
+    run:
+      config: Debug

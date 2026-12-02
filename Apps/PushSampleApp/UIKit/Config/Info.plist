@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CC_ADMIN_HOST</key>
+	<string>$(CC_ADMIN_HOST)</string>
+	<key>CC_APP_ID</key>
+	<string>$(CC_APP_ID)</string>
+	<key>CC_AUTH_KEY</key>
+	<string>$(CC_AUTH_KEY)</string>
+	<key>CC_CLIENT_HOST</key>
+	<string>$(CC_CLIENT_HOST)</string>
+	<key>CC_PUSH_APP_GROUP</key>
+	<string>group.$(PUSH_BUNDLE_ID_UIKIT)</string>
+	<key>CC_REGION</key>
+	<string>$(CC_REGION)</string>
+	<key>CC_UID</key>
+	<string>$(CC_UID)</string>
+	<key>CC_VOIP_PROVIDER_ID</key>
+	<string>$(CC_VOIP_PROVIDER_ID_PUSHSAMPLE_UIKIT)</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Push UIKit</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take photos and videos to send.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Record voice messages.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Pick photos and videos to send.</string>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneConfigurationName</key>
+					<string>Default Configuration</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>voip</string>
+		<string>audio</string>
+		<string>remote-notification</string>
+	</array>
+	<key>UILaunchScreen</key>
+	<dict/>
+</dict>
+</plist>
