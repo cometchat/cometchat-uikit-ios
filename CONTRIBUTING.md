@@ -14,7 +14,7 @@ Please include:
 - the UI Kit version and how you installed it (Swift Package Manager)
 - the iOS version, device or simulator, and Xcode version
 - steps to reproduce, what you expected and what happened
-- relevant logs or screenshots
+- relevant logs or screenshots, with App IDs, Auth Keys, REST API keys, auth tokens and user data removed
 
 Do not report security problems in a public issue; follow [SECURITY.md](SECURITY.md) instead.
 
