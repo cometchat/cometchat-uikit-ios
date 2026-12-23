@@ -86,6 +86,7 @@ open class CometChatPinnedMessages: CometChatListBase {
     var isContextMenuActive = false
     var contextMenuCell: CometChatMessageBubble?
     var contextMenuMessage: BaseMessage?
+    weak var contextMenuPopup: MessagePopupViewController?
 
     // MARK: - Initializer
     public init(user: User? = nil, group: Group? = nil) {
@@ -101,6 +102,11 @@ open class CometChatPinnedMessages: CometChatListBase {
     // MARK: - ViewController Life Cycle
     open override func viewDidLoad() {
         super.viewDidLoad()
+        if #available(iOS 17.0, *) {
+            registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _: UITraitCollection) in
+                self.dismissContextMenuIfAppearanceChanged()
+            }
+        }
         setupTableView(style: .plain, withRefreshControl: true)
         // Before anything can ask for a cell: `setupTableView` embeds the table with its
         // data source already wired, so a layout pass — or a reload driven by an event
@@ -152,6 +158,11 @@ open class CometChatPinnedMessages: CometChatListBase {
         super.viewWillDisappear(animated)
         CometChat.removeConnectionListener(PinnedMessagesConstants.connectionListener)
         viewModel.disconnect()
+    }
+
+    open override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        dismissContextMenuIfAppearanceChanged()
     }
 
     // MARK: - Setup Methods

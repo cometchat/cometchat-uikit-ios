@@ -47,21 +47,30 @@ open class CometChatOngoingCall: UIViewController {
     }
     
     open func buildUI() {
-        view.embed(containerView)
+        view.backgroundColor = CometChatTheme.backgroundColor02
+        view.addSubview(containerView)
+        // The call view starts below the status bar and the Dynamic Island; the bottom stays at the screen edge.
+        NSLayoutConstraint.activate([
+            containerView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            containerView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            containerView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            containerView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
     }
     
     private func handleCall() {
         
         guard let viewModel = viewModel else { return }
-        viewModel.onCallEnded = {
+        viewModel.onCallEnded = { [weak self] in
             DispatchQueue.main.async {
+                guard let self = self else { return }
                 self.onCallEnded?(self.endedCall())
                 self.dismiss(animated: true)
             }
         }
-        viewModel.onError = {  _ in
+        viewModel.onError = { [weak self] _ in
             DispatchQueue.main.async {
-                self.dismiss(animated: true)
+                self?.dismiss(animated: true)
             }
         }
     }

@@ -22,7 +22,7 @@ packages:
     from: "4.2.1"                    # product also vends CometChatStarscream (required by UIKit)
   CometChatCallsSDK:
     url: https://github.com/cometchat/calls-sdk-ios.git
-    from: "5.0.1"
+    from: "5.2.0"
   CometChatCardsSwift:
     url: https://github.com/cometchat/cards-sdk-ios.git
     exactVersion: "1.2.0"            # released UIKit imports CometChatCardsSwift; public SPM package

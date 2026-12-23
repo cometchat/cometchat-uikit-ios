@@ -20,6 +20,10 @@ protocol MessageHeaderServicing {
 
     /// The currently logged-in user, if any.
     func loggedInUser() -> User?
+
+    /// Fetches the group from the server, so its member count is the real one.
+    /// Calls `completion` on the main thread with `nil` when the fetch fails.
+    func fetchGroup(guid: String, completion: @escaping (Group?) -> Void)
 }
 
 /// Production implementation backed directly by the SDK.
@@ -27,5 +31,13 @@ final class LiveMessageHeaderService: MessageHeaderServicing {
 
     func loggedInUser() -> User? {
         return CometChat.getLoggedInUser()
+    }
+
+    func fetchGroup(guid: String, completion: @escaping (Group?) -> Void) {
+        CometChat.getGroup(GUID: guid) { group in
+            DispatchQueue.main.async { completion(group) }
+        } onError: { _ in
+            DispatchQueue.main.async { completion(nil) }
+        }
     }
 }

@@ -307,6 +307,11 @@ open class GroupsViewModel: NSObject, GroupsViewModelProtocol {
         if let index = groups.firstIndex(where: { $0.guid == group.guid }) {
             self.groups.remove(at: index)
         }
+        // A deleted or left group must also leave the search results; the table reads
+        // `filteredGroups` while a search is active.
+        if let index = filteredGroups.firstIndex(where: { $0.guid == group.guid }) {
+            self.filteredGroups.remove(at: index)
+        }
         return self
     }
     

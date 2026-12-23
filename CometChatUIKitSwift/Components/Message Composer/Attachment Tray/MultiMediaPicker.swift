@@ -73,7 +73,8 @@ public final class MultiMediaPicker: NSObject {
             "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
             "txt": "text/plain", "csv": "text/csv", "json": "application/json", "zip": "application/zip",
             "mp4": "video/mp4", "mov": "video/quicktime", "m4v": "video/x-m4v", "webm": "video/webm", "3gp": "video/3gpp",
-            "mp3": "audio/mpeg", "wav": "audio/wav", "aac": "audio/aac", "m4a": "audio/mp4", "ogg": "audio/ogg"
+            "mp3": "audio/mpeg", "wav": "audio/wav", "aac": "audio/aac", "m4a": "audio/mp4", "ogg": "audio/ogg",
+            "flac": "audio/flac"
         ]
         return map[ext.lowercased()] ?? "application/octet-stream"
     }

@@ -131,9 +131,9 @@ extension AppDelegate: CometChatPushNotificationsDelegate {
             ongoing.set(callWorkFlow: .defaultCalling)
             ongoing.set(sessionId: sessionId)
             ongoing.modalPresentationStyle = .fullScreen
-            ongoing.setOnCallEnded { _ in
+            ongoing.setOnCallEnded { [weak ongoing] _ in
                 CometChatPushNotifications.shared.endCallKitSession()   // ALWAYS on call end
-                ongoing.dismiss(animated: true)
+                ongoing?.dismiss(animated: true)
             }
             self.topMostViewController()?.present(ongoing, animated: true)
         }

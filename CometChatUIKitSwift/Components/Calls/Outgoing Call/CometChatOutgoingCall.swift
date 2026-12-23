@@ -114,37 +114,39 @@ open class CometChatOutgoingCall: UIViewController {
             CometChatSoundManager().play(sound: .outgoingCall, customSound: customSoundForCalls)
         }
          
-        let ongoingCall = CometChatOngoingCall()
-        let callSettingsBuilder = callSettingsBuilder ?? CometChatCallsSDK.CallSettingsBuilder()
-            .setDefaultAudioMode(call?.callType == .audio ? "EARPIECE" : "SPEAKER")
-            .setIsAudioOnly(call?.callType == .audio)
-        ongoingCall.set(callSettingsBuilder: callSettingsBuilder)
-        ongoingCall.modalPresentationStyle = .fullScreen
-
-        viewModel.onOutgoingCallAccepted = { call in
+        // Weak self everywhere: the view model is owned by this screen, so a strong capture
+        // keeps the screen (and the ongoing call screen it presents) alive after dismissal.
+        viewModel.onOutgoingCallAccepted = { [weak self] call in
             DispatchQueue.main.async {
+                guard let this = self else { return }
+                let ongoingCall = CometChatOngoingCall()
+                let callSettingsBuilder = this.callSettingsBuilder ?? CometChatCallsSDK.CallSettingsBuilder()
+                    .setDefaultAudioMode(this.call?.callType == .audio ? "EARPIECE" : "SPEAKER")
+                    .setIsAudioOnly(this.call?.callType == .audio)
+                ongoingCall.set(callSettingsBuilder: callSettingsBuilder)
+                ongoingCall.modalPresentationStyle = .fullScreen
                 ongoingCall.set(sessionId: call.sessionID ?? "")
                 ongoingCall.set(call: call)
                 ongoingCall.set(callWorkFlow: .defaultCalling)
                 CometChatSoundManager().pause()
-                weak var pvc = self.presentingViewController
-                self.dismiss(animated: false, completion: {
-                    self.kitPresent(ongoingCall, from: pvc, animated: false)
+                weak var pvc = this.presentingViewController
+                this.dismiss(animated: false, completion: {
+                    this.kitPresent(ongoingCall, from: pvc, animated: false)
                 })
             }
         }
         
-        viewModel.onError = { _ in
+        viewModel.onError = { [weak self] _ in
             DispatchQueue.main.async {
                 CometChatSoundManager().pause()
-                self.dismiss(animated: true)
+                self?.dismiss(animated: true)
             }
         }
         
-        viewModel.onOutgoingCallRejected = { call in
+        viewModel.onOutgoingCallRejected = { [weak self] call in
             DispatchQueue.main.async {
                 CometChatSoundManager().pause()
-                self.dismiss(animated: true)
+                self?.dismiss(animated: true)
             }
         }
         

@@ -33,9 +33,13 @@ enum GalleryMediaKind {
 /// registry) is put to AVFoundation, which knows its decoders per OS version.
 /// Formats it rejects render as file cards instead of a dead player row.
 func isAVPlayableAudio(mime: String, ext: String) -> Bool {
-    let resolvedMime = mime.isEmpty ? systemMIME(forExtension: ext) : mime
-    // No resolvable type at all: let the player try rather than degrade playable files.
-    guard !resolvedMime.isEmpty else { return true }
+    let isGenericMime = mime == "application/octet-stream"
+    let resolvedMime = (mime.isEmpty || isGenericMime) ? systemMIME(forExtension: ext) : mime
+    guard !resolvedMime.isEmpty else {
+        // An absent MIME with no resolvable type: let the player try rather than degrade
+        // playable files. A generic MIME that resolves to nothing stays a file.
+        return !isGenericMime
+    }
     return AVURLAsset.isPlayableExtendedMIMEType(resolvedMime)
 }
 
@@ -524,7 +528,7 @@ final class GalleryMediaTile: UIView {
                 return
             case .local(let path):
                 if kind == .video {
-                    loadLocalVideo(path)
+                    loadLocalVideo(path, attachment: attachment, thumbnailUrl: thumbnailUrl)
                     return
                 }
                 if attachment.fileUrl.isEmpty || attachment.fileUrl.hasPrefix("file://") {
@@ -564,11 +568,52 @@ final class GalleryMediaTile: UIView {
         offlinePlaceholder = placeholder
     }
 
-    private func loadLocalVideo(_ path: String) {
+    /// The SDK renames the sender's own upload to a hash with no extension, which AVFoundation will not
+    /// open (ENG-60115). The frame and duration come from a second name for the same bytes with the
+    /// attachment's extension (`OfflineMediaSource.playablePath`); when no frame comes back, the server
+    /// thumbnail or the hosted file takes over, as for a video that is not on the device.
+    private func loadLocalVideo(_ path: String, attachment: Attachment, thumbnailUrl: String?) {
         let key = "file://" + path
         currentURLString = key
         activityIndicator.startAnimating()
-        loadVideoThumbnail(key, url: URL(fileURLWithPath: path))
+        let ext = Self.videoFileExtension(of: attachment)
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let playable = OfflineMediaSource.playablePath(path, fileExtension: ext)
+            DispatchQueue.main.async {
+                guard let self, self.currentURLString == key else { return }
+                VideoThumbnailLoader.thumbnailAndDuration(for: URL(fileURLWithPath: playable)) { [weak self] image, duration in
+                    guard let self, self.currentURLString == key else { return }
+                    if let image {
+                        self.activityIndicator.stopAnimating()
+                        self.imageView.image = image
+                        self.onImageLoaded?(image)
+                        if let duration, self.overflowOverlay.isHidden {
+                            self.durationLabel.text = duration
+                            self.durationPill.isHidden = false
+                        }
+                        return
+                    }
+                    self.activityIndicator.stopAnimating()
+                    self.fallBackFromLocalVideo(attachment, thumbnailUrl: thumbnailUrl)
+                }
+            }
+        }
+    }
+
+    private static func videoFileExtension(of attachment: Attachment) -> String? {
+        let own = attachment.fileExtension.trimmingCharacters(in: CharacterSet(charactersIn: ". "))
+        if !own.isEmpty { return own }
+        return URL(string: attachment.fileUrl)?.pathExtension
+    }
+
+    private func fallBackFromLocalVideo(_ attachment: Attachment, thumbnailUrl: String?) {
+        if let thumbnailUrl, !thumbnailUrl.isEmpty {
+            currentURLString = thumbnailUrl
+            activityIndicator.startAnimating()
+            loadImage(thumbnailUrl, fallbackAttachment: attachment.fileUrl.hasPrefix("http") ? attachment : nil)
+        } else if attachment.fileUrl.hasPrefix("http") {
+            loadOriginal(attachment)
+        }
     }
 
     private func loadLocalImage(_ path: String) {

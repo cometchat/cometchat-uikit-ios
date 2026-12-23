@@ -224,7 +224,7 @@
 "GROUP_INFO" = "Group Info";
 "CONFIRM_DELETE_AND_EXIT_GROUP_ALERT" = "Are you sure you want to delete this chat and exit the group? This action cannot be undone.";
 "DELETE_AND_EXIT_QUESTION_MARK" = "Delete and Exit?";
-"TRANSFER_OWNERSHIP_ALERT" = "You need to transfer ownership of this group to another group member before leaving this ground.";
+"TRANSFER_OWNERSHIP_ALERT" = "You need to transfer ownership of this group to another group member before leaving this group.";
 "TRANSFER" = "Transfer";
 "LEAVE_GROUP_QUESTION_MARK" = "Leave this group?";
 "LEAVE_GROUP_ALERT" = "Are you sure you want to leave this group? You won't receive any more messages from this chat.";

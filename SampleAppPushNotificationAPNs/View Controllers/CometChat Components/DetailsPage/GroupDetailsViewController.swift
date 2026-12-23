@@ -222,8 +222,18 @@ class GroupDetailsViewController: UIViewController {
     
     override public func viewWillAppear(_ animated: Bool) {
         setupNavigationBar()
+        refreshGroupFromServer()
     }
-    
+
+    /// Re-reads the group so the member count shown here is the server's, not the count of the
+    /// object this screen was opened with. A failed fetch keeps what is shown.
+    private func refreshGroupFromServer() {
+        guard let guid = group?.guid else { return }
+        CometChat.getGroup(GUID: guid) { [weak self] fetched in
+            self?.updateGroupInfo(fetched)
+        } onError: { _ in }
+    }
+
     deinit {
         disconnect()
     }

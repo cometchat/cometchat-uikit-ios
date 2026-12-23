@@ -48,8 +48,9 @@ internal enum MessageRows {
 
     /// `true` when `a` belongs before `b` in a section (that is, `a` is newer).
     static func isNewer(_ a: BaseMessage, than b: BaseMessage) -> Bool {
-        let aSent = MessageIdentity.serverId(a) > 0
-        let bSent = MessageIdentity.serverId(b) > 0
+        // A locally built group-action notice has no server id but is not unsent: it orders by time among sent rows.
+        let aSent = !MessageIdentity.isUnsent(a)
+        let bSent = !MessageIdentity.isUnsent(b)
         if aSent != bSent { return !aSent }   // unsent rows sit above sent ones
         if !aSent {
             return MessageIdentity.composeTime(a) > MessageIdentity.composeTime(b)
@@ -61,7 +62,7 @@ internal enum MessageRows {
     /// The instant a message is placed by: sent time, else compose time.
     static func placementDate(_ message: BaseMessage) -> Date {
         let sent = TimeInterval(message.sentAt)
-        if MessageIdentity.serverId(message) > 0 && sent > 0 { return Date(timeIntervalSince1970: sent) }
+        if !MessageIdentity.isUnsent(message) && sent > 0 { return Date(timeIntervalSince1970: sent) }
         let compose = MessageIdentity.composeTime(message)
         return Date(timeIntervalSince1970: compose > 0 ? compose : Date().timeIntervalSince1970)
     }

@@ -26,6 +26,34 @@ protocol OngoingCallViewModelProtocol {
     func startCall()
 }
 
+/// The Calls SDK session operations `OngoingCallViewModel` depends on, so tests can
+/// drive the session lifecycle without an authenticated account.
+protocol OngoingCallSessionService {
+    func userAuthToken() -> NSString?
+    func generateToken(authToken: NSString?, sessionID: NSString?, onSuccess: @escaping (_ token: String?) -> Void, onError: @escaping (CometChatCallException?) -> Void)
+    func startSession(callToken: String, callSetting: CometChatCallsSDK.CallSettings, view: UIView, onError: @escaping (CometChatCallException?) -> Void)
+    func endSession()
+}
+
+/// The live implementation, backed by `CometChat` and `CometChatCalls`.
+struct LiveOngoingCallSessionService: OngoingCallSessionService {
+    func userAuthToken() -> NSString? {
+        CometChat.getUserAuthToken() as? NSString
+    }
+
+    func generateToken(authToken: NSString?, sessionID: NSString?, onSuccess: @escaping (_ token: String?) -> Void, onError: @escaping (CometChatCallException?) -> Void) {
+        CometChatCalls.generateToken(authToken: authToken, sessionID: sessionID, onSuccess: onSuccess, onError: onError)
+    }
+
+    func startSession(callToken: String, callSetting: CometChatCallsSDK.CallSettings, view: UIView, onError: @escaping (CometChatCallException?) -> Void) {
+        CometChatCalls.startSession(callToken: callToken, callSetting: callSetting, view: view, onSuccess: { _ in }, onError: onError)
+    }
+
+    func endSession() {
+        CometChatCalls.endSession()
+    }
+}
+
 class OngoingCallViewModel:  OngoingCallViewModelProtocol {
     
     var onUserJoined: ((CometChatSDK.User) -> Void)?
@@ -47,25 +75,25 @@ class OngoingCallViewModel:  OngoingCallViewModelProtocol {
     private var callWorkFlow: CallWorkFlow?
     private var user: User?
     var arrUser = [User]()
+    let sessionService: OngoingCallSessionService
     
-    init(callView: UIView, sessionId: String) {
+    init(callView: UIView, sessionId: String, sessionService: OngoingCallSessionService = LiveOngoingCallSessionService()) {
+        self.sessionService = sessionService
         self.callView = callView
         self.sessionId = sessionId as NSString
         callEvents.parent = self
     }
     
     func startCall() {
-        if let authToken = CometChat.getUserAuthToken() as? NSString, let sessionId = sessionId {
-            CometChatCalls.generateToken(authToken: authToken, sessionID: sessionId) {
+        if let authToken = sessionService.userAuthToken(), let sessionId = sessionId {
+            sessionService.generateToken(authToken: authToken, sessionID: sessionId, onSuccess: {
                 token in
                 if let callView = self.callView, let callSettings = self.callSettings {
-                    CometChatCalls.startSession(callToken: token ?? "", callSetting: callSettings, view: callView, onSuccess: {_ in
-                        
-                    }, onError: {error in
+                    self.sessionService.startSession(callToken: token ?? "", callSetting: callSettings, view: callView, onError: {error in
                         self.onError?(error)
                     })
                 }
-            } onError: {error in
+            }) {error in
                 self.onError?(error)
             }
         }
@@ -82,38 +110,45 @@ class OngoingCallViewModel:  OngoingCallViewModelProtocol {
 
 extension OngoingCallViewModel {
     class CallingEvents : CallsEventsDelegate {
-        weak var parent: OngoingCallViewModel! = nil
+        /// Weak, and every handler below returns when it is nil: the Calls SDK keeps each delegate in a static
+        /// map and never removes it, so the delegate of a finished call must do nothing on later calls' events.
+        weak var parent: OngoingCallViewModel? = nil
         
         func onCallEnded() {
+            guard let parent = parent else { return }
             if parent.callWorkFlow != .directCalling {
-                CometChatCalls.endSession()
+                parent.sessionService.endSession()
                 CometChat.clearActiveCall()
                 parent.onCallEnded?()
             }
         }
         
         func onCallEndButtonPressed() {
+            guard let parent = parent else { return }
             if parent.callWorkFlow != .directCalling {
                 endCall()
             } else {
-                CometChatCalls.endSession()
+                parent.sessionService.endSession()
                 parent.onCallEnded?()
             }
         }
         
         func onUserJoined(user: NSDictionary) {
+            guard let parent = parent else { return }
             if let user_ = OngoingCallViewModel.userFromDictionary(userData: user) {
                 parent.onUserJoined?(user_)
             }
         }
         
         func onUserLeft(user: NSDictionary) {
+            guard let parent = parent else { return }
             if let user_ = OngoingCallViewModel.userFromDictionary(userData: user) {
                 parent.onUserLeft?(user_)
             }
         }
         
         func onUserListChanged(userList: NSArray) {
+            guard let parent = parent else { return }
             parent.arrUser.removeAll()
             for userDict in userList {
                 if let userDict_ = userDict as? [String:Any], let user = OngoingCallViewModel.userFromDictionary(userData: userDict_ as NSDictionary) {
@@ -124,6 +159,7 @@ extension OngoingCallViewModel {
         }
         
         func onAudioModeChanged(audioModeList: NSArray) {
+            guard let parent = parent else { return }
             var arrAudio = [AudioDevice]()
             for audioDict in audioModeList {
                 if let audioDict_ = audioDict as? [String:Any], let audio = OngoingCallViewModel.audioFromDictionary(audioData: audioDict_ as NSDictionary) {
@@ -134,6 +170,7 @@ extension OngoingCallViewModel {
         }
         
         func onCallSwitchedToVideo(info: NSDictionary) {
+            guard let parent = parent else { return }
             if let intiator = info["intiator"] as? [String:Any], let responder = info["responder"] as? [String:Any], let sessionId = info["sessionId"] {
                 let data = ["intiator":intiator,"responder":responder,"sessionId":sessionId]
                 parent.onCallSwitchedToVideo?(data)
@@ -141,6 +178,7 @@ extension OngoingCallViewModel {
         }
         
         func onUserMuted(info: NSDictionary) {
+            guard let parent = parent else { return }
             if let mutedByUserDict = info["mutedBy"], let mutedUserDict = info["muted"] {
                 if let mutedByUserDict_ = mutedUserDict as? NSDictionary, let mutedByUser = OngoingCallViewModel.userFromDictionary(userData: mutedByUserDict_), let mutedUserDict_ = mutedUserDict as? NSDictionary,
                    let mutedUser = OngoingCallViewModel.userFromDictionary(userData: mutedUserDict_) {
@@ -151,6 +189,7 @@ extension OngoingCallViewModel {
         }
         
         func onRecordingToggled(info: NSDictionary) {
+            guard let parent = parent else { return }
             if let userDict = info["user"] as? NSDictionary, let recordStarted = info["recordingStarted"], let user = OngoingCallViewModel.userFromDictionary(userData: userDict) {
                     if let recordingStarted = recordStarted as? Bool, recordingStarted == true {
                         parent.onRecordingStarted?(user)
@@ -161,11 +200,12 @@ extension OngoingCallViewModel {
         }
         
         private func endCall() {
+            guard let parent = parent else { return }
             if let sessionId = parent.sessionId {
-                CometChat.endCall(sessionID: sessionId as String, onSuccess: {call in
+                CometChat.endCall(sessionID: sessionId as String, onSuccess: { [weak parent] call in
                     CometChatLogger.debug("End Call Success")
                     if let call = call {
-                        self.parent.onCallEnded?()
+                        parent?.onCallEnded?()
                         CometChatCallEvents.ccCallEnded(call: call)
                     }
                 }, onError: { error in

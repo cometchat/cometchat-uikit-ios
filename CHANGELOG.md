@@ -3,6 +3,51 @@
 All notable changes to the CometChat iOS UI Kit, generated from the
 [GitHub releases](https://github.com/cometchat/cometchat-uikit-ios/releases) (newest first).
 
+## 5.4.1 — 2026-12-23
+
+
+### New
+- None
+
+### Enhancements
+- Updated the UI Kit to Calls SDK 5.2.0. Use Calls SDK 5.1.1 or later with this release (5.2.0 recommended). The UI Kit keeps its existing call APIs, which Calls SDK 5.2.0 marks as deprecated, so you may see deprecation warnings. Calls SDK 5.1 and later also declares `CometChatIncomingCall`: if your code imports both modules, write it as `CometChatUIKitSwift.CometChatIncomingCall`.
+- Updated the long-press message menu to open in the light or dark style of the screen that opened it, so it matches the message shown in the menu even when that screen forces its own style.
+
+### Fixes
+- Fixed the long-press message menu in `CometChatMessageList` and `CometChatPinnedMessages` closing on its own right after it opened when the app set the window's `overrideUserInterfaceStyle` or customised the window's appearance, such as `window.backgroundColor`. The menu now stays open and still closes if the light or dark style really changes while it is open. Apps don't need to change anything.
+- Fixed calls after the first one closing as soon as the call screen opened, until the app was restarted. This affected group voice and video calls, Join and accepting a 1:1 call.
+- Fixed voice calls asking for camera access and showing "Permission denied for video track", and a 1:1 call not ending when the other person left.
+- Fixed ended call screens staying in memory and reacting to later calls, which could add a duplicate "call ended" message or end a later group call.
+- Fixed the call screen's timer and top buttons being drawn over the status bar.
+- Fixed a sent video showing a grey box with no preview frame, and not playing, when the local copy of the file had no file extension.
+- Fixed opening your own sent video in the media viewer stalling the screen on large videos.
+- Fixed playable FLAC files being shown as file bubbles instead of audio bubbles after sending.
+- Fixed text typed right after a mention at the start of a message, such as @all, taking the mention's colour instead of the bubble's.
+- Fixed a deleted group staying in the Groups search results until the search was run again.
+- Fixed the Ownership Transfer message saying "leaving this ground" instead of "leaving this group".
+- Fixed the sample apps' one-on-one chat losing stickers, collaborative documents and call entries after the chat was reopened.
+## v6.0.0-beta.1 — 2026-12-02
+
+### New
+- Introduced the iOS UI Kit v6 as a single Swift package for iOS 18 and later, distributed through Swift Package Manager and built for Swift 6.
+- Added two native toolkits over one shared core: `CometChatSwiftUI` for SwiftUI apps and `CometChatUIKit` for UIKit apps. `CometChatUI` provides the presentational SwiftUI views for apps that supply their own data, and `CometChatCore` holds the shared state and logic.
+- Added `CometChatSession` for set-up and authentication, with `initialize(appID:region:)`, `login(uid:authKey:)`, `login(authToken:)` and `logout()`.
+- Added the chat components in both toolkits: Conversations, Users, Groups, Group Members, Message Header, Message List, Message Composer, Thread Header and Search.
+- Added the message components in both toolkits: Pinned Messages, Saved Messages, Reaction List, Message Information, Create Poll, Flag Message, Emoji Keyboard, Sticker Keyboard and the Image Viewer.
+- Added the calling components in both toolkits: Call Buttons, Call Logs, Call Log Details, Outgoing Call and Ongoing Call.
+- Added the Notification Feed component in both toolkits.
+- Added AI features: conversation starters, smart replies, conversation summary, AI assistant chats and `CometChatAIAssistantChatHistory`.
+- Added theming and customisation through theme tokens, per-component styles, view slots and menu options. The UIKit toolkit also supports subclassing through `open` override points and the fluent `set(...)` API.
+- Added Liquid Glass on supported system chrome, with a fallback appearance where it is unavailable.
+- Added localisation in 19 locales.
+- Added the Sample, Push Sample and AI Sample apps, each in SwiftUI and UIKit, with a split layout on iPad.
+
+### Enhancements
+- None
+
+### Fixes
+- None
+
 ## 5.4.0 — 2026-12-01
 
 
@@ -29,6 +74,7 @@ All notable changes to the CometChat iOS UI Kit, generated from the
 - Fixed a just-sent voice note not playing on a device, with its timer stuck at 00:00, when offline support was enabled.
 - Fixed the "Not sent yet" and "Not sent. Tap to retry" captions not appearing, or being cut off, under messages that hadn't been sent yet.
 - Fixed the Retry/Delete long-press menu of an unsent message running off the screen edge in right-to-left layouts.
+
 ## 5.3.0 — 2026-11-23
 
 

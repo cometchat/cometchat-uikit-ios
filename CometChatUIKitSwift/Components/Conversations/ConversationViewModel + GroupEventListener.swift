@@ -49,6 +49,13 @@ extension ConversationsViewModel: CometChatGroupEventListener {
         }
     }
     
+    func ccGroupMemberUnbanned(action: ActionMessage, unbannedUser: User, unbannedBy: User, unbannedFrom: Group) {
+        if checkForConversationUpdate(action: action) {
+            cueNewMessage(action)
+            update(lastMessage: action, updateCount: false)
+        }
+    }
+
     func ccGroupMemberScopeChanged(action: ActionMessage, updatedUser: User, scopeChangedTo: String, scopeChangedFrom: String, group: Group) {
         if checkForConversationUpdate(action: action) {
             update(lastMessage: action, updateCount: false)

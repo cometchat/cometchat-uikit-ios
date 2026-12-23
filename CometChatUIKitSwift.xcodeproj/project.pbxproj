@@ -1811,7 +1811,7 @@
 			repositoryURL = "https://github.com/cometchat/calls-sdk-ios.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 5.0.1;
+				minimumVersion = 5.2.0;
 			};
 		};
 		5E03AD328DADDD5367C198BF /* XCRemoteSwiftPackageReference "chat-sdk-ios" */ = {

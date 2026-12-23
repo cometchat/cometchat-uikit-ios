@@ -12,29 +12,37 @@ extension MessageHeaderViewModel: CometChatGroupEventListener {
     
     public func ccGroupMemberJoined(joinedUser: User, joinedGroup: Group) {
         if joinedGroup.guid == self.group?.guid {
+            self.group = joinedGroup
             updateGroupCount?(joinedGroup)
             onUpdate?()
+            refreshGroup()
         }
     }
     
     public func ccGroupMemberBanned(action: ActionMessage, bannedUser: User, bannedBy: User, bannedFrom: Group) {
         if bannedFrom.guid == self.group?.guid {
+            self.group = bannedFrom
             updateGroupCount?(bannedFrom)
             onUpdate?()
+            refreshGroup()
         }
     }
     
     public func ccGroupMemberAdded(messages: [ActionMessage], usersAdded: [User], groupAddedIn: Group, addedBy: User) {
         if groupAddedIn.guid == self.group?.guid {
+            self.group = groupAddedIn
             updateGroupCount?(groupAddedIn)
             onUpdate?()
+            refreshGroup()
         }
     }
     
     public func ccGroupMemberKicked(action: ActionMessage, kickedUser: User, kickedBy: User, kickedFrom: Group) {
         if kickedFrom.guid == self.group?.guid {
+            self.group = kickedFrom
             updateGroupCount?(kickedFrom)
             onUpdate?()
+            refreshGroup()
         }
     }
     
@@ -57,6 +65,7 @@ extension  MessageHeaderViewModel: CometChatGroupDelegate {
             self.group = joinedGroup
             updateGroupCount?(joinedGroup)
             onUpdate?()
+            refreshGroup()
         }
         
     }
@@ -68,6 +77,7 @@ extension  MessageHeaderViewModel: CometChatGroupDelegate {
             self.group = leftGroup
             updateGroupCount?(leftGroup)
             onUpdate?()
+            refreshGroup()
         }
     }
     
@@ -80,6 +90,7 @@ extension  MessageHeaderViewModel: CometChatGroupDelegate {
             self.group = kickedFrom
             updateGroupCount?(kickedFrom)
             onUpdate?()
+            refreshGroup()
         }
     }
     
@@ -89,6 +100,7 @@ extension  MessageHeaderViewModel: CometChatGroupDelegate {
             self.group = bannedFrom
             updateGroupCount?(bannedFrom)
             onUpdate?()
+            refreshGroup()
         }
         CometChatLogger.debug("MessageHeaderViewModel - SDK - onGroupMemberBanned")
     }
@@ -99,6 +111,7 @@ extension  MessageHeaderViewModel: CometChatGroupDelegate {
             self.group = unbannedFrom
             updateGroupCount?(unbannedFrom)
             onUpdate?()
+            refreshGroup()
         }
         CometChatLogger.debug("MessageHeaderViewModel - SDK - onGroupMemberUnbanned")
     }
@@ -122,6 +135,7 @@ extension  MessageHeaderViewModel: CometChatGroupDelegate {
             self.group = addedTo
             updateGroupCount?(addedTo)
             onUpdate?()
+            refreshGroup()
         }
     }
     

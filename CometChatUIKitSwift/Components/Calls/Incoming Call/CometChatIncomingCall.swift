@@ -153,25 +153,25 @@ public class CometChatIncomingCall: UIViewController {
             }
         }
         
-        viewModel.onCallRejected = { call in
+        viewModel.onCallRejected = { [weak self] call in
             CometChatSoundManager().pause()
             DispatchQueue.main.async {
-                self.dismiss(animated: true)
+                self?.dismiss(animated: true)
             }
         }
         
-        viewModel.onError = { error in
+        viewModel.onError = { [weak self] error in
             CometChatSoundManager().pause()
             DispatchQueue.main.async {
-                self.onError?(error)
-                self.dismiss(animated: true)
+                self?.onError?(error)
+                self?.dismiss(animated: true)
             }
         }
         
-        viewModel.dismissIncomingCallView = { _ in
+        viewModel.dismissIncomingCallView = { [weak self] _ in
             CometChatSoundManager().pause()
             DispatchQueue.main.async {
-                self.dismiss(animated: true)
+                self?.dismiss(animated: true)
             }
         }
         

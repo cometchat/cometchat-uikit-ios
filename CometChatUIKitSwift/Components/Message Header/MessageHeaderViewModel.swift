@@ -69,6 +69,40 @@ public class MessageHeaderViewModel: NSObject, MessageHeaderViewModelProtocol {
     
     public func set(group: Group) {
         self.group = group
+        refreshGroup()
+    }
+
+    private var isRefreshingGroup = false
+    private var needsAnotherRefresh = false
+
+    /// Re-reads the group from the server and draws the member count from the result, so the
+    /// header never keeps a count taken from a stale or partial `Group`. Requests that overlap
+    /// are coalesced into one more fetch; a reply for another group is dropped and a failed
+    /// fetch is silent (the group already held stays).
+    func refreshGroup() {
+        // SDK group events can arrive off the main thread; the in-flight flags live on main.
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { [weak self] in self?.refreshGroup() }
+            return
+        }
+        guard let guid = group?.guid else { return }
+        if isRefreshingGroup {
+            needsAnotherRefresh = true
+            return
+        }
+        isRefreshingGroup = true
+        service.fetchGroup(guid: guid) { [weak self] fetched in
+            guard let self = self else { return }
+            self.isRefreshingGroup = false
+            if let fetched = fetched, fetched.guid == self.group?.guid {
+                self.group = fetched
+                self.updateGroupCount?(fetched)
+            }
+            if self.needsAnotherRefresh {
+                self.needsAnotherRefresh = false
+                self.refreshGroup()
+            }
+        }
     }
 
     public func connect() {

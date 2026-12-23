@@ -43,7 +43,7 @@ https://github.com/cometchat/cometchat-uikit-ios.git
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/cometchat/cometchat-uikit-ios.git", from: "5.4.0")
+    .package(url: "https://github.com/cometchat/cometchat-uikit-ios.git", from: "5.4.1")
 ],
 targets: [
     .target(
@@ -85,11 +85,6 @@ npx @cometchat/skills add
 The skills are installed for Claude Code by default; pass `--ide <agent>` (for example, `--ide cursor`) to install them for a different agent. Then open your project in your agent and prompt it with *"add chat to my app"*, or run `/cometchat`.
 
 To learn more, visit [CometChat Agent Skills](https://www.cometchat.com/docs/agent-skills).
-
-## Contributing
-
-Bug reports and small fixes are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Instructions for AI coding
-agents working on this repository are in [AGENTS.md](AGENTS.md).
 
 ## Help and Support
 For issues running the project or integrating with our UI Kits, consult our [documentation](https://www.cometchat.com/docs/ui-kit/ios/overview) or create a [support ticket](https://help.cometchat.com/hc/en-us) or seek real-time support via the [CometChat Dashboard](https://app.cometchat.com/).

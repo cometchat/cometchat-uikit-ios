@@ -55,6 +55,13 @@ class MessagePopupViewController: UIViewController {
     /// view, which is not in a window yet. nil: read the popup's view.
     var sourceIsRightToLeft: Bool?
 
+    /// The popup is presented over the full screen, so it takes the window's appearance, not the
+    /// presenter's. Pins it to the light or dark style of the component that opened it, so it
+    /// matches the bubble snapshot it shows. Call before `buildUI()`.
+    func kitInheritAppearance(from source: UITraitEnvironment) {
+        overrideUserInterfaceStyle = source.traitCollection.userInterfaceStyle
+    }
+
     /// Whether the bubble sits on the right of the screen. `messageAlignment` is
     /// start/end (`.left` for a received bubble, `.right` for a sent one) and the bubble
     /// mirrors in right-to-left, so the menu, the reaction row and the emoji keyboard must
@@ -293,11 +300,6 @@ class MessagePopupViewController: UIViewController {
         view.addSubview(blurBackgroundView)
     }
     
-    override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
-        handleThemeModeChange()
-    }
-
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
         notifyDismissal()
@@ -305,30 +307,13 @@ class MessagePopupViewController: UIViewController {
 
     /// Idempotent: the option path notifies early so the host's state is clear before
     /// an action reloads the table, and `viewDidDisappear` is the backstop for every
-    /// other path (tap-outside, trait change, programmatic dismiss).
+    /// other path (tap-outside, appearance change, programmatic dismiss).
     func notifyDismissal() {
         guard !didNotifyDismissal else { return }
         didNotifyDismissal = true
         onDismissed?()
     }
-    
-    open func handleThemeModeChange() {
-        if #available(iOS 17.0, *) {
-            registerForTraitChanges([UITraitUserInterfaceStyle.self], handler: { (self: Self, previousTraitCollection: UITraitCollection) in
-                self.dismiss(animated: true)
-            })
-        }
-    }
-    
-    open override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
 
-        // Check if the user interface style has changed
-        if self.traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {
-            self.dismiss(animated: true)
-        }
-    }
-    
 }
 
 

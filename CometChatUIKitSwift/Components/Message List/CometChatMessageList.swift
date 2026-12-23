@@ -390,6 +390,7 @@ open class CometChatMessageList: UIView {
     }()
     var contextMenuCell: CometChatMessageBubble?
     var contextMenuMessage: BaseMessage?
+    weak var contextMenuPopup: MessagePopupViewController?
     
     private let deltaThreshold: CGFloat = 2
     
@@ -1502,6 +1503,7 @@ open class CometChatMessageList: UIView {
     open func handleThemeModeChange() {
         if #available(iOS 17.0, *) {
             registerForTraitChanges([UITraitUserInterfaceStyle.self], handler: { (self: Self, previousTraitCollection: UITraitCollection) in
+                self.dismissContextMenuIfAppearanceChanged()
                 self.setupStyle()
                 self.tableView.reloadData()
             })
@@ -1510,6 +1512,7 @@ open class CometChatMessageList: UIView {
     
     open override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
+        dismissContextMenuIfAppearanceChanged()
 
         // Check if the user interface style has changed
         if self.traitCollection.hasDifferentColorAppearance(comparedTo: previousTraitCollection) {

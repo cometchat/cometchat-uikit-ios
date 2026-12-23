@@ -89,6 +89,7 @@ extension CometChatMessageList: UIGestureRecognizerDelegate, UIViewControllerTra
         // buildUI() below runs before the popup is in a window, so give it the direction the
         // bubble really lays out in (the app's, when the kit direction is on Auto).
         popupView.sourceIsRightToLeft = cell.bubbleStackView.isRtl
+        popupView.kitInheritAppearance(from: self)
 
         // Falls back to the responder chain so an omitted set(controller:) degrades instead
         // of trapping: buildUI() below reads bubbleCoordinates, which only bubbleFrame's
@@ -164,6 +165,7 @@ extension CometChatMessageList: UIGestureRecognizerDelegate, UIViewControllerTra
         popupView.onDismissed = { [weak self] in
             self?.resetContextMenuState()
         }
+        contextMenuPopup = popupView
         host.present(popupView, animated: true)
 
     }
@@ -177,7 +179,17 @@ extension CometChatMessageList: UIGestureRecognizerDelegate, UIViewControllerTra
         contextMenuCell?.bubbleStackView.alpha = 1
         contextMenuCell = nil
         contextMenuMessage = nil
+        contextMenuPopup = nil
         isContextMenuActive = false
+    }
+
+    /// Closes the open message menu when this list's light or dark style is no longer the one
+    /// the menu opened in. The menu shows a static snapshot of the bubble, which cannot restyle.
+    func dismissContextMenuIfAppearanceChanged() {
+        guard let popup = contextMenuPopup,
+              popup.overrideUserInterfaceStyle != traitCollection.userInterfaceStyle else { return }
+        contextMenuPopup = nil
+        popup.dismiss(animated: true)
     }
     
     func addHapticFeedback() {

@@ -121,21 +121,44 @@ typealias ElementTuple = (range: NSRange, element: HyperlinkElement, type: Hyper
         updateTextStorage()
     }
     
+    /// The colour and font the label was given, used for runs that carry none of their own.
+    private var baseTextColor: UIColor?
+    private var baseFont: UIFont?
+    private var isAssigningAttributedText = false
+    
     // MARK: - override UILabel properties
     override public var text: String? {
         didSet { updateTextStorage() }
     }
     
     override public var attributedText: NSAttributedString? {
-        didSet { updateTextStorage() }
+        // UIKit copies the style of the first character into `font` and `textColor` when
+        // `attributedText` is assigned. Those copies are not the label's own style: keep
+        // the style set before the assignment so uncoloured runs do not take the colour of
+        // a mention (or link) at index 0.
+        willSet {
+            if baseTextColor == nil { baseTextColor = textColor }
+            if baseFont == nil { baseFont = font }
+            isAssigningAttributedText = true
+        }
+        didSet {
+            isAssigningAttributedText = false
+            updateTextStorage()
+        }
     }
     
     override public var font: UIFont! {
-        didSet { updateTextStorage(parseText: false) }
+        didSet {
+            if !isAssigningAttributedText { baseFont = font }
+            updateTextStorage(parseText: false)
+        }
     }
     
     override public var textColor: UIColor! {
-        didSet { updateTextStorage(parseText: false) }
+        didSet {
+            if !isAssigningAttributedText { baseTextColor = textColor }
+            updateTextStorage(parseText: false)
+        }
     }
     
     override public var textAlignment: NSTextAlignment {
@@ -389,10 +412,10 @@ typealias ElementTuple = (range: NSRange, element: HyperlinkElement, type: Hyper
         // Only set font and color if not already set in the attributed string
         // This preserves rich text formatting (bold, italic, etc.)
         if attributes[NSAttributedString.Key.font] == nil {
-            attributes[NSAttributedString.Key.font] = font!
+            attributes[NSAttributedString.Key.font] = baseFont ?? font!
         }
         if attributes[NSAttributedString.Key.foregroundColor] == nil {
-            attributes[NSAttributedString.Key.foregroundColor] = textColor
+            attributes[NSAttributedString.Key.foregroundColor] = baseTextColor ?? textColor
         }
         
         // Don't overwrite existing attributes - only add paragraph style if needed
@@ -412,11 +435,11 @@ typealias ElementTuple = (range: NSRange, element: HyperlinkElement, type: Hyper
         mutAttrString.enumerateAttributes(in: NSRange(location: 0, length: mutAttrString.length), options: []) { existingAttrs, subRange, _ in
             // If this range doesn't have a font, apply the default
             if existingAttrs[NSAttributedString.Key.font] == nil {
-                mutAttrString.addAttribute(.font, value: font!, range: subRange)
+                mutAttrString.addAttribute(.font, value: baseFont ?? font!, range: subRange)
             }
             // If this range doesn't have a foreground color, apply the default
             if existingAttrs[NSAttributedString.Key.foregroundColor] == nil {
-                mutAttrString.addAttribute(.foregroundColor, value: textColor!, range: subRange)
+                mutAttrString.addAttribute(.foregroundColor, value: baseTextColor ?? textColor!, range: subRange)
             }
             // Always apply paragraph style
             mutAttrString.addAttribute(.paragraphStyle, value: paragraphStyle, range: subRange)

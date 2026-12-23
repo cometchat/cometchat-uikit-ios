@@ -151,13 +151,20 @@ class MessagesVC: UIViewController {
         let messageListView = CometChatMessageList(frame: .null)
         messageListView.translatesAutoresizingMaskIntoConstraints = false
         if let user = user {
+            // Types and categories come from the kit's data source, so extension messages
+            // (stickers, collaborative documents/whiteboards, polls, call entries) survive a reopen.
+            // The app's own extras are appended; "product" is the type the developer uses for card messages.
+            let appTypes: [String] = [MessageTypeConstants.text, MessageTypeConstants.image, MessageTypeConstants.video, MessageTypeConstants.audio, MessageTypeConstants.file, MessageTypeConstants.groupMember, MessageTypeConstants.form, MessageTypeConstants.card, MessageTypeConstants.scheduler, MessageTypeConstants.assistant, "product"]
+            // interactive must be listed too — without its category the fetch silently drops form/scheduler.
+            let appCategories: [String] = [MessageCategoryConstants.message, MessageCategoryConstants.action, MessageCategoryConstants.custom, MessageCategoryConstants.interactive, MessageCategoryConstants.agentic, MessageCategoryConstants.card]
+            let dataSource = CometChatUIKit.getDataSource()
+            let types = Array(NSOrderedSet(array: (dataSource.getAllMessageTypes() ?? []) + appTypes)) as? [String] ?? appTypes
+            let categories = Array(NSOrderedSet(array: (dataSource.getAllMessageCategories() ?? []) + appCategories)) as? [String] ?? appCategories
             let builder = MessagesRequest.MessageRequestBuilder()
                 .set(uid: user.uid ?? "")
                 .hideReplies(hide: true)
-                .set(types: [MessageTypeConstants.text, MessageTypeConstants.image, MessageTypeConstants.video, MessageTypeConstants.audio, MessageTypeConstants.file, MessageTypeConstants.groupMember, MessageTypeConstants.form, MessageTypeConstants.scheduler])
-                // interactive + card must be listed here too — the types list above already names
-                // form/scheduler, but without their categories the fetch silently drops them.
-                .set(categories: [MessageCategoryConstants.message, MessageCategoryConstants.action, MessageCategoryConstants.custom, MessageCategoryConstants.interactive, MessageCategoryConstants.card])
+                .set(types: types)
+                .set(categories: categories)
             messageListView.set(user: user, parentMessage: parentMessage, withParent: self.withParent)
             messageListView.set(messagesRequestBuilder: builder)
         }

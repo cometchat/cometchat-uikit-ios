@@ -400,6 +400,10 @@ final class MediaPageViewController: UIViewController {
     private var imageRequest: Cancellable?
     private var videoPlayerView: VideoPlayerView?
     private var pendingMuted: Bool?
+    /// Resolves the file the player opens; a seam so a test can hold the background work back.
+    var playablePathResolver: (String, String?) -> String = { OfflineMediaSource.playablePath($0, fileExtension: $1) }
+    /// The player's mute state, nil until the player exists (read by tests).
+    var videoIsMuted: Bool? { videoPlayerView?.isMuted }
 
     private lazy var scrollView: UIScrollView = {
         let scrollView = UIScrollView()
@@ -647,9 +651,26 @@ final class MediaPageViewController: UIViewController {
     }
 
     private func setupVideo() {
-        let local: URL?
-        if case .local(let path)? = offlineSource { local = URL(fileURLWithPath: path) } else { local = nil }
-        guard let url = local ?? URL(string: attachment.fileUrl) else { return }
+        guard case .local(let path)? = offlineSource else {
+            if let url = URL(string: attachment.fileUrl) { startPlayer(url) }
+            return
+        }
+        // The sender's own copy has no extension, which the player will not open (ENG-60115).
+        // `playablePath` can copy or compare the whole file, so it runs off the main thread; the
+        // player is built on main only if this page is still alive (`attachment` is a `let`, so a reused
+        // page cannot change media) and has not built one already.
+        let ext = attachment.fileExtension.isEmpty ? URL(string: attachment.fileUrl)?.pathExtension : attachment.fileExtension
+        let resolve = playablePathResolver
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let playable = URL(fileURLWithPath: resolve(path, ext))
+            DispatchQueue.main.async {
+                guard let self, self.videoPlayerView == nil else { return }
+                self.startPlayer(playable)
+            }
+        }
+    }
+
+    private func startPlayer(_ url: URL) {
         videoSourceURL = url
         // A plain AVPlayerLayer-backed view with minimal controls (center play/pause +
         // bottom scrubber). No AirPlay / PiP / route buttons — the viewer's top bar owns
@@ -664,6 +685,8 @@ final class MediaPageViewController: UIViewController {
             videoView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
         videoPlayerView = videoView
+        // A mute tapped before the player existed (the file work is async) still applies.
+        if let muted = pendingMuted { videoView.setMuted(muted) }
     }
 
     /// Applies the viewer's mute state to this page's video (no-op for images).
@@ -745,6 +768,7 @@ final class VideoPlayerView: UIView {
     deinit { stop() }
 
     func setMuted(_ muted: Bool) { player.isMuted = muted }
+    var isMuted: Bool { player.isMuted }
 
     func pause() {
         player.pause()
