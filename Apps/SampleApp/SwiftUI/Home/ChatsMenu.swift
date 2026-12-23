@@ -1,6 +1,5 @@
 import SwiftUI
 import AppSupport
-import CometChatUI
 import CometChatSwiftUI
 
 /// The screens the Chats bar's account menu pushes onto the Chats tab's stack.
@@ -16,15 +15,19 @@ enum ChatsMenuRoute: Hashable, Identifiable {
 struct AccountMenu: View {
     let flow: AppFlow
     let open: (ChatsMenuRoute) -> Void
+    /// The Language & Direction sheet: the menu's own, as the menu closes when an entry is picked.
+    @State private var showsPreferences = false
 
     var body: some View {
         Menu {
             Section(AppFlow.appVersion) {
-                Button("Create conversation", systemImage: "plus.bubble") { open(.newChat) }
-                Button("Saved Messages", systemImage: "bookmark") { open(.savedMessages) }
+                Button(AppStrings.createConversation, systemImage: "plus.bubble") { open(.newChat) }
+                Button(AppStrings.savedMessages, systemImage: "bookmark") { open(.savedMessages) }
+                // The app language and the Kit direction, after sign-in too.
+                AppPreferencesMenuItem(isPresented: $showsPreferences)
                 // v5's entry has an empty handler: the name is shown, not acted on.
                 Button(flow.signedInName, systemImage: "person.circle") {}
-                Button("Logout", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
+                Button(AppStrings.logout, systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
                     Task { await flow.signOut() }
                 }
             }
@@ -38,6 +41,7 @@ struct AccountMenu: View {
                 // Kit's image source, as the connected components do.
                 .cometChatImageSource(CometChatSharedImageSource())
         }
+        .sheet(isPresented: $showsPreferences) { AppPreferencesScreen(preferences: flow.preferences) }
         .accessibilityLabel(flow.signedInName)
     }
 }

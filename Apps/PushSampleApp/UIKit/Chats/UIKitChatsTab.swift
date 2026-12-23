@@ -8,7 +8,7 @@ extension UIKitHomeScreens {
     /// account button carries v5's avatar menu.
     static func conversations(flow: AppFlow) -> CometChatConversations {
         let conversations = CometChatConversations()
-        conversations.title = "Chats"
+        conversations.title = AppStrings.chats
         conversations
             .set(onItemClick: { [weak conversations] conversation, _ in
                 conversations?.navigationController?

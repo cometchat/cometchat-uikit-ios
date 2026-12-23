@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 
 // The apps' bottom sheet: a half-height sheet that drags to full height on iPhone, and a form
-// sheet on iPad — how the AI assistant chat history opens over an agent chat (Ashfaq's ruling;
-// the history's plan D2). One definition per toolkit, so every app presents it the same way.
+// sheet on iPad — how the AI assistant chat history opens over an agent chat.
+// One definition per toolkit, so every app presents it the same way.
 
 extension View {
     /// Presents `content` as the apps' bottom sheet while `isPresented` is true: medium and large

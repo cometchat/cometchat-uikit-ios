@@ -1,4 +1,5 @@
 import UIKit
+import AppSupport
 import CometChatSDK
 import CometChatUIKit
 import CometChatCore
@@ -257,7 +258,7 @@ final class UserDetailsViewController: UIViewController {
     /// v5's system alert with the Kotlin master app's words (`strings.xml:100-116`).
     private func confirm(_ what: UserDetailsText.Confirmation) {
         let alert = UIAlertController(title: what.title, message: what.message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: AppStrings.cancel, style: .cancel))
         alert.addAction(UIAlertAction(title: what.confirm, style: .destructive) { [weak self] _ in self?.act(what) })
         present(alert, animated: true)
     }

@@ -4,7 +4,7 @@ import SwiftUI
 import CometChatCore
 @testable import AppSupport
 
-// The iPad split's pieces (WS-13 step 2): the welcome screen's strings and colours, the UIKit
+// The iPad split's pieces: the welcome screen's strings and colours, the UIKit
 // host's v5 behaviour, the SwiftUI host's collapsed column. Regular and compact are the split's own
 // trait collection, overridden — the same classic split decides by it on any device, so the
 // iPhone SE that CI pins runs them honestly. The one case that needs an iPad's own width is
@@ -199,7 +199,7 @@ struct SplitTests {
         typealias Split = AppSplitView<Int, EmptyView, EmptyView>
         // Collapsed: back from the detail's root returns to the home.
         #expect(Split.leavesDetail(.sidebar, sizeClass: .compact))
-        // Beside the sidebar: the write a pop in the detail column's stack makes (ENG-57546).
+        // Beside the sidebar: the write a pop in the detail column's stack makes.
         #expect(!Split.leavesDetail(.sidebar, sizeClass: .regular))
         #expect(!Split.leavesDetail(.sidebar, sizeClass: nil))
         #expect(!Split.leavesDetail(.detail, sizeClass: .compact))
@@ -265,7 +265,7 @@ struct SplitTests {
     }
 }
 
-// The system's edge-swipe back where a screen hides the navigation bar (ENG-40950): it starts only
+// The system's edge-swipe back where a screen hides the navigation bar: it starts only
 // with a screen to go back to and never while the stack moves, so a swipe at the root or during a
 // push cannot freeze it.
 @MainActor

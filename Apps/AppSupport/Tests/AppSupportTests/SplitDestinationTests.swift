@@ -3,7 +3,7 @@ import UIKit
 import SwiftUI
 @testable import AppSupport
 
-// A sidebar destination pushed on its own stack — every iPhone (ENG-57548). A new item while one is
+// A sidebar destination pushed on its own stack — every iPhone. A new item while one is
 // pushed — the Kit's `openChat` from an open chat — gets a screen of its own, as the split's detail
 // column gets one per selection: the pushed screen's state is never the previous item's.
 

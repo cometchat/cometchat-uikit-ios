@@ -1,6 +1,5 @@
 import SwiftUI
 import AppSupport
-import CometChatUI
 import CometChatSwiftUI
 import CometChatSDK
 
@@ -17,11 +16,11 @@ struct AgentsScreen: View {
     var body: some View {
         NavigationStack {
             CometChatSwiftUI.CometChatUsers(
-                usersRequestBuilder: agents,
+                userRequestBuilder: agents,
                 searchRequestBuilder: agents,
                 // This screen owns the stack: a stack inside a stack drops pushes.
                 embedsNavigationStack: false,
-                title: "AI Agents",
+                title: AppStrings.aiAgents,
                 onItemClick: { chat = AIChatTarget(agent: $0) },
                 onError: { print("ai agents error:", $0.message) })
             .toolbar {
@@ -45,11 +44,15 @@ struct AIChatTarget: Hashable, Identifiable {
 /// image loads.
 struct AccountMenu: View {
     let flow: AppFlow
+    /// The Language & Direction sheet: the menu's own, as the menu closes when an entry is picked.
+    @State private var showsPreferences = false
 
     var body: some View {
         Menu {
             Button(flow.signedInName, systemImage: "person.circle") {}
-            Button("Logout", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
+            // The app language and the Kit direction, after sign-in too.
+            AppPreferencesMenuItem(isPresented: $showsPreferences)
+            Button(AppStrings.logout, systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
                 Task { await flow.signOut() }
             }
             Button(AccountInfo.versionLabel) {}.disabled(true)
@@ -61,6 +64,7 @@ struct AccountMenu: View {
                 // components bring the Kit's shared one, and this one is the app's own.
                 .cometChatImageSource(CometChatSharedImageSource())
         }
+        .sheet(isPresented: $showsPreferences) { AppPreferencesScreen(preferences: flow.preferences) }
         .accessibilityLabel(flow.signedInName)
     }
 }

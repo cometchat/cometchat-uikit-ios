@@ -84,10 +84,10 @@ enum HomeTab: Hashable {
 
     var title: String {
         switch self {
-        case .chats: "Chats"
-        case .calls: "Calls"
-        case .users: "Users"
-        case .groups: "Groups"
+        case .chats: AppStrings.chats
+        case .calls: AppStrings.calls
+        case .users: AppStrings.users
+        case .groups: AppStrings.groups
         }
     }
 
@@ -102,7 +102,7 @@ enum HomeTab: Hashable {
 }
 
 /// The Calls tab, as v5's sample app has it: the call log, and a row opens its details. The
-/// call-back button rings by itself (plan D6); the app's root presenter (SampleApp.swift) shows the call.
+/// call-back button rings by itself; the app's root presenter (SampleApp.swift) shows the call.
 struct HomeSwiftUICalls: View {
     @State private var opened: OpenedCallLog?
 

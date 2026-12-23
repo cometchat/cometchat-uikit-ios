@@ -57,7 +57,7 @@ public struct AppSplitView<Item: Hashable, Sidebar: View, Detail: View>: View {
     /// Whether the split moving its compact column to `column` means the detail was left — back
     /// from the detail's root while collapsed. Only then: beside the sidebar the split writes
     /// `.sidebar` too, whenever the detail column's own stack pops (a thread, details pushed over
-    /// the chat), and emptying the column there dropped the screen underneath (ENG-57546).
+    /// the chat), and emptying the column there dropped the screen underneath.
     static func leavesDetail(_ column: NavigationSplitViewColumn, sizeClass: UserInterfaceSizeClass?) -> Bool {
         column == .sidebar && sizeClass == .compact
     }

@@ -114,7 +114,7 @@ final class AIChatViewController: UIViewController {
     /// lies over it; it has no items, so every touch reaches the header.
     ///
     /// iOS 26 and later only. Before iOS 26 the bar takes the touches across its whole frame, items
-    /// or not, so lying over the header it swallowed the back button's tap (ENG-58553). There the
+    /// or not, so lying over the header it swallowed the back button's tap. There the
     /// safe area keeps the bar's height: the header starts below the bar, which
     /// ``clearNavigationBar()`` paints in the header's colour.
     override func viewWillLayoutSubviews() {
@@ -147,12 +147,11 @@ final class AIChatViewController: UIViewController {
 
     /// The header is the bar. The navigation bar stays, empty and clear: a hidden bar comes back
     /// when the pop starts and is drawn across both screens, so the list's search field showed over
-    /// the chat during the swipe back (ENG-58003). A bar that stays cross-fades to the list's with
+    /// the chat during the swipe back. A bar that stays cross-fades to the list's with
     /// the transition.
     ///
     /// Before iOS 26 the header starts below the bar (``viewWillLayoutSubviews()``), so the bar is
-    /// the band above it: opaque, in the header's own background, with no hairline between the two
-    /// (ENG-58553).
+    /// the band above it: opaque, in the header's own background, with no hairline between the two.
     private func clearNavigationBar() {
         let appearance = UINavigationBarAppearance()
         if #available(iOS 26.0, *) {
@@ -173,7 +172,7 @@ final class AIChatViewController: UIViewController {
 
     /// Makes a bar the list's scroll edge element on `edge`: the table's edge effect reaches under
     /// the bar, over its full height, so the rows fade behind the header and the composer. Without
-    /// it the effect stopped at the bars' edge and the rows stayed crisp under them (ENG-57779).
+    /// it the effect stopped at the bars' edge and the rows stayed crisp under them.
     /// The inset feed above stays: it keeps the first and last rows clear of the bars.
     @available(iOS 26.0, *)
     private func listEdgeElement(_ edge: UIRectEdge) -> UIScrollEdgeElementContainerInteraction {

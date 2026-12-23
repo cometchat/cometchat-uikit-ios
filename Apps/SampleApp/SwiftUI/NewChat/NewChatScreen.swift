@@ -14,13 +14,13 @@ import CometChatSDK
 /// scroll beneath all three into the bar's soft edge, and the title stays sharp. The screen
 /// lays out no view under the bar and paints no background of its own. It used to stack a
 /// segmented control above the list on an opaque background: a solid strip between the glass
-/// bar and the rows, which never scrolled under it (ENG-57993).
+/// bar and the rows, which never scrolled under it.
 struct NewChatScreen: View {
     let onSelect: (ChatTarget) -> Void
 
     /// The selected segment: an index into ``segments``.
     @State private var page = 0
-    private static let segments = ["Users", "Groups"]
+    private static var segments: [String] { [AppStrings.users, AppStrings.groups] }
     /// Android's `GroupsRequestBuilder().setLimit(30).joinedOnly(true)`. Held, so the list keeps
     /// one request across renders.
     @State private var joinedGroups = GroupsRequest.GroupsRequestBuilder(limit: 30).set(joinedOnly: true)
@@ -30,7 +30,7 @@ struct NewChatScreen: View {
             // On whichever list is shown, so the bar keeps the segments, and the selected
             // one, across the switch.
             .cometChatSearchScopes(Self.segments, selection: $page)
-            .navigationTitle("New Chat")
+            .navigationTitle(AppStrings.newChat)
             .toolbar(.hidden, for: .tabBar)
     }
 
@@ -39,11 +39,11 @@ struct NewChatScreen: View {
     /// with it the way back.
     @ViewBuilder private var list: some View {
         if page == 0 {
-            CometChatUsers(embedsNavigationStack: false, title: "New Chat",
+            CometChatUsers(embedsNavigationStack: false, title: AppStrings.newChat,
                            onItemClick: { onSelect(ChatTarget(user: $0)) },
                            onError: { print("new chat users error:", $0.message) })
         } else {
-            CometChatGroups(groupsRequestBuilder: joinedGroups, title: "New Chat",
+            CometChatGroups(groupsRequestBuilder: joinedGroups, title: AppStrings.newChat,
                             embedsNavigationStack: false,
                             onItemClick: { onSelect(ChatTarget(group: $0)) },
                             onError: { print("new chat groups error:", $0.message) })

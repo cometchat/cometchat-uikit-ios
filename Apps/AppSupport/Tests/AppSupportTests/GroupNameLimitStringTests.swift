@@ -30,4 +30,37 @@ struct GroupNameLimitStringTests {
             #expect(!filled.contains("%"), "\(locale) left a placeholder: \(filled)")
         }
     }
+
+    // MARK: The counter
+
+    @Test("The counter reads \"12/100\" in English")
+    func counterEnglish() {
+        #expect(AppSupportStrings.groupNameCounter(count: 12, maxLength: 100, locale: Locale(identifier: "en_US")) == "12/100")
+        #expect(AppSupportStrings.groupNameCounter(count: 0, maxLength: 1000, locale: Locale(identifier: "en_US")) == "0/1000")
+    }
+
+    @Test("The counter takes the locale's digits: Arabic-Indic under ar-SA, Latin under plain ar", arguments: [
+        ("ar-SA", "١٢/١٠٠"), ("ar-EG", "١٢/١٠٠"), ("ar", "12/100"), ("hi-IN", "12/100"),
+    ])
+    func counterDigits(locale: String, expected: String) {
+        #expect(AppSupportStrings.groupNameCounter(count: 12, maxLength: 100, locale: Locale(identifier: locale)) == expected)
+    }
+
+    @Test("By default the counter follows the app's locale")
+    func counterDefaultLocale() {
+        #expect(AppSupportStrings.groupNameCounter(count: 7, maxLength: 100)
+                == AppSupportStrings.groupNameCounter(count: 7, maxLength: 100, locale: .autoupdatingCurrent))
+    }
+
+    /// The three apps with a New Group sheet draw the counter with it, not with `"\(count)/\(limit)"`
+    /// in `Text(verbatim:)`, which is Latin digits in every locale.
+    @Test("Every New Group sheet draws the locale counter", arguments: ["SampleApp", "MasterApp", "PushSampleApp"])
+    func appsUseTheCounter(app: String) throws {
+        let apps = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let source = try String(contentsOf: apps.appendingPathComponent("\(app)/Shared/Groups/GroupFlows.swift"), encoding: .utf8)
+        #expect(source.contains("Text(verbatim: GroupNameLimit.counter(name.count))"), "\(app) does not draw the counter")
+        #expect(source.contains("AppSupportStrings.groupNameCounter(count: count, maxLength: maxLength)"))
+        #expect(!source.contains(#"Text(verbatim: "\(name.count)/"#), "\(app) still draws Latin digits")
+    }
 }

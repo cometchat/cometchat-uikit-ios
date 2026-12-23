@@ -10,8 +10,8 @@ import PackageDescription
 // apps — which have no push — must not resolve AppSupport through a manifest that names it.
 //
 // The public cometchat/push-notifications-sdk-ios, from 2.0.0: its Calls product depends on the
-// same public calls-sdk-ios (from 5.1.0) the Kit's CometChatCore does, so the two resolve to one
-// copy. Its Chat product needs chat-sdk-ios from 4.1.10, which raises the floor below in effect.
+// public calls-sdk-ios (from 5.1.0), the same package the push apps declare for calling, so they
+// resolve to one copy. Its Chat product needs chat-sdk-ios from 4.1.10, which raises the floor below in effect.
 let package = Package(
     name: "AppSupportPush",
     platforms: [.iOS(.v18)],

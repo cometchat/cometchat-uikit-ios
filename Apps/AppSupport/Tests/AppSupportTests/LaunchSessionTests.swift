@@ -1,7 +1,7 @@
 import Testing
 @testable import AppSupport
 
-/// **The build's `CC_UID` is for automation only** (ENG-40950): a person's launch never signs in as
+/// **The build's `CC_UID` is for automation only**: a person's launch never signs in as
 /// it. Each case has `CC_UID` set (`build`), because that is what used to sign every launch in.
 /// A launch is a person's with no arguments, and automation's with any `--` argument — which every
 /// UI test passes (`--ui-test`, `--sign-out`, `--keep-session`).

@@ -24,6 +24,28 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>ar</string>
+		<string>de</string>
+		<string>en</string>
+		<string>en-GB</string>
+		<string>es</string>
+		<string>fr</string>
+		<string>hi</string>
+		<string>hu</string>
+		<string>ja</string>
+		<string>ko</string>
+		<string>lt</string>
+		<string>ms</string>
+		<string>nl</string>
+		<string>pt</string>
+		<string>ru</string>
+		<string>sv</string>
+		<string>tr</string>
+		<string>zh</string>
+		<string>zh-TW</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
@@ -42,7 +64,6 @@
 	<false/>
 	<key>UIBackgroundModes</key>
 	<array>
-		<string>audio</string>
 		<string>audio</string>
 	</array>
 	<key>UILaunchScreen</key>

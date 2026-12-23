@@ -3,7 +3,7 @@ import UIKit
 import CometChatCore
 @testable import AppSupport
 
-/// **The apps' colours resolve off the main thread without trapping** (ENG-40950). `AppTheme` is
+/// **The apps' colours resolve off the main thread without trapping**. `AppTheme` is
 /// `@MainActor`, and a dynamic provider written in it was main-actor isolated: SwiftUI's
 /// asynchronous render thread resolved it and Swift 6 trapped — the crash on the sign-in screen
 /// when a sample user was tapped. The colour is built on the main actor, as the screens do, and

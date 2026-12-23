@@ -1,6 +1,6 @@
 import SwiftUI
+import AppSupport
 import CometChatSwiftUI
-import CometChatUI
 import CometChatCore
 import CometChatSDK
 
@@ -10,7 +10,6 @@ import CometChatSDK
 // from the chat header's "View details" on a one-to-one chat. The UIKit twin is
 // UserDetailsViewController.swift; both draw UserDetailsViewModel.swift, and what both say and call
 // is UserDetailsSDK.swift.
-// The plan, with every Android/v5 difference and its choice: plans/ios-uikit-v6-sample-user-details/plan.md.
 
 struct UserDetailsScreen: View {
     @State private var model: UserDetailsViewModel
@@ -112,7 +111,7 @@ struct UserDetailsScreen: View {
         .navigationDestination(isPresented: $showsPinned) {
             CometChatSwiftUI.CometChatPinnedMessages(
                 user: user,
-                onMessageClick: { message in
+                onMessageClicked: { message in
                     showsPinned = false
                     onPinnedMessage?(message)
                 },
@@ -124,7 +123,7 @@ struct UserDetailsScreen: View {
             Button(asked.confirm, role: .destructive) {
                 Task { if let text = await model.act(asked) { toast = CometChatToastMessage(text) } }
             }
-            Button("Cancel", role: .cancel) {}
+            Button(AppStrings.cancel, role: .cancel) {}
         } message: { asked in
             Text(verbatim: asked.message)
         }

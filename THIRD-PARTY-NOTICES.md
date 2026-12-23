@@ -9,21 +9,35 @@ These are linked into an app that uses this Kit.
 
 | Dependency | Version | License | Origin |
 | ---------- | ------- | ------- | ------ |
-| [calls-sdk-ios](https://github.com/cometchat/calls-sdk-ios.git) | 5.1.0 | Proprietary | CometChat (first-party) |
 | [cards-sdk-ios](https://github.com/cometchat/cards-sdk-ios.git) | 1.2.0 | Proprietary | CometChat (first-party) |
 | [chat-sdk-ios](https://github.com/cometchat/chat-sdk-ios.git) | 4.1.9 | Proprietary | CometChat (first-party) |
 
 ### Third-party code vendored inside CometChat's SDKs
 
-Not visible in `Package.resolved` — the Chat and Calls SDKs bundle it. **This is the
-only third-party code that reaches a consuming app.** Recorded by hand from a built
-app; re-check on every CometChatSDK or Calls SDK bump. The Calls SDK's JavaScript
-bundle also carries npm packages not listed here.
+Not visible in `Package.resolved` — the Chat SDK bundles it. With the Kit's package
+alone, this is the only third-party code that reaches a consuming app. Recorded by
+hand from a built app; re-check on every CometChatSDK bump.
 
 | Component | License | Upstream | How it ships |
 | --------- | ------- | -------- | ------------ |
 | Starscream | Apache-2.0 | [daltoniam/Starscream](https://github.com/daltoniam/Starscream) | WebSocket transport, shipped as CometChatStarscream.framework |
 | FMDB | MIT | [ccgus/fmdb](https://github.com/ccgus/fmdb) | SQLite wrapper, compiled into CometChatSDK.framework |
+
+## Only when your app adds the Calls SDK
+
+The Kit's package does not declare `calls-sdk-ios`. These reach an app only when it
+adds that package for voice and video calling. Recorded by hand from a built app;
+re-check on every Calls SDK bump. The Calls SDK's JavaScript bundle also carries
+npm packages not listed here.
+
+| Dependency | Version | License | Origin |
+| ---------- | ------- | ------- | ------ |
+| [calls-sdk-ios](https://github.com/cometchat/calls-sdk-ios.git) | 5.1.0 | Proprietary | CometChat (first-party) |
+
+### Third-party code vendored inside the Calls SDK
+
+| Component | License | Upstream | How it ships |
+| --------- | ------- | -------- | ------------ |
 | WebRTC | BSD-3-Clause | [webrtc-sdk/webrtc](https://github.com/webrtc-sdk/webrtc) | CometChat's build (155.0.0) of Google's WebRTC, shipped as WebRTC.framework by calls-sdk-ios |
 | React Native | MIT | [facebook/react-native](https://github.com/facebook/react-native) | the Calls SDK's runtime, compiled into CometChatCallsSDK.framework |
 | Folly | Apache-2.0 | [facebook/folly](https://github.com/facebook/folly) | React Native dependency, compiled into CometChatCallsSDK.framework |

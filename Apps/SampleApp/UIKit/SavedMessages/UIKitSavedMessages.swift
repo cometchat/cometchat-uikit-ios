@@ -4,9 +4,9 @@ import CometChatUIKit
 import CometChatSDK
 
 extension UIKitHomeScreens {
-    /// The native Saved Messages screen, pushed from the account menu (savedmessages
-    /// CometChatUIKit.md §10): back pops; a row opens its conversation at the message — the
-    /// conversation, never the thread. An unresolved source does nothing (SM-SV11, the Android
+    /// The native Saved Messages screen, pushed from the account menu: back pops; a row opens its
+    /// conversation at the message — the
+    /// conversation, never the thread. An unresolved source does nothing (the Android
     /// hosts' `peer ?: return`).
     static func pushSavedMessages(on navigation: UINavigationController) {
         let saved = CometChatSavedMessages()

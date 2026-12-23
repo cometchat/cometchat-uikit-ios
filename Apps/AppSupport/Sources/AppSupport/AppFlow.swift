@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import UIKit
 import CometChatCore
 import CometChatSDK
 
@@ -13,9 +14,9 @@ import CometChatSDK
 // controller the screen to show once signed in. A few launch arguments steer it for the UI
 // tests (LaunchOptions.swift).
 
-/// App ID, region and auth key — v5's `AppConstants`, kept in `UserDefaults` the same way. The
-/// build's `Secrets.xcconfig` seeds them, so a developer who has one never sees the credentials
-/// screen; a device with neither does, exactly as v5's `SceneDelegate` decides.
+/// App ID, region and auth key — v5's `AppConstants`. The build's `Secrets.xcconfig` supplies them,
+/// so a developer who has one never sees the credentials screen; a build without one asks for them
+/// on the credentials screen at each launch. Nothing is stored on the device.
 public struct AppCredentials: Equatable, Sendable {
     public var appID: String
     public var region: String
@@ -27,14 +28,12 @@ public struct AppCredentials: Equatable, Sendable {
         self.authKey = authKey
     }
 
-    private static let keys = (appID: "appID", region: "region", authKey: "authKey")
+    /// The `UserDefaults` keys older builds stored the three values under.
+    private static let legacyKeys = ["appID", "region", "authKey"]
 
-    public static var stored: AppCredentials? {
-        let d = UserDefaults.standard
-        guard let appID = d.string(forKey: keys.appID), !appID.isEmpty,
-              let region = d.string(forKey: keys.region), !region.isEmpty,
-              let authKey = d.string(forKey: keys.authKey), !authKey.isEmpty else { return nil }
-        return AppCredentials(appID: appID, region: region, authKey: authKey)
+    /// Deletes what an older build stored on the device, and nothing else.
+    static func removeStoredValues(from defaults: UserDefaults = .standard) {
+        for key in legacyKeys { defaults.removeObject(forKey: key) }
     }
 
     /// The build's `Secrets.xcconfig` values, when the developer filled one in.
@@ -46,13 +45,6 @@ public struct AppCredentials: Equatable, Sendable {
     /// The build's `CC_UID`. Only an automated launch signs in as it (``AppFlow/launchSession``): a
     /// person's launch never uses it, so a build never signs a person in as the developer.
     static var buildUID: String? { (try? Credentials.load())?.uid }
-
-    func save() {
-        let d = UserDefaults.standard
-        d.set(appID, forKey: Self.keys.appID)
-        d.set(region, forKey: Self.keys.region)
-        d.set(authKey, forKey: Self.keys.authKey)
-    }
 }
 
 /// The flow's state and its transitions, shared with the home screens for the avatar menu.
@@ -79,39 +71,74 @@ public final class AppFlow {
     @ObservationIgnored public var onPhaseChange: ((Phase) -> Void)?
 
     private let launch: LaunchOptions
+    /// The app language and Kit direction picked on ``AppPreferencesScreen``.
+    public let preferences: AppPreferences
+    private let initializeKit: KitInitializer
+    private let defaults: UserDefaults
     /// Whether `start()` has run. It decides the first phase once, at launch.
     private var started = false
 
-    public init(launch: LaunchOptions = .current) {
+    /// `CometChatSession.initialize` for these credentials, with the Kit direction. A seam, so the
+    /// tests can see what the flow hands the Kit without starting the SDK.
+    typealias KitInitializer = @MainActor (_ credentials: AppCredentials, _ isBuild: Bool,
+                                           _ layoutDirection: UIUserInterfaceLayoutDirection?) async throws -> Void
+
+    public convenience init(launch: LaunchOptions = .current, preferences: AppPreferences = .shared,
+                            defaults: UserDefaults = .standard) {
+        self.init(launch: launch, preferences: preferences, defaults: defaults, initializeKit: Self.initializeKit)
+    }
+
+    init(launch: LaunchOptions, preferences: AppPreferences, defaults: UserDefaults = .standard,
+         initializeKit: @escaping KitInitializer) {
         self.launch = launch
+        self.preferences = preferences
+        self.defaults = defaults
+        self.initializeKit = initializeKit
+    }
+
+    /// The build's host overrides name the build's app; credentials typed on the screen for another
+    /// app keep the default hosts. The direction goes in here, never through `setLayoutDirection`
+    /// before it: `initialize` writes the Kit's direction, so it would replace an earlier one.
+    private static func initializeKit(_ credentials: AppCredentials, isBuild: Bool,
+                                      layoutDirection: UIUserInterfaceLayoutDirection?) async throws {
+        try await CometChatSession.initialize(appID: credentials.appID, region: credentials.region,
+                                              overrideAdminHost: isBuild ? Credentials.adminHost : nil,
+                                              overrideClientHost: isBuild ? Credentials.clientHost : nil,
+                                              enableCalling: true, layoutDirection: layoutDirection)
     }
 
     // MARK: - Start
 
     /// Decides the first phase — once. A SwiftUI root's `.task` calls it each time the root
     /// appears again, and a call screen presented full screen takes the root off screen: without
-    /// the guard, ending the call started the app over (ENG-40700).
+    /// the guard, ending the call started the app over.
     public func start() async {
         guard !started else { return }
         started = true
-        guard let credentials = AppCredentials.stored ?? AppCredentials.fromBuild else {
+        AppCredentials.removeStoredValues(from: defaults)
+        guard let credentials = Self.launchCredentials(build: AppCredentials.fromBuild) else {
             phase = .credentials
             return
         }
         await use(credentials)
     }
 
+    /// The credentials a launch runs on: the build's, else none, and the credentials screen asks.
+    nonisolated static func launchCredentials(build: AppCredentials?) -> AppCredentials? { build }
+
+    /// Whether push may start at this launch: a person's launch of a build that has credentials and
+    /// a provider id.
+    public nonisolated static func pushMayStart(isAutomated: Bool, providerID: String?,
+                                                build: AppCredentials?) -> Bool {
+        !isAutomated && providerID != nil && build != nil
+    }
+
     /// Initialises the SDK with `credentials` and decides between the sign-in screen and home.
     func use(_ credentials: AppCredentials) async {
         self.credentials = credentials
-        // The build's host overrides name the build's app; credentials typed on the screen for
-        // another app keep the default hosts.
-        let isBuild = credentials == AppCredentials.fromBuild
         do {
-            try await CometChatSession.initialize(appID: credentials.appID, region: credentials.region,
-                                                  overrideAdminHost: isBuild ? Credentials.adminHost : nil,
-                                                  overrideClientHost: isBuild ? Credentials.clientHost : nil,
-                                                  enableCalling: true)
+            try await initializeKit(credentials, credentials == AppCredentials.fromBuild,
+                                    preferences.kitDirection.layoutDirection)
         } catch {
             phase = .failed(describe(error))
             return
@@ -161,8 +188,8 @@ public final class AppFlow {
 
     // MARK: - Credentials
 
-    func saveCredentials(_ credentials: AppCredentials) async {
-        credentials.save()
+    /// Uses what was typed on the credentials screen for this launch; nothing is stored.
+    func useTypedCredentials(_ credentials: AppCredentials) async {
         await use(credentials)
     }
 
@@ -170,7 +197,7 @@ public final class AppFlow {
         phase = .credentials
     }
 
-    /// Back from the credentials screen without saving — possible once there is something to go
+    /// Back from the credentials screen without using what was typed — possible once there is something to go
     /// back to.
     var canCancelCredentials: Bool { credentials != nil }
     func cancelCredentials() {

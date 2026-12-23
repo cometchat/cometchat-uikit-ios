@@ -24,21 +24,23 @@
 		52AEEAFA83B935956D50788A /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4742874BDF5168BFDE927237 /* AppDelegate.swift */; };
 		53BF4D1DA13A0C89EF55214C /* ThreadScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C96E5214101CE59B403FB1B /* ThreadScreen.swift */; };
 		61C96F299AA4A2704CBBAFF2 /* SavedMessageRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFBF50D741FB9E5E07B92CB0 /* SavedMessageRoute.swift */; };
-		6820A05CE268846DD9D0B2D9 /* CometChatSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = D6C566BEB82B11B21CAB0827 /* CometChatSwiftUI */; };
+		6820A05CE268846DD9D0B2D9 /* CometChatCallsSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 3B15DDF6CD648F7E8E97AE1F /* CometChatCallsSDK */; };
 		68B0CDF3FF90EFDB90470D8C /* UIKitSearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = F06141A74A2D20B678AC7DC7 /* UIKitSearch.swift */; };
 		6AD1B41A5AE33769F0D27105 /* SwiftUIHome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11F7F77F033121C045A5D723 /* SwiftUIHome.swift */; };
 		890A66BED6A4BABA649CACD1 /* UserDetailsSDK.swift in Sources */ = {isa = PBXBuildFile; fileRef = 268B3881A0C1604B38136F8B /* UserDetailsSDK.swift */; };
+		90D5A814B0D8E170F43BE3F1 /* CometChatSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = D6C566BEB82B11B21CAB0827 /* CometChatSwiftUI */; };
 		97463DDF2CAB41F15447E62B /* UserDetailsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 674FE9F3AD079FA59B9FE00B /* UserDetailsViewController.swift */; };
 		9EB542F60D75415B8964A88E /* UserDetailsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F7870CDD640579B1408BDA4 /* UserDetailsViewModel.swift */; };
 		A7084F4D1183B917DDB2B3C2 /* NewChatScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B75FD26F58E4808BB2E9787D /* NewChatScreen.swift */; };
 		A9276BFE4EB8632850184620 /* SwiftUIChatsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4E5C20C028C8E9436E5C51D /* SwiftUIChatsTab.swift */; };
-		A956E6D997104CEB389A02A7 /* CometChatSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 8CEACE498E20A6517E9EBEDD /* CometChatSwiftUI */; };
+		A956E6D997104CEB389A02A7 /* CometChatUIKit in Frameworks */ = {isa = PBXBuildFile; productRef = 429697ADDBCE058D9DEED7C1 /* CometChatUIKit */; };
 		B833FBC6CD141CE687ABB012 /* UserDetailsSDK.swift in Sources */ = {isa = PBXBuildFile; fileRef = 268B3881A0C1604B38136F8B /* UserDetailsSDK.swift */; };
 		BCE425A2F3CFF4278D3711A1 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 0BD7AC89F1F21C74C2FFE3CE /* Assets.xcassets */; };
 		BFF12467229627E5D4CBDB00 /* UIKitHome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 09FC4F1F76D7B3F666D3A5BD /* UIKitHome.swift */; };
 		C7FBB1F76BE3055AA9CBE383 /* SearchScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = A39B37BD8E3388CC8FD465DB /* SearchScreen.swift */; };
 		D047393983CB3F8626C8561C /* UserDetailsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F7870CDD640579B1408BDA4 /* UserDetailsViewModel.swift */; };
 		D1C26ED201C83ADD140029E5 /* SavedMessageRoute.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFBF50D741FB9E5E07B92CB0 /* SavedMessageRoute.swift */; };
+		D2C3C87FC4BA8BFC6B9A4DB7 /* CometChatSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 8CEACE498E20A6517E9EBEDD /* CometChatSwiftUI */; };
 		E6E9C57E876E3B42D5D2DEA9 /* CreateConversationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8E476050AB33A06EF478F5B /* CreateConversationViewController.swift */; };
 		E8033CCA333334E607E9538A /* ThreadBarBell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38DD41D0E821C88C825D5103 /* ThreadBarBell.swift */; };
 		ECC24D0BFA4FAEE3B0293026 /* UsersTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A545CE224B01AF6E9AA5EE /* UsersTab.swift */; };
@@ -46,7 +48,7 @@
 		EFA656ECA5EA842ADE2A0C85 /* SampleTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28794B2DD281EBF417B97629 /* SampleTheme.swift */; };
 		F5F7257025A3E25F7B1859F6 /* UserDetailsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83E0E8247C07528C0C65A007 /* UserDetailsScreen.swift */; };
 		F8137D2FEDA899F7C85F1460 /* ChatTarget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D54EC8139B7AFFEA68F0F08D /* ChatTarget.swift */; };
-		FA471AD41AC7B9AA9AFDF915 /* CometChatUIKit in Frameworks */ = {isa = PBXBuildFile; productRef = 429697ADDBCE058D9DEED7C1 /* CometChatUIKit */; };
+		FA471AD41AC7B9AA9AFDF915 /* CometChatCallsSDK in Frameworks */ = {isa = PBXBuildFile; productRef = DE4038246902A6CC1BA61C32 /* CometChatCallsSDK */; };
 		FB6738A7DF5A3661D3CD971E /* GroupFlows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C20A3DD48B4D9474EF92520 /* GroupFlows.swift */; };
 		FBD69D13A0B09704BD91CF3F /* SampleTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F2ED4616057B165B8B8616E /* SampleTheme.swift */; };
 		FC2898E85EA826927B93F819 /* ChatScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57A738C3FF4111205334AD51 /* ChatScreen.swift */; };
@@ -103,7 +105,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				0C5E139E046F8571CF952EDA /* AppSupport in Frameworks */,
-				6820A05CE268846DD9D0B2D9 /* CometChatSwiftUI in Frameworks */,
+				6820A05CE268846DD9D0B2D9 /* CometChatCallsSDK in Frameworks */,
+				90D5A814B0D8E170F43BE3F1 /* CometChatSwiftUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -112,8 +115,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				24A99A73BA072DC3EC9612A2 /* AppSupport in Frameworks */,
-				FA471AD41AC7B9AA9AFDF915 /* CometChatUIKit in Frameworks */,
-				A956E6D997104CEB389A02A7 /* CometChatSwiftUI in Frameworks */,
+				FA471AD41AC7B9AA9AFDF915 /* CometChatCallsSDK in Frameworks */,
+				A956E6D997104CEB389A02A7 /* CometChatUIKit in Frameworks */,
+				D2C3C87FC4BA8BFC6B9A4DB7 /* CometChatSwiftUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -474,6 +478,7 @@
 			name = "SampleApp-SwiftUI";
 			packageProductDependencies = (
 				C0C8280BF07AEB49352D1C38 /* AppSupport */,
+				3B15DDF6CD648F7E8E97AE1F /* CometChatCallsSDK */,
 				D6C566BEB82B11B21CAB0827 /* CometChatSwiftUI */,
 			);
 			productName = "SampleApp-SwiftUI";
@@ -495,6 +500,7 @@
 			name = "SampleApp-UIKit";
 			packageProductDependencies = (
 				4859FF3BBD7FFCAA75B9D0AC /* AppSupport */,
+				DE4038246902A6CC1BA61C32 /* CometChatCallsSDK */,
 				429697ADDBCE058D9DEED7C1 /* CometChatUIKit */,
 				8CEACE498E20A6517E9EBEDD /* CometChatSwiftUI */,
 			);
@@ -531,6 +537,7 @@
 			mainGroup = C62D65BC2378A8F8766F8E3E;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				BBACE0C219EAE9361EBB4019 /* XCRemoteSwiftPackageReference "calls-sdk-ios" */,
 				011FD30CEE47C1DB2FF72DF7 /* XCLocalSwiftPackageReference "../AppSupport" */,
 				16FDFCC1FE850D0DACCD66A2 /* XCLocalSwiftPackageReference "../.." */,
 			);
@@ -859,7 +866,23 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		BBACE0C219EAE9361EBB4019 /* XCRemoteSwiftPackageReference "calls-sdk-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/cometchat/calls-sdk-ios.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 5.1.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
+		3B15DDF6CD648F7E8E97AE1F /* CometChatCallsSDK */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BBACE0C219EAE9361EBB4019 /* XCRemoteSwiftPackageReference "calls-sdk-ios" */;
+			productName = CometChatCallsSDK;
+		};
 		429697ADDBCE058D9DEED7C1 /* CometChatUIKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CometChatUIKit;
@@ -879,6 +902,11 @@
 		D6C566BEB82B11B21CAB0827 /* CometChatSwiftUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CometChatSwiftUI;
+		};
+		DE4038246902A6CC1BA61C32 /* CometChatCallsSDK */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BBACE0C219EAE9361EBB4019 /* XCRemoteSwiftPackageReference "calls-sdk-ios" */;
+			productName = CometChatCallsSDK;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

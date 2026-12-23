@@ -20,11 +20,11 @@ struct SwiftUIChatsTab: View {
         NavigationStack {
             CometChatConversations(
                 // This tab owns the stack, so the list must not bring its own: a stack inside a
-                // stack drops pushes — the field's Search push never landed (chrome.md §3).
+                // stack drops pushes — the field's Search push never landed.
                 embedsNavigationStack: false,
                 onItemClick: { chat.wrappedValue = ChatTarget($0) },
                 // The list's search field is a button that opens the Search screen — Android v6
-                // and v5 both do this (conversations plan D3).
+                // and v5 both do this.
                 onSearchClick: { searchOpen = true },
                 onError: { print("conversations error:", $0.message) }
             )

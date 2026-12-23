@@ -12,7 +12,7 @@ struct AppCredentialsScreen: View {
 
     init(flow: AppFlow) {
         self.flow = flow
-        let current = AppCredentials.stored ?? AppCredentials.fromBuild
+        let current = flow.credentials ?? AppCredentials.fromBuild
         _region = State(initialValue: current?.region ?? "us")
         _appID = State(initialValue: current?.appID ?? "")
         _authKey = State(initialValue: current?.authKey ?? "")
@@ -25,42 +25,44 @@ struct AppCredentialsScreen: View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, 40)
 
-                Text("App Credentials")
+                Text(AppSupportStrings.credentialsTitle)
                     .font(.title2.bold())
                     .foregroundStyle(AppTheme.textPrimary)
 
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Region").font(.subheadline).foregroundStyle(AppTheme.textSecondary)
+                    Text(AppSupportStrings.region).font(.subheadline).foregroundStyle(AppTheme.textSecondary)
                     HStack(spacing: 12) {
                         regionChoice("us", "US")
-                        regionChoice("in", "India")
+                        regionChoice("in", AppSupportStrings.regionIndia)
                         regionChoice("eu", "EU")
                     }
                 }
 
-                AppTextField(label: "App ID", placeholder: "Enter the app ID", text: $appID)
+                AppTextField(label: AppSupportStrings.appID, placeholder: AppSupportStrings.appIDPlaceholder, text: $appID)
                     .accessibilityIdentifier("sample.credentials.appID")
-                AppTextField(label: "Auth Key", placeholder: "Enter the auth key", text: $authKey)
+                AppTextField(label: AppSupportStrings.authKey, placeholder: AppSupportStrings.authKeyPlaceholder, text: $authKey)
                     .accessibilityIdentifier("sample.credentials.authKey")
 
                 if let problem {
                     Text(problem).font(.footnote).foregroundStyle(.red)
                 }
 
-                AppPrimaryButton(title: "Continue", isBusy: isSaving) { save() }
+                AppPrimaryButton(title: AppSupportStrings.continue, isBusy: isSaving) { submit() }
                     .accessibilityIdentifier("sample.credentials.continue")
 
                 if flow.canCancelCredentials {
-                    Button("Cancel") { flow.cancelCredentials() }
+                    Button(AppSupportStrings.cancel) { flow.cancelCredentials() }
                         .font(.body)
                         .foregroundStyle(AppTheme.primary)
                         .frame(maxWidth: .infinity)
                         .accessibilityIdentifier("sample.credentials.cancel")
                 }
 
-                Text("Find these in the CometChat dashboard, under your app's Credentials.")
+                Text(AppSupportStrings.credentialsHint)
                     .font(.footnote)
                     .foregroundStyle(AppTheme.textSecondary)
+
+                AppPreferencesButton(preferences: flow.preferences)
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 32)
@@ -87,15 +89,15 @@ struct AppCredentialsScreen: View {
         .accessibilityIdentifier("sample.credentials.region.\(value)")
     }
 
-    private func save() {
+    private func submit() {
         let appID = appID.trimmingCharacters(in: .whitespacesAndNewlines)
         let authKey = authKey.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !appID.isEmpty else { problem = "The app ID is required."; return }
-        guard !authKey.isEmpty else { problem = "The auth key is required."; return }
+        guard !appID.isEmpty else { problem = AppSupportStrings.appIDRequired; return }
+        guard !authKey.isEmpty else { problem = AppSupportStrings.authKeyRequired; return }
         problem = nil
         isSaving = true
         Task {
-            await flow.saveCredentials(AppCredentials(appID: appID, region: region, authKey: authKey))
+            await flow.useTypedCredentials(AppCredentials(appID: appID, region: region, authKey: authKey))
             isSaving = false
         }
     }

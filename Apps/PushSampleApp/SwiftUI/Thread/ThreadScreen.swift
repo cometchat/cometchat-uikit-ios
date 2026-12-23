@@ -4,7 +4,7 @@ import CometChatSwiftUI
 import CometChatSDK
 import CometChatCore
 
-// The SwiftUI toolkit's thread screen — the Sample's, not the Kit's (batch plan §6.1 A7: Kotlin ships
+// The SwiftUI toolkit's thread screen — the Sample's, not the Kit's (Kotlin ships
 // no thread screen and the Kit has no screens layer). v5's `ThreadedMessagesVC` and the Kotlin master
 // app's `ThreadMessageActivity`: "Thread" over the conversation name in the bar with the Sample's own
 // bell, the parent above the replies, the composer on the thread. Reached from `ChatScreen`'s list by
@@ -55,7 +55,7 @@ struct ThreadScreen: View {
                 // The bell is in the bar, so the strip's stays hidden — the two never both render
                 // (TVC `:85-88`; MAK `:233-235`). `maxHeight` stays the Kit's 250.
                 CometChatSwiftUI.CometChatThreadHeader(parentMessage: parent, store: stores.thread,
-                                                       hideThreadSubscription: true)
+                                                       hideThreadSubscriptionButton: true)
                 CometChatSwiftUI.CometChatMessageList(
                     store: stores.list, user: target.user, group: target.group, parentMessage: parent,
                     onMessagePrivately: { privateChat = ChatTarget(user: $0) },
@@ -64,15 +64,15 @@ struct ThreadScreen: View {
         } header: {
             CometChatSwiftUI.CometChatMessageHeader(
                 user: target.user, group: target.group, store: stores.header,
-                hideBackIcon: onClose != nil && !showsSplitBack,
+                hideBackButton: onClose != nil && !showsSplitBack,
                 titleView: { _, _ in
-                    AnyView(Text("Thread").font(theme.typography.heading4Bold).foregroundStyle(c.textPrimary))
+                    AnyView(Text(AppStrings.thread).font(theme.typography.heading4Bold).foregroundStyle(c.textPrimary))
                 },
                 subtitleView: { user, group in
                     AnyView(Text(user?.name ?? group?.name ?? "").font(theme.typography.caption1Regular)
                         .foregroundStyle(c.textSecondary))
                 },
-                trailingView: { _, _ in AnyView(ThreadBarBell(parent: parent, toast: $toast)) },
+                trailView: { _, _ in AnyView(ThreadBarBell(parent: parent, toast: $toast)) },
                 onBack: { if let onClose { onClose() } else { dismiss() } })
         } composer: {
             ThreadComposerSlot(parent: parent, target: target, store: stores.composer)
@@ -111,7 +111,7 @@ struct ThreadComposerSlot: View {
                 ChatBlockedBar(user: user)
             } else {
                 CometChatSwiftUI.CometChatMessageComposer(
-                    user: target.user, group: target.group, parentMessageId: parent.id, store: store,
+                    user: target.user, group: target.group, parentMessageId: parent.id, messageComposerStore: store,
                     enableRichTextFormatting: true, enabledFormats: Set(RichTextFormat.allCases))
             }
         }

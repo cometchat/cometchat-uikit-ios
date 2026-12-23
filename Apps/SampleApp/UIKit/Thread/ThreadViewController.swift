@@ -4,12 +4,12 @@ import CometChatSDK
 import CometChatUIKit
 import CometChatCore
 
-/// A thread, in UIKit — the Sample's, not the Kit's (batch plan §6.1 A7). v5's `ThreadedMessagesVC`
+/// A thread, in UIKit — the Sample's, not the Kit's. v5's `ThreadedMessagesVC`
 /// and the Kotlin master app's `ThreadMessageActivity`: "Thread" over the conversation name in the bar
 /// with the Sample's own bell, the parent above the replies, the composer on the thread. Pushed by
 /// `UIKitChatViewController` on `onThreadRepliesClick`. The SwiftUI twin is `ThreadScreen`.
 ///
-/// The parent is `parentMessage`, not `parent` as threadheader/CometChatUIKit.md §9 sketches it:
+/// The parent is `parentMessage`, not `parent`:
 /// `UIViewController.parent` is taken.
 final class ThreadViewController: UIKitChatLayoutViewController {
 
@@ -20,7 +20,7 @@ final class ThreadViewController: UIKitChatLayoutViewController {
     let goToMessageID: Int?
     /// The strip — under the header, above the replies (the layout base's `topStack`).
     let threadHeader = CometChatUIKit.CometChatThreadHeader()
-    /// The Sample's bar bell — no Kit bell (§6.1 A7).
+    /// The Sample's bar bell — the Kit ships none.
     let bell = ThreadBarBellButton()
     /// While I have blocked the other person, in place of the composer — the main chat's bar.
     private lazy var blockedBar = ChatBlockedBarView()
@@ -52,7 +52,7 @@ final class ThreadViewController: UIKitChatLayoutViewController {
 
         // The bar — TVC `:30-43`: "Thread" over the name; calls off; back pops.
         let theme = CometChatUIKitTheme.shared
-        header.set(titleView: { _, _ in Self.label("Thread", font: theme.heading4Bold, color: theme.textPrimary) })
+        header.set(titleView: { _, _ in Self.label(AppStrings.thread, font: theme.heading4Bold, color: theme.textPrimary) })
         header.set(subtitleView: { user, group in
             Self.label(user?.name ?? group?.name ?? "", font: theme.caption1Regular, color: theme.textSecondary)
         })
@@ -171,6 +171,7 @@ final class ThreadBarBellButton: UIButton {
             case .success(_, let now): text = now ? CometChatStrings.threadSubscribedToast
                                                   : CometChatStrings.threadUnsubscribedToast
             case .failure: text = CometChatStrings.threadSubscriptionFailed
+            @unknown default: return
             }
             CometChatToast.show(CometChatToastMessage(text), on: self?.presenter)
         }

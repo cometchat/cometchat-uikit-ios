@@ -14,11 +14,11 @@ import CometChatSDK
 /// segments are that field's scope bar, under it in the same bar. The page view spans the screen,
 /// so the shown list's rows scroll beneath all three into the bar's soft edge. The segments used
 /// to be a control of this screen's above the page view, which started below it: a solid strip
-/// between the glass bar and the rows, which never scrolled under it (ENG-57993). The twin of the
+/// between the glass bar and the rows, which never scrolled under it. The twin of the
 /// SwiftUI screen's `cometChatSearchScopes`.
 final class CreateConversationViewController: UIViewController {
 
-    private static let segments = ["Users", "Groups"]
+    private static var segments: [String] { [AppStrings.users, AppStrings.groups] }
     /// The selected segment: an index into ``pages``.
     private var selectedIndex = 0
 
@@ -51,7 +51,7 @@ final class CreateConversationViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "New Chat"
+        title = AppStrings.newChat
         navigationItem.largeTitleDisplayMode = .never
         // The shown list's search moves to this item (`showPage`); how the Kit's list shows it on
         // its own item does not come with it. The field stacked under the title and kept on screen

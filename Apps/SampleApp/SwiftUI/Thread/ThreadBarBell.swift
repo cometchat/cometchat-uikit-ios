@@ -3,7 +3,7 @@ import CometChatSwiftUI
 import CometChatSDK
 
 /// The thread screen's top-bar bell — **the Sample's own**, as every Kotlin app builds its own (MAK
-/// `:300-350`; SAK `:269-319`): the Kit ships no public bell (batch plan §6.1 A7). Built over Core's
+/// `:300-350`; SAK `:269-319`): the Kit ships no public bell. Built over Core's
 /// public API only — `CometChatThreadSubscription`, `CometChatEvents.threadEvents`, the Kit's strings —
 /// with v5's look: `bell` / `bell.slash` in `iconTintPrimary` / `iconTintHighlight`, 24 pt in a 44 pt
 /// hit area. The UIKit twin is `ThreadBarBellButton`.
@@ -57,6 +57,8 @@ struct ThreadBarBell: View {
                                               : CometChatStrings.threadUnsubscribedToast)
         case .failure:
             toast = CometChatToastMessage(CometChatStrings.threadSubscriptionFailed)
+        @unknown default:
+            break
         }
     }
 }

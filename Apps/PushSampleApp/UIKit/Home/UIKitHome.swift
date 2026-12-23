@@ -24,19 +24,19 @@ final class UIKitHomeController: UITabBarController {
     override func viewDidLoad() {
         super.viewDidLoad()
         let chats = UIKitHomeScreens.conversations(flow: flow)
-        chats.tabBarItem = UITabBarItem(title: "Chats", image: UIImage(systemName: "bubble.left.and.bubble.right"),
+        chats.tabBarItem = UITabBarItem(title: AppStrings.chats, image: UIImage(systemName: "bubble.left.and.bubble.right"),
                                         selectedImage: UIImage(systemName: "bubble.left.and.bubble.right.fill"))
         let calls = UIKitHomeScreens.callLogs()
-        calls.tabBarItem = UITabBarItem(title: "Calls", image: UIImage(systemName: "phone"),
+        calls.tabBarItem = UITabBarItem(title: AppStrings.calls, image: UIImage(systemName: "phone"),
                                         selectedImage: UIImage(systemName: "phone.fill"))
         let users = UIKitHomeScreens.users()
-        users.tabBarItem = UITabBarItem(title: "Users", image: UIImage(systemName: "person"),
+        users.tabBarItem = UITabBarItem(title: AppStrings.users, image: UIImage(systemName: "person"),
                                         selectedImage: UIImage(systemName: "person.fill"))
         let groups = UIKitHomeScreens.groups()
-        groups.tabBarItem = UITabBarItem(title: "Groups", image: UIImage(systemName: "person.2"),
+        groups.tabBarItem = UITabBarItem(title: AppStrings.groups, image: UIImage(systemName: "person.2"),
                                          selectedImage: UIImage(systemName: "person.2.fill"))
         let notifications = UIKitHomeScreens.notifications()
-        notifications.tabBarItem = UITabBarItem(title: "Notifications", image: UIImage(systemName: "bell"),
+        notifications.tabBarItem = UITabBarItem(title: AppStrings.notifications, image: UIImage(systemName: "bell"),
                                                 selectedImage: UIImage(systemName: "bell.fill"))
         viewControllers = [chats, calls, users, groups, notifications].map { root in
             let navigation = EdgeSwipeNavigationController(rootViewController: root)
@@ -183,17 +183,19 @@ enum UIKitHomeScreens {
             UIAction(title: title, image: UIImage(systemName: symbol), attributes: attributes) { _ in handler() }
         }
         let menu = UIMenu(title: AppFlow.appVersion, children: [
-            action("Create conversation", "plus.bubble") {
+            action(AppStrings.createConversation, "plus.bubble") {
                 guard let navigation = navigation() else { return }
                 pushCreateConversation(on: navigation)
             },
-            action("Saved Messages", "bookmark") {
+            action(AppStrings.savedMessages, "bookmark") {
                 guard let navigation = navigation() else { return }
                 pushSavedMessages(on: navigation)
             },
+            // The app language and the Kit direction, after sign-in too.
+            AppPreferencesScreen.menuAction(preferences: flow.preferences) { navigation()?.present($0, animated: true) },
             // v5's entry has an empty handler: the name is shown, not acted on.
             action(flow.signedInName, "person.circle") {},
-            action("Logout", "rectangle.portrait.and.arrow.right",
+            action(AppStrings.logout, "rectangle.portrait.and.arrow.right",
                    attributes: .destructive) { Task { await flow.signOut() } },
         ])
 
@@ -226,7 +228,7 @@ enum UIKitHomeScreens {
     // MARK: Calls
 
     /// The call log, as v5's sample wires it: a row looks its counterpart up, then
-    /// `goToCallLogDetail` pushes the details. The call-back button rings by itself (plan D6), and
+    /// `goToCallLogDetail` pushes the details. The call-back button rings by itself, and
     /// the home's `CometChatCallPresenter` shows the call.
     static func callLogs() -> CometChatCallLogs {
         let calls = CometChatCallLogs()

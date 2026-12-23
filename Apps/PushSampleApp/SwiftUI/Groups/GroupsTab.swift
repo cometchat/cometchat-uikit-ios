@@ -1,4 +1,5 @@
 import SwiftUI
+import AppSupport
 import UIKit
 import CometChatSwiftUI
 import CometChatSDK
@@ -18,15 +19,15 @@ struct HomeSwiftUIGroups: View {
     var body: some View {
         NavigationStack {
             CometChatGroups(
-                store: store,
+                groupsStore: store,
                 overflowMenu: { AnyView(Menu {
-                    Button("New Group", systemImage: "plus") { isCreating = true }
+                    Button(AppStrings.newGroup, systemImage: "plus") { isCreating = true }
                 } label: {
                     Image(systemName: "ellipsis.circle")
                 }) },
                 embedsNavigationStack: false,
                 trailingView: { group in
-                    AnyView(Text(verbatim: group.hasJoined ? "joined" : "")
+                    AnyView(Text(verbatim: group.hasJoined ? AppStrings.joined : "")
                         .font(.caption).foregroundStyle(.secondary))
                 },
                 // A joined group, a public one the list has just joined for us — or a password

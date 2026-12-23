@@ -11,7 +11,7 @@
 #   (five tabs: Chats, Calls, Users, Groups and Notifications)
 #   NotificationService-SwiftUI / -UIKit   each app's Notification Service Extension
 #
-# No UI-test targets: the end-to-end suites belong to the master apps (GA plan D6).
+# No UI-test targets: the end-to-end suites belong to the master apps.
 # Splash, credentials and sign-in come from the shared package Apps/AppSupport; the push glue from
 # Apps/AppSupportPush.
 #
@@ -45,11 +45,13 @@ packages:
   CometChatCards:
     url: https://github.com/cometchat/cards-sdk-ios.git
     from: 1.2.0
-  # No Calls SDK of its own: the Kit's CometChatCore brings the public calls-sdk-ios (from 5.1.0,
-  # plans/ios-uikit-v6-calls/plan.md D1), so it resolves to one copy.
+  # Calling: the Kit's published package does not declare the Calls SDK, so an app that calls adds it.
+  CometChatCallsSDK:
+    url: https://github.com/cometchat/calls-sdk-ios.git
+    from: 5.1.0
   # The Push SDK, for the Notification Service Extensions (the apps reach it through
   # AppSupportPush). The public package, same URL and floor as AppSupportPush's; it depends on the
-  # same public calls-sdk-ios as the Kit.
+  # same public calls-sdk-ios this app declares, so they resolve to one copy.
   CometChatPushNotifications:
     url: https://github.com/cometchat/push-notifications-sdk-ios.git
     from: 2.0.0
@@ -83,6 +85,11 @@ targetTemplates:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
+        # The Kit's 19 locales (Sources/CometChatCore/Localization). iOS picks the app's language from
+        # the languages the app declares, and the Kit's strings and the app's direction follow it:
+        # without them the Kit stays in English on an Arabic device, and the app's own screens left
+        # to right (docs/ui-kit/ios/v6/right-to-left.mdx).
+        CFBundleLocalizations: [ar, de, en, en-GB, es, fr, hi, hu, ja, ko, lt, ms, nl, pt, ru, sv, tr, zh, zh-TW]
         # The composer's recorder and camera option. Without the microphone key the first
         # recording aborts the app (TCC) — an integrator needs both too.
         NSMicrophoneUsageDescription: Record voice messages.
@@ -163,6 +170,8 @@ targets:
     dependencies:
       - package: AppSupport
       - package: AppSupportPush
+      - package: CometChatCallsSDK
+        product: CometChatCallsSDK
       - package: CometChatUIKit
         product: CometChatSwiftUI
       - package: CometChatCards
@@ -199,6 +208,8 @@ targets:
     dependencies:
       - package: AppSupport
       - package: AppSupportPush
+      - package: CometChatCallsSDK
+        product: CometChatCallsSDK
       - package: CometChatUIKit
         product: CometChatUIKit
       # The group create / join / details screens (Shared/Groups/GroupFlows.swift) are written

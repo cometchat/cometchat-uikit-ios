@@ -13,13 +13,13 @@ enum AgentsList {
         // v5's builder: `set(limit: 30).set(roles: ["@agentic"])`.
         let agents = UsersRequest.UsersRequestBuilder().set(limit: 30).set(roles: ["@agentic"])
         let list = CometChatUsers(usersRequestBuilder: agents)
-        list.title = "AI Agents"
+        list.title = AppStrings.aiAgents
         list.set(onItemClick: { [weak list] agent, _ in
             list?.navigationController?.pushViewController(AIChatViewController(agent: agent), animated: true)
         })
         list.set(onError: { print("uikit ai agents error:", $0.errorDescription) })
         // The list's own bar slot: it resets `navigationItem.rightBarButtonItems` from it.
-        list.setOverflowMenu(accountButton(flow: flow))
+        list.setOverflowMenu(accountButton(flow: flow, presenter: { [weak list] in list }))
         return list
     }
 
@@ -27,10 +27,13 @@ enum AgentsList {
     /// action), Logout, and the version line. The avatar is v5's: 30 pt, initials in Caption1
     /// medium on the primary colour until the image loads, and the menu as the button's primary
     /// action.
-    private static func accountButton(flow: AppFlow) -> UIBarButtonItem {
+    private static func accountButton(flow: AppFlow,
+                                      presenter: @escaping @MainActor () -> UIViewController?) -> UIBarButtonItem {
         let menu = UIMenu(children: [
             UIAction(title: flow.signedInName, image: UIImage(systemName: "person.circle")) { _ in },
-            UIAction(title: "Logout", image: UIImage(systemName: "rectangle.portrait.and.arrow.right"),
+            // The app language and the Kit direction, after sign-in too.
+            AppPreferencesScreen.menuAction(preferences: flow.preferences) { presenter()?.present($0, animated: true) },
+            UIAction(title: AppStrings.logout, image: UIImage(systemName: "rectangle.portrait.and.arrow.right"),
                      attributes: .destructive) { _ in Task { await flow.signOut() } },
             UIAction(title: AccountInfo.versionLabel, attributes: .disabled) { _ in },
         ])

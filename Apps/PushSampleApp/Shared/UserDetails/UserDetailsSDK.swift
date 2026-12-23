@@ -1,4 +1,5 @@
 import Foundation
+import AppSupport
 import CometChatSDK
 import CometChatCore
 
@@ -106,8 +107,8 @@ enum UserDetailsText {
     /// "You have blocked <name>" / "<name> has blocked you" (`UserDetailsActivity.kt:199-211`).
     static func banner(_ user: CometChatSDK.User) -> String? {
         let name = user.name ?? ""
-        if user.blockedByMe { return "You have blocked \(name)" }
-        if user.hasBlockedMe { return "\(name) has blocked you" }
+        if user.blockedByMe { return AppStrings.youBlocked(name) }
+        if user.hasBlockedMe { return AppStrings.blockedYou(name) }
         return nil
     }
 
@@ -115,13 +116,13 @@ enum UserDetailsText {
     static let tileIconSize: CGFloat = 20
     static let rowIconSize: CGFloat = 17
 
-    static let title = "User Info"
-    static let voice = "Voice"
-    static let video = "Video"
-    static let pinnedMessages = "Pinned Messages"
-    static let block = "Block"
-    static let unblock = "Unblock"
-    static let deleteChat = "Delete Chat"
+    static var title: String { AppStrings.userInfo }
+    static var voice: String { AppStrings.voice }
+    static var video: String { AppStrings.video }
+    static var pinnedMessages: String { AppStrings.pinnedMessages }
+    static var block: String { AppStrings.block }
+    static var unblock: String { AppStrings.unblock }
+    static var deleteChat: String { AppStrings.deleteChat }
 
     /// The Kotlin master app's confirmations (`strings.xml:100-116`).
     enum Confirmation: String, Identifiable {
@@ -129,42 +130,42 @@ enum UserDetailsText {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .block: "Block this contact?"
-            case .unblock: "Unblock this contact?"
-            case .deleteChat: "Delete this chat?"
+            case .block: AppStrings.blockTitle
+            case .unblock: AppStrings.unblockTitle
+            case .deleteChat: AppStrings.deleteChatTitle
             }
         }
         var message: String {
             switch self {
-            case .block: "Are you sure you want to block this contact? You won't receive messages from them anymore."
-            case .unblock: "Are you sure you want to unblock this contact?"
-            case .deleteChat: "Are you sure you want to delete this chat? This action cannot be undone."
+            case .block: AppStrings.blockMessage
+            case .unblock: AppStrings.unblockMessage
+            case .deleteChat: AppStrings.deleteChatMessage
             }
         }
         var confirm: String {
             switch self {
-            case .block: "Block"
-            case .unblock: "Unblock"
-            case .deleteChat: "Delete"
+            case .block: AppStrings.block
+            case .unblock: AppStrings.unblock
+            case .deleteChat: AppStrings.delete
             }
         }
         /// The toast after the call: Android's `app_*_success` / `app_*_error`. A deleted chat
         /// closes the screen, so its success says nothing here — the row leaving the list is the answer.
         func toast(succeeded: Bool) -> String? {
             switch (self, succeeded) {
-            case (.block, true): "User Blocked"
-            case (.block, false): "Block Failed"
-            case (.unblock, true): "User Unblocked"
-            case (.unblock, false): "Unblock Failed"
+            case (.block, true): AppStrings.userBlocked
+            case (.block, false): AppStrings.blockFailed
+            case (.unblock, true): AppStrings.userUnblocked
+            case (.unblock, false): AppStrings.unblockFailed
             case (.deleteChat, true): nil
-            case (.deleteChat, false): "Delete Failed"
+            case (.deleteChat, false): AppStrings.deleteFailed
             }
         }
     }
 
     /// The chat's bar in place of the composer while I have blocked the user (`activity_app_flow_messages.xml:60-125`).
-    static let blockedBarMessage = "You have blocked this user"
-    static let blockedBarButton = "Unblock User"
+    static var blockedBarMessage: String { AppStrings.blockedBarMessage }
+    static var blockedBarButton: String { AppStrings.blockedBarUnblock }
 }
 
 /// The screen's live updates: the user's presence from the SDK, for this uid only (`VM:39-53`;
@@ -191,6 +192,8 @@ final class UserDetailsListener {
                 switch event {
                 case .userBlocked(let user), .userUnblocked(let user):
                     if user.uid == uid { onChange(user) }
+                @unknown default:
+                    break
                 }
             }
         }
@@ -253,6 +256,8 @@ final class ChatBlockWatcher {
                 switch event {
                 case .userBlocked(let user), .userUnblocked(let user):
                     if user.uid == uid { onBlockChange(user) }
+                @unknown default:
+                    break
                 }
             }
         }

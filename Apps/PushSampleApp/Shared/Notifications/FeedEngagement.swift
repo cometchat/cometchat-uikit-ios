@@ -5,8 +5,8 @@ import CometChatCardsSwift
 /// What the master apps do when a notification card's action button is used. Android master
 /// (`NotificationsTab.kt:29-44`) reports engagement as "clicked"; v5's master
 /// (`HomeScreenViewController.swift:532-551`) also opened an `openUrl` action's link. Both happen
-/// here, without v5's toast and its one-second delay (plans/ios-uikit-v6-master-apps/android-bugs.md
-/// MA11). A tap on the item itself does nothing, as on Android and v5.
+/// here, without v5's toast and its one-second delay. A tap on the item itself does nothing, as on
+/// Android and v5.
 enum FeedEngagement {
     static func actionUsed(_ action: CometChatCardAction?, on item: NotificationFeedItem, open: (URL) -> Void) {
         CometChat.reportFeedEngagement(item, interactionString: "clicked", onSuccess: {}, onError: { error in

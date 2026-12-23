@@ -1,6 +1,5 @@
 import SwiftUI
 import CometChatSwiftUI
-import CometChatUI
 import CometChatCore
 import CometChatSDK
 import AppSupport
@@ -32,7 +31,7 @@ enum GroupFlowsSDK {
         let message: String
         init(_ exception: CometChatException?) {
             let text = exception?.errorDescription ?? ""
-            message = text.isEmpty ? "Something went wrong. Please try again." : text
+            message = text.isEmpty ? AppStrings.errorTryAgain : text
         }
     }
     typealias Answer<T> = Result<Box<T>, Failure>
@@ -146,7 +145,7 @@ private enum GroupFlowsLook {
     static let primary = Color(red: 0x68 / 255, green: 0x52 / 255, blue: 0xD6 / 255)
     static let error = Color(red: 0xF4 / 255, green: 0x4C / 255, blue: 0x49 / 255)
 
-    static func members(_ count: Int) -> String { count > 1 ? "\(count) Members" : "\(count) Member" }
+    static func members(_ count: Int) -> String { AppStrings.membersCount(count) }
 
     @MainActor static func avatar(_ group: CometChatSDK.Group, size: CGFloat) -> some View {
         CometChatAvatar(title: group.name ?? "", url: group.icon.flatMap(URL.init(string:)), size: size,
@@ -184,12 +183,23 @@ private struct GroupFlowsButton: View {
 enum GroupNameLimit {
     static let maxLength = 100
     static var message: String { AppSupportStrings.groupNameTooLong(maxLength: maxLength) }
+    /// "12/100" under the field, in the app's digits.
+    static func counter(_ count: Int) -> String { AppSupportStrings.groupNameCounter(count: count, maxLength: maxLength) }
 }
 
 struct CreateGroupSheet: View {
     let onCreated: (CometChatSDK.Group) -> Void
 
-    private enum Kind: String, CaseIterable { case `public` = "Public", `private` = "Private", protected = "Protected" }
+    private enum Kind: CaseIterable {
+        case `public`, `private`, protected
+        var title: String {
+            switch self {
+            case .public: AppStrings.groupPublic
+            case .private: AppStrings.groupPrivate
+            case .protected: AppStrings.groupProtected
+            }
+        }
+    }
 
     @State private var kind = Kind.public
     @State private var name = ""
@@ -209,29 +219,29 @@ struct CreateGroupSheet: View {
                         .foregroundStyle(GroupFlowsLook.primary)
                         .frame(width: 80, height: 80)
                         .background(GroupFlowsLook.primary.opacity(0.12), in: Circle())
-                    Text(verbatim: "New Group").font(.title2.weight(.bold))
+                    Text(verbatim: AppStrings.newGroup).font(.title2.weight(.bold))
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.top, 24).padding(.bottom, 12)
 
-                Text(verbatim: "Type").font(.subheadline.weight(.medium))
-                Picker("Type", selection: $kind) {
-                    ForEach(Kind.allCases, id: \.self) { Text(verbatim: $0.rawValue).tag($0) }
+                Text(verbatim: AppStrings.groupType).font(.subheadline.weight(.medium))
+                Picker(AppStrings.groupType, selection: $kind) {
+                    ForEach(Kind.allCases, id: \.self) { Text(verbatim: $0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
 
-                Text(verbatim: "Name").font(.subheadline.weight(.medium)).padding(.top, 8)
-                TextField("Enter the group name", text: $name)
+                Text(verbatim: AppStrings.groupName).font(.subheadline.weight(.medium)).padding(.top, 8)
+                TextField(AppStrings.groupNamePlaceholder, text: $name)
                     .textFieldStyle(.roundedBorder)
                     .onChange(of: name) { _, typed in limitName(typed) }
-                Text(verbatim: "\(name.count)/\(GroupNameLimit.maxLength)")
+                Text(verbatim: GroupNameLimit.counter(name.count))
                     .font(.caption).monospacedDigit()
                     .foregroundStyle(nameTooLong ? GroupFlowsLook.error : .secondary)
                     .frame(maxWidth: .infinity, alignment: .trailing)
 
                 if kind == .protected {
-                    Text(verbatim: "Password").font(.subheadline.weight(.medium)).padding(.top, 8)
-                    SecureField("Enter the Password", text: $password)
+                    Text(verbatim: AppStrings.password).font(.subheadline.weight(.medium)).padding(.top, 8)
+                    SecureField(AppStrings.passwordPlaceholder, text: $password)
                         .textFieldStyle(.roundedBorder)
                 }
 
@@ -239,7 +249,7 @@ struct CreateGroupSheet: View {
                     Text(verbatim: shown).font(.footnote).foregroundStyle(GroupFlowsLook.error)
                 }
 
-                GroupFlowsButton(title: "Create Group", isLoading: isLoading, action: create)
+                GroupFlowsButton(title: AppStrings.createGroup, isLoading: isLoading, action: create)
                     .padding(.top, 12)
             }
             .padding(.horizontal, 20).padding(.bottom, 24)
@@ -293,19 +303,19 @@ struct JoinPasswordGroupSheet: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            Text(verbatim: "Join Group").font(.title2.weight(.bold)).padding(.top, 24)
+            Text(verbatim: AppStrings.joinGroupTitle).font(.title2.weight(.bold)).padding(.top, 24)
             GroupFlowsLook.avatar(group, size: 60).padding(.top, 8)
             Text(verbatim: group.name ?? "").font(.headline)
             Text(verbatim: GroupFlowsLook.members(group.membersCount)).font(.subheadline).foregroundStyle(.secondary)
 
             VStack(alignment: .leading, spacing: 8) {
-                Text(verbatim: "Password").font(.subheadline.weight(.medium))
-                SecureField("Enter the Password", text: $password)
+                Text(verbatim: AppStrings.password).font(.subheadline.weight(.medium))
+                SecureField(AppStrings.passwordPlaceholder, text: $password)
                     .textFieldStyle(.roundedBorder)
                 if let error {
                     Text(verbatim: error).font(.footnote).foregroundStyle(GroupFlowsLook.error)
                 }
-                GroupFlowsButton(title: "Join group", isLoading: isLoading, action: join)
+                GroupFlowsButton(title: AppStrings.joinGroupButton, isLoading: isLoading, action: join)
                     .padding(.top, 8)
             }
             .padding(.top, 12)
@@ -323,7 +333,7 @@ struct JoinPasswordGroupSheet: View {
         let previous = store.onError
         // The store hands a failure to `onError`; the sheet shows it under the field.
         store.onError = { failure in
-            error = failure.message.isEmpty ? "Something went wrong. Please try again." : failure.message
+            error = failure.message.isEmpty ? AppStrings.errorTryAgain : failure.message
             previous?(failure)
         }
         Task {
@@ -372,19 +382,19 @@ struct GroupDetailsScreen<Chat: View>: View {
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .leave: "Leave Group"
-            case .deleteChat: "Delete Chat"
-            case .deleteAndExit: "Delete and Exit"
+            case .leave: AppStrings.leaveGroup
+            case .deleteChat: AppStrings.deleteChat
+            case .deleteAndExit: AppStrings.deleteAndExit
             }
         }
         var message: String {
             switch self {
-            case .leave: "Are you sure you want to leave this group?"
-            case .deleteChat: "Are you sure you want to delete this chat? This action cannot be undone."
-            case .deleteAndExit: "Are you sure you want to delete this group? This action cannot be undone."
+            case .leave: AppStrings.leaveMessage
+            case .deleteChat: AppStrings.deleteChatMessage
+            case .deleteAndExit: AppStrings.deleteGroupMessage
             }
         }
-        var confirm: String { self == .leave ? "Leave" : "Delete" }
+        var confirm: String { self == .leave ? AppStrings.leave : AppStrings.delete }
     }
 
     private var isOwner: Bool { group.owner != nil && group.owner == CometChat.getLoggedInUser()?.uid }
@@ -403,7 +413,7 @@ struct GroupDetailsScreen<Chat: View>: View {
         ScrollView {
             VStack(spacing: 0) {
                 if !group.hasJoined {
-                    Label("You are no longer part of this group", systemImage: "info.circle")
+                    Label(AppStrings.noLongerMember, systemImage: "info.circle")
                         .font(.footnote)
                         .frame(maxWidth: .infinity).padding(10)
                         .background(Color.orange.opacity(0.2))
@@ -416,18 +426,18 @@ struct GroupDetailsScreen<Chat: View>: View {
                     .font(.subheadline).foregroundStyle(.secondary).padding(.top, 2)
 
                 HStack(spacing: 8) {
-                    if showsViewMembers { tile("View Members", "person.3", .members) }
-                    if showsAddMembers { tile("Add Members", "person.badge.plus", .add) }
-                    if showsBannedMembers { tile("Banned Members", "person.slash", .banned) }
+                    if showsViewMembers { tile(AppStrings.viewMembers, "person.3", .members) }
+                    if showsAddMembers { tile(AppStrings.addMembers, "person.badge.plus", .add) }
+                    if showsBannedMembers { tile(AppStrings.bannedMembers, "person.slash", .banned) }
                 }
                 .padding(.horizontal, 16).padding(.top, 20)
 
                 VStack(spacing: 0) {
-                    row("Pinned Messages", "pin", color: .primary) { showsPinned = true }
+                    row(AppStrings.pinnedMessages, "pin", color: .primary) { showsPinned = true }
                     Divider().padding(.vertical, 8)
-                    if showsLeave { row("Leave", "rectangle.portrait.and.arrow.right", color: GroupFlowsLook.error) { confirming = .leave } }
-                    if showsDeleteChat { row("Delete Chat", "trash", color: GroupFlowsLook.error) { confirming = .deleteChat } }
-                    if showsDeleteAndExit { row("Delete and Exit", "trash", color: GroupFlowsLook.error) { confirming = .deleteAndExit } }
+                    if showsLeave { row(AppStrings.leave, "rectangle.portrait.and.arrow.right", color: GroupFlowsLook.error) { confirming = .leave } }
+                    if showsDeleteChat { row(AppStrings.deleteChat, "trash", color: GroupFlowsLook.error) { confirming = .deleteChat } }
+                    if showsDeleteAndExit { row(AppStrings.deleteAndExit, "trash", color: GroupFlowsLook.error) { confirming = .deleteAndExit } }
                 }
                 .padding(.top, 20)
             }
@@ -436,14 +446,14 @@ struct GroupDetailsScreen<Chat: View>: View {
         .navigationDestination(isPresented: $showsPinned) {
             CometChatSwiftUI.CometChatPinnedMessages(
                 group: group,
-                onMessageClick: { message in
+                onMessageClicked: { message in
                     let target = ChatTarget(user: nil, group: group, messageID: message.id)
                     if let openChat { openChat(target) } else { pinnedJump = target }
                 },
                 onBack: { showsPinned = false })
         }
         .navigationDestination(item: $pinnedJump) { target in chat?(target) }
-        .navigationTitle("Group Details")
+        .navigationTitle(AppStrings.groupDetails)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .task { await load() }
@@ -465,12 +475,12 @@ struct GroupDetailsScreen<Chat: View>: View {
                                                              set: { if !$0 { confirming = nil } }),
                presenting: confirming) { asked in
             Button(asked.confirm, role: .destructive) { act(asked) }
-            Button("Cancel", role: .cancel) {}
+            Button(AppStrings.cancel, role: .cancel) {}
         } message: { asked in
             Text(verbatim: asked.message)
         }
         .alert(notice ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
-            Button("OK", role: .cancel) {}
+            Button(AppStrings.ok, role: .cancel) {}
         }
         .overlay { if isActing { ProgressView().controlSize(.large) } }
     }
@@ -698,11 +708,11 @@ struct AddGroupMembersScreen: View {
 
     var body: some View {
         CometChatUsers(
-            store: store,
-            title: store.selectedIDs.isEmpty ? "Add Members" : "\(store.selectedIDs.count) Selected",
-            hideBackIcon: false,
+            usersStore: store,
+            title: store.selectedIDs.isEmpty ? AppStrings.addMembers : AppStrings.selectedCount(store.selectedIDs.count),
+            hideBackButton: false,
             selectionMode: .multiple,
-            onBackPress: onClose)
+            onBack: onClose)
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 8) {
                 Divider()
@@ -710,7 +720,7 @@ struct AddGroupMembersScreen: View {
                     Text(verbatim: error).font(.footnote).foregroundStyle(GroupFlowsLook.error)
                         .padding(.horizontal, 16)
                 }
-                GroupFlowsButton(title: "Add Members", isLoading: isLoading, action: add)
+                GroupFlowsButton(title: AppStrings.addMembers, isLoading: isLoading, action: add)
                     .padding(.horizontal, 16).padding(.bottom, 8)
             }
             .background(.background)
@@ -731,7 +741,7 @@ struct AddGroupMembersScreen: View {
                 announce(added.value.compactMap { byID[$0] }.map(member))
                 onAdded()
             case .failure:
-                error = "Something went wrong."
+                error = AppStrings.errorGeneric
             }
         }
     }
@@ -790,8 +800,8 @@ struct BannedGroupMembersScreen: View {
                 } else if members.isEmpty {
                     // Android shows this for a failed fetch too.
                     VStack(spacing: 6) {
-                        Text(verbatim: "No Banned Members").font(.headline)
-                        Text(verbatim: "There are no banned members in this group")
+                        Text(verbatim: AppStrings.noBannedTitle).font(.headline)
+                        Text(verbatim: AppStrings.noBannedMessage)
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
                 } else {
@@ -807,29 +817,29 @@ struct BannedGroupMembersScreen: View {
                                 Image(systemName: "xmark").foregroundStyle(GroupFlowsLook.error)
                             }
                             .buttonStyle(.plain)
-                            .accessibilityLabel("Unblock")
+                            .accessibilityLabel(AppStrings.unblock)
                         }
                     }
                     .listStyle(.plain)
                 }
             }
-            .navigationTitle("Banned Members")
+            .navigationTitle(AppStrings.bannedMembers)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button(action: onClose) { Image(systemName: "chevron.backward") }
-                        .accessibilityLabel("Back")
+                        .accessibilityLabel(AppStrings.back)
                 }
             }
         }
         .task { await fetch() }
-        .alert("Unban \(unbanning?.name ?? "")", isPresented: Binding(get: { unbanning != nil },
+        .alert(AppStrings.unbanTitle(unbanning?.name ?? ""), isPresented: Binding(get: { unbanning != nil },
                                                                      set: { if !$0 { unbanning = nil } }),
                presenting: unbanning) { member in
-            Button("Unban") { unban(member) }
-            Button("Cancel", role: .cancel) {}
+            Button(AppStrings.unban) { unban(member) }
+            Button(AppStrings.cancel, role: .cancel) {}
         } message: { member in
-            Text(verbatim: "Are you sure you want to unban \(member.name ?? "")?")
+            Text(verbatim: AppStrings.unbanMessage(member.name ?? ""))
         }
     }
 

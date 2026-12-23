@@ -2,7 +2,8 @@ import SwiftUI
 
 /// v5's `LoginWithUidVC`: the wordmark, "Sign in to CometChat", the sample users
 /// (`assets.cometchat.io/sampleapp/sampledata.json`, as v5 fetches them), "or", a UID field,
-/// Continue, and the way to the credentials screen.
+/// Continue, the way to the credentials screen, and the app language and Kit direction
+/// (``AppPreferencesScreen``).
 struct SignInScreen: View {
     let flow: AppFlow
     @State private var users: [SampleUser] = []
@@ -17,13 +18,13 @@ struct SignInScreen: View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, 40)
 
-                Text("Sign in to CometChat")
+                Text(AppSupportStrings.signInTitle)
                     .font(.title2.bold())
                     .foregroundStyle(AppTheme.textPrimary)
                     .frame(maxWidth: .infinity)
 
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("Choose a Sample User")
+                    Text(AppSupportStrings.chooseSampleUser)
                         .font(.body)
                         .foregroundStyle(AppTheme.textPrimary)
                     if users.isEmpty {
@@ -43,11 +44,11 @@ struct SignInScreen: View {
 
                 HStack(spacing: 12) {
                     Rectangle().fill(AppTheme.border).frame(height: 1)
-                    Text("or").font(.footnote).foregroundStyle(AppTheme.textSecondary)
+                    Text(AppSupportStrings.or).font(.footnote).foregroundStyle(AppTheme.textSecondary)
                     Rectangle().fill(AppTheme.border).frame(height: 1)
                 }
 
-                AppTextField(label: "UID", placeholder: "Enter Your UID", text: $uid)
+                AppTextField(label: AppSupportStrings.uid, placeholder: AppSupportStrings.uidPlaceholder, text: $uid)
                     .focused($uidFocused)
                     .onChange(of: uid) { _, new in if !new.isEmpty { selected = nil } }
                     .accessibilityIdentifier("sample.signin.uid")
@@ -56,18 +57,20 @@ struct SignInScreen: View {
                     Text(error).font(.footnote).foregroundStyle(.red)
                 }
 
-                AppPrimaryButton(title: "Continue", isBusy: flow.isBusy) { signIn() }
+                AppPrimaryButton(title: AppSupportStrings.continue, isBusy: flow.isBusy) { signIn() }
                     .disabled(selected == nil && uid.trimmingCharacters(in: .whitespaces).isEmpty)
                     .accessibilityIdentifier("sample.signin.continue")
 
                 HStack(spacing: 4) {
-                    Text("Change").foregroundStyle(AppTheme.textPrimary)
-                    Button("App Credentials") { flow.changeCredentials() }
+                    Text(AppSupportStrings.change).foregroundStyle(AppTheme.textPrimary)
+                    Button(AppSupportStrings.credentialsTitle) { flow.changeCredentials() }
                         .foregroundStyle(AppTheme.primary)
                         .accessibilityIdentifier("sample.signin.credentials")
                 }
                 .font(.body)
                 .frame(maxWidth: .infinity)
+
+                AppPreferencesButton(preferences: flow.preferences)
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 32)

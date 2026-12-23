@@ -23,17 +23,18 @@ public enum PushIntegration {
     /// Starts push for the build's own app, when this launch may. Only on a launch by a person:
     /// every UI test passes a `--` argument (LaunchOptions), and none may register a push token or
     /// reach CallKit. Only with a provider id: CI has none. And only for the build's own app,
-    /// whose provider it is: credentials typed on the screen for another app do not push, as they
-    /// do not sign in by themselves (AppFlow.use).
+    /// whose provider it is: credentials typed on the screen are another launch's, and push waits for
+    /// the build's.
     ///
     /// Synchronously, before `didFinishLaunching` returns: the Push SDK creates PushKit's registry
     /// here, and iOS hands the VoIP push that launched the app only to a registry that exists by
     /// the end of launch.
     public static func startIfConfigured(router: PushRouter = .shared) {
-        guard !LaunchOptions.current.isAutomated,
-              let providerID = Credentials.voipProviderID,
-              let build = AppCredentials.fromBuild,
-              (AppCredentials.stored ?? build) == build,
+        let configuredProviderID = Credentials.voipProviderID
+        let configuredBuild = AppCredentials.fromBuild
+        guard AppFlow.pushMayStart(isAutomated: LaunchOptions.current.isAutomated,
+                                   providerID: configuredProviderID, build: configuredBuild),
+              let providerID = configuredProviderID, let build = configuredBuild,
               delegate == nil else { return }
 
         let delegate = PushDelegate(router: router)

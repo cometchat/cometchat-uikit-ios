@@ -15,8 +15,8 @@ import CometChatPushNotificationsChat
 //
 // A tap is read from `info.rawPayload` — the same keys Android's push sample reads — and not
 // through the Chat product's typed `navigateToChat(for:)`, which carries a user or a group and
-// nothing else: a reply in a thread would open the conversation (plans/ios-uikit-v6-sample-apps/
-// status.md, "Push SDK gaps" row 2). `PushDelegate` therefore adopts the Chat delegate protocol —
+// nothing else: a reply in a thread would open the conversation.
+// `PushDelegate` therefore adopts the Chat delegate protocol —
 // the SDK routes a tap to `didTapNotification` when the typed methods are absent — and
 // implements only the untyped ones.
 

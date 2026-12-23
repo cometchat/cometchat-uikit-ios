@@ -12,7 +12,7 @@ extension UIKitHomeScreens {
         let groups = CometChatGroups()
         groups.set(trailingView: { group in
             let label = UILabel()
-            label.text = group.hasJoined ? "joined" : ""
+            label.text = group.hasJoined ? AppStrings.joined : ""
             label.font = .preferredFont(forTextStyle: .caption1)
             label.textColor = .secondaryLabel
             return label
@@ -30,7 +30,7 @@ extension UIKitHomeScreens {
         })
         groups.set(onError: { print("uikit groups error:", $0.errorCode) })
         groups.setOverflowMenu(UIBarButtonItem(image: UIImage(systemName: "ellipsis.circle"), menu: UIMenu(children: [
-            UIAction(title: "New Group", image: UIImage(systemName: "plus")) { [weak groups] _ in
+            UIAction(title: AppStrings.newGroup, image: UIImage(systemName: "plus")) { [weak groups] _ in
                 let sheet = UIHostingController(rootView: CreateGroupSheet { created in
                     if created.hasJoined { openChat(created) }
                 })

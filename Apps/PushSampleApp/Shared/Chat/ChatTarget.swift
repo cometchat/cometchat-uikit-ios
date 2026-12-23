@@ -1,4 +1,5 @@
 import Foundation
+import AppSupport
 import CometChatSDK
 import CometChatCore
 
@@ -134,7 +135,7 @@ extension ChatTarget.MessageHit {
 enum ChatScreenConfig {
     /// Search first, as the Kotlin master app orders them (`MessagesActivity.kt:352-389`).
     static let headerOptions = [
-        MenuOption(id: "search", title: "Search", systemImage: "magnifyingglass"),
-        MenuOption(id: "details", title: "View details", systemImage: "info.circle"),
+        MenuOption(id: "search", title: AppStrings.search, systemImage: "magnifyingglass"),
+        MenuOption(id: "details", title: AppStrings.viewDetails, systemImage: "info.circle"),
     ]
 }

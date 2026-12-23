@@ -1,10 +1,10 @@
 import UIKit
 import CometChatUIKit
 
-/// The sample's theming example — Android v6's `sample-app-kotlin/res/values/colors.xml` and
-/// `values-night/colors.xml`: one brand colour (`#6851D6`, `#CFBCFF` in the dark scheme), set once
-/// on the shared theme before the first screen is built. Every token built on `primary` — the
-/// `extendedPrimary` ramp included — follows it.
+/// The sample's theming example: one brand colour, `#6851D6` in the light appearance, set once
+/// on the shared theme before the first screen is built. Every token built on `primary` (the
+/// `extendedPrimary` ramp included) follows it. The dark appearance keeps the Kit's default
+/// primary, so outgoing bubbles keep the contrast the Kit is designed for.
 @MainActor
 enum SampleTheme {
     static func apply() {
@@ -17,9 +17,11 @@ enum SampleTheme {
     /// thread. Copy this shape, not an inline closure in `apply()`.
     nonisolated static func brand() -> UIColor {
         UIColor { traits in
-            traits.userInterfaceStyle == .dark
-                ? UIColor(red: 0xCF / 255, green: 0xBC / 255, blue: 0xFF / 255, alpha: 1)
-                : UIColor(red: 0x68 / 255, green: 0x51 / 255, blue: 0xD6 / 255, alpha: 1)
+            if traits.userInterfaceStyle == .dark {
+                let kit = CometChatPalette.color(.primary, .dark)
+                return UIColor(red: kit.red, green: kit.green, blue: kit.blue, alpha: kit.alpha)
+            }
+            return UIColor(red: 0x68 / 255, green: 0x51 / 255, blue: 0xD6 / 255, alpha: 1)
         }
     }
 }

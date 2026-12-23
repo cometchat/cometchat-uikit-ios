@@ -29,11 +29,11 @@ public struct AppFlowRoot<Home: View>: View {
                 home()
             case .failed(let message):
                 ContentUnavailableView {
-                    Label("Could not connect", systemImage: "exclamationmark.triangle")
+                    Label(AppSupportStrings.couldNotConnect, systemImage: "exclamationmark.triangle")
                 } description: {
                     Text(message)
                 } actions: {
-                    Button("Change App Credentials") { flow.changeCredentials() }
+                    Button(AppSupportStrings.changeCredentials) { flow.changeCredentials() }
                 }
             }
         }

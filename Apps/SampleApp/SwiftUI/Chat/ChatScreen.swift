@@ -5,8 +5,8 @@ import CometChatSDK
 
 // The SwiftUI toolkit's chat screen — v5's `MessagesVC`, Android's master-app `MessagesScreen.kt`:
 // the message list fills the screen, the header is a top inset and the composer a bottom one,
-// so the list scrolls under both (message-list plan §7 "Contracts with the siblings" 5,
-// header plan D2). Reached from a plain launch: the "SwiftUI" tab → tap a conversation. The
+// so the list scrolls under both. Reached from a plain launch: the "SwiftUI" tab → tap a
+// conversation. The
 // UIKit twin is UIKitChatViewController.swift.
 
 struct ChatScreen<MessageList: View>: View {
@@ -70,7 +70,7 @@ struct ChatScreen<MessageList: View>: View {
                 user: target.user,
                 group: target.group,
                 // Beside an iPad split's sidebar there is nothing to go back to (v5 `:24-36`).
-                hideBackIcon: onClose != nil && !showsSplitBack,
+                hideBackButton: onClose != nil && !showsSplitBack,
                 hideVideoCallButton: callsBlocked,
                 hideVoiceCallButton: callsBlocked,
                 hideMenuIcon: false,
@@ -101,14 +101,14 @@ struct ChatScreen<MessageList: View>: View {
                     group: target.group,
                     enableRichTextFormatting: true,
                     enabledFormats: Set(RichTextFormat.allCases),
-                    hidePollOption: false,
+                    hidePollsOption: false,
                     hideCollaborativeDocumentOption: false,
                     hideCollaborativeWhiteboardOption: false
                 )
             }
         }
         // The header is the bar. The navigation bar stays, empty and clear (``chatNavigationBar()``).
-        .chatNavigationBar()
+        .chatNavigationBar(band: .list)
         // No back button takes the system's edge-swipe back with it (AppSupport puts it back).
         .edgeSwipeBack()
         .toolbar(.hidden, for: .tabBar)
@@ -172,7 +172,7 @@ struct ChatScreen<MessageList: View>: View {
             NavigationStack {
                 CometChatSwiftUI.CometChatPinnedMessages(
                     user: target.group == nil ? target.user : nil, group: target.group,
-                    onMessageClick: { message in
+                    onMessageClicked: { message in
                         showsPinned = false
                         jump.messageID = message.id
                     },
@@ -238,13 +238,13 @@ struct ChatThreadsList: View {
 /// The list fills the screen and ignores nothing; the header is a bar on its top edge and the
 /// composer one on its bottom edge. The bars grow the list's safe area, so its scroll view starts
 /// and ends its content clear of both yet scrolls under them — under the glass on iOS 26, which
-/// is what the glass is for (message-list plan D7). The keyboard lifts the bottom bar, and the
+/// is what the glass is for. The keyboard lifts the bottom bar, and the
 /// composer with it.
 ///
 /// On iOS 26 the bars are `safeAreaBar`s, which also extend the list's scroll edge effects under
 /// them: the rows fade softly behind the header and the composer, over the bars' full height, in
 /// the style the list sets (soft). Hosted as plain `safeAreaInset`s the effect stopped at the
-/// bars' edge, a flat band behind the composer (ENG-57718). Before iOS 26 there is no edge effect
+/// bars' edge, a flat band behind the composer. Before iOS 26 there is no edge effect
 /// and the bars are `safeAreaInset`s, as the Kit's search rail does (`SearchRailInset`).
 struct ChatLayout<List: View, Header: View, Composer: View>: View {
     @ViewBuilder let list: () -> List
@@ -270,26 +270,109 @@ extension View {
     /// but empty and clear. A hidden bar comes back when the pop starts and is drawn across both
     /// screens, so the list's large title and search field showed over the chat during the swipe
     /// back (ENG-58003); a bar that stays cross-fades to the list's with the transition.
-    func chatNavigationBar() -> some View {
-        navigationTitle("")
+    ///
+    /// Before iOS 26 a bar takes every touch across its whole frame, items or not, so lying over
+    /// the header it swallowed the back button's and the ⋯ menu's taps (ENG-60318). There the
+    /// header starts below the bar, and the bar is the band above it, opaque, with no line under
+    /// it, in the colour behind the header (ENG-58553 did the same in the UIKit apps): the list's
+    /// on a chat (the header floats over it), the header's own fill on a thread.
+    func chatNavigationBar(band: ChatNavigationBarBand = .header) -> some View { modifier(ChatNavigationBar(band: band)) }
+}
+
+/// What the band above the header is painted with before iOS 26.
+enum ChatNavigationBarBand {
+    /// The header's own fill (`background1`): a screen that paints it behind the header.
+    case header
+    /// The message list's background (`background3`, `background2` in dark): a chat's header floats over it.
+    case list
+}
+
+private struct ChatNavigationBar: ViewModifier {
+    let band: ChatNavigationBarBand
+    @Environment(\.cometChatTheme) private var theme
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        let bar = content
+            .navigationTitle("")
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarBackButtonHidden(true)
             // Asked for by name: SwiftUI drops a bar that has nothing in it.
             .toolbar(.visible, for: .navigationBar)
-            .toolbarBackground(.hidden, for: .navigationBar)
-            .background(ChatNavigationBarInset().accessibilityHidden(true))
+        if #available(iOS 26.0, *) {
+            bar
+                .toolbarBackground(.hidden, for: .navigationBar)
+                .background(ChatNavigationBarInset().accessibilityHidden(true))
+        } else {
+            let c = theme.colors(for: colorScheme)
+            let color: Color = switch band {
+            case .header: c.background1
+            case .list: colorScheme == .dark ? c.background2 : c.background3
+            }
+            bar.background(ChatNavigationBarBandPainter(color: color).accessibilityHidden(true))
+        }
     }
 }
 
-/// Takes the clear bar's height back off the screen's safe area, so the header keeps its place
+/// Before iOS 26: paints the bar opaque in `color` with no line under it, as the UIKit apps do
+/// (`clearNavigationBar()`). The appearance goes on the screen's navigation item, which is what
+/// the stack's bar reads; SwiftUI's `toolbarBackground` keeps the bar's bottom line.
+private struct ChatNavigationBarBandPainter: UIViewControllerRepresentable {
+    let color: Color
+    func makeUIViewController(context: Context) -> ChatNavigationBarBandController { ChatNavigationBarBandController() }
+    func updateUIViewController(_ controller: ChatNavigationBarBandController, context: Context) {
+        controller.color = UIColor(color)
+    }
+}
+
+/// Nothing to draw; it finds the screen the stack shows and gives its navigation item the band.
+final class ChatNavigationBarBandController: UIViewController {
+    var color: UIColor = .clear { didSet { apply() } }
+
+    override func loadView() {
+        let view = UIView(frame: .zero)
+        view.isUserInteractionEnabled = false
+        view.isHidden = true
+        self.view = view
+    }
+
+    override func didMove(toParent parent: UIViewController?) {
+        super.didMove(toParent: parent)
+        apply()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        apply()
+    }
+
+    private func apply() {
+        guard let navigation = navigationController else { return }
+        var screen: UIViewController = self
+        while let parent = screen.parent, parent !== navigation { screen = parent }
+        let appearance = UINavigationBarAppearance()
+        appearance.configureWithOpaqueBackground()
+        appearance.backgroundColor = color
+        appearance.shadowColor = .clear
+        let item = screen.navigationItem
+        item.standardAppearance = appearance
+        item.scrollEdgeAppearance = appearance
+        item.compactAppearance = appearance
+        item.compactScrollEdgeAppearance = appearance
+    }
+}
+
+/// iOS 26 and later: takes the clear bar's height back off the screen's safe area, so the header keeps its place
 /// under the status bar and the bar lies over it. The bar has no items: every touch reaches the
-/// header. The UIKit twin is `UIKitChatLayoutViewController.viewWillLayoutSubviews`.
+/// header. The UIKit twin is `UIKitChatViewController.viewWillLayoutSubviews`.
+@available(iOS 26.0, *)
 private struct ChatNavigationBarInset: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> ChatNavigationBarInsetController { ChatNavigationBarInsetController() }
     func updateUIViewController(_ controller: ChatNavigationBarInsetController, context: Context) {}
 }
 
 /// Nothing to draw; it is laid out with the screen, which is when the bar's height is read.
+@available(iOS 26.0, *)
 final class ChatNavigationBarInsetController: UIViewController {
 
     override func loadView() {

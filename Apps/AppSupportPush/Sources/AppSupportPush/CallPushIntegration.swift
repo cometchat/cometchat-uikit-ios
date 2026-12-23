@@ -6,8 +6,8 @@ import CometChatPushNotificationsCalls
 
 // Ringing: a call reaches this device as a VoIP push and rings on CallKit — locked, in the
 // background or killed — and the Kit joins it when the user answers. The call half of the push
-// glue, as MasterApp/Shared/Push/CallPushIntegration.swift has it (plans/ios-uikit-v6-calls/
-// push-wiring.md); PushIntegration.swift starts it, with the chat half beside it.
+// glue, as MasterApp/Shared/Push/CallPushIntegration.swift has it;
+// PushIntegration.swift starts it, with the chat half beside it.
 //
 // The CometChat Push SDK owns PushKit, the CallKit provider, the declined / busy / unanswered
 // endings, the audio session and `UNUserNotificationCenter.delegate`. This file only connects
@@ -50,9 +50,8 @@ func pushHost(_ host: String?) -> String? {
 /// a token registration off the main queue. It keeps no mutable state, so it is safe to share.
 ///
 /// `@unchecked Sendable` and the `MainActor.assumeIsolated` in `presentCall` are what the Push SDK's
-/// synchronous main-thread `Bool` forces on a Swift 6 app (plans/ios-uikit-v6-calls/push-wiring.md
-/// §4, "Swift 6 shape"); the fix belongs in the Push SDK (plans/ios-uikit-v6-sample-apps/status.md,
-/// "Push SDK gaps" row 1).
+/// synchronous main-thread `Bool` forces on a Swift 6 app; the fix belongs in
+/// the Push SDK.
 final class PushDelegate: NSObject, CometChatPushNotificationsCallsDelegate, @unchecked Sendable {
 
     /// Where a tapped notification goes (ChatPushIntegration.swift). A `@MainActor` class, so it
@@ -179,6 +178,8 @@ final class CallPushObserver: CallLifecycleObserver {
             reportOutgoing(call)
             CometChatPushNotificationsCalls.reportCallConnected(sessionId: call.sessionID)
         case .answeredPush:
+            break
+        @unknown default:
             break
         }
     }

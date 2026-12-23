@@ -80,7 +80,7 @@ struct SplitDestination<Item: Hashable, Route: Hashable, Destination: View>: Vie
             // A screen per item, as the split's detail column has per selection (`AppSplitView`). A
             // new item while one is pushed — the Kit's `openChat` from an open chat — otherwise
             // updates the pushed screen in place, and its state stays the old item's: the chat's
-            // list kept the old chat's messages under the new header (ENG-57548).
+            // list kept the old chat's messages under the new header.
             content.navigationDestination(item: $item) { destination($0).id($0) }
         }
     }

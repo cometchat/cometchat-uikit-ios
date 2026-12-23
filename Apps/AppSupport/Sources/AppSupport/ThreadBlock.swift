@@ -93,6 +93,8 @@ public final class ThreadBlock {
                 case .userUnblocked(let user):
                     guard user.uid == uid else { continue }
                     self?.change { $0.applyLive(blockedByMe: false) }
+                @unknown default:
+                    break
                 }
             }
         }

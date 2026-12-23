@@ -12,8 +12,8 @@ import CometChatCore
 /// (ChatScreen.swift).
 ///
 /// The list spans the whole screen and the bars' heights reach it as safe area, exactly as
-/// `ChatLayout`'s two bars do for the SwiftUI screen (plan §7 "Contracts with the
-/// siblings" 5, D7): the rows travel under the header's and the composer's glass, which is what
+/// `ChatLayout`'s two bars do for the SwiftUI screen: the rows travel under the header's and the
+/// composer's glass, which is what
 /// gives that glass something to refract, while the first and last rows still come to rest clear
 /// of them. UIKit's way of saying `.safeAreaInset` is `additionalSafeAreaInsets` on the view
 /// controller whose view is the one being inset — hence ``ListContainerViewController``, a child
@@ -294,8 +294,8 @@ class UIKitChatLayoutViewController: UIViewController, SplitDetail {
     override func viewDidLoad() {
         super.viewDidLoad()
         // The chat's background, not the system's: the list ends at the composer, so below it — the
-        // home-indicator strip while the keyboard is down — only the screen itself draws
-        // (ENG-58532). The list's colour is adaptive, so it follows light and dark on its own.
+        // home-indicator strip while the keyboard is down — only the screen itself draws.
+        // The list's colour is adaptive, so it follows light and dark on its own.
         view.backgroundColor = messageList.backgroundColor
         clearNavigationBar()
         // The list first and full-bleed, the bars over it.
@@ -322,7 +322,7 @@ class UIKitChatLayoutViewController: UIViewController, SplitDetail {
             topStack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             // The bars inside the safe area: in an iOS 26 split the detail column runs under the
             // floating sidebar, and in iPhone landscape under the notch. v5 pinned them to the edges
-            // (`MessagesVC.swift:446-455`) — deviation, sample-apps status.md. The list stays
+            // (`MessagesVC.swift:446-455`). The list stays
             // full-bleed: the table insets its rows by the safe area itself.
             topStack.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
             topStack.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
@@ -338,7 +338,7 @@ class UIKitChatLayoutViewController: UIViewController, SplitDetail {
     /// lies over it; it has no items, so every touch reaches the header.
     ///
     /// iOS 26 and later only. Before iOS 26 the bar takes the touches across its whole frame, items
-    /// or not, so lying over the header it swallowed the back button's tap (ENG-58553). There the
+    /// or not, so lying over the header it swallowed the back button's tap. There the
     /// safe area keeps the bar's height: the header starts below the bar, which
     /// ``clearNavigationBar()`` paints in the header's colour.
     override func viewWillLayoutSubviews() {
@@ -376,12 +376,11 @@ class UIKitChatLayoutViewController: UIViewController, SplitDetail {
 
     /// The header is the bar. The navigation bar stays, empty and clear: a hidden bar comes back
     /// when the pop starts and is drawn across both screens, so the list's search field showed over
-    /// the chat during the swipe back (ENG-58003). A bar that stays cross-fades to the list's with
+    /// the chat during the swipe back. A bar that stays cross-fades to the list's with
     /// the transition.
     ///
     /// Before iOS 26 the header starts below the bar (``viewWillLayoutSubviews()``), so the bar is
-    /// the band above it: opaque, in the header's own background, with no hairline between the two
-    /// (ENG-58553).
+    /// the band above it: opaque, in the header's own background, with no hairline between the two.
     private func clearNavigationBar() {
         let appearance = UINavigationBarAppearance()
         if #available(iOS 26.0, *) {
@@ -403,7 +402,7 @@ class UIKitChatLayoutViewController: UIViewController, SplitDetail {
     /// Makes a bar the list's scroll edge element on `edge`: the table's edge effect reaches under
     /// the bar, over its full height, in the style the list sets (soft), so the rows fade behind
     /// the header and the composer. Without it the effect stopped at the bars' edge and the rows
-    /// stayed crisp under them (ENG-57718). The inset feed above stays: it keeps the first and
+    /// stayed crisp under them. The inset feed above stays: it keeps the first and
     /// last rows clear of the bars.
     @available(iOS 26.0, *)
     private func listEdgeElement(_ edge: UIRectEdge) -> UIScrollEdgeElementContainerInteraction {

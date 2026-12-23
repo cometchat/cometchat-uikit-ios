@@ -3,7 +3,7 @@ import CometChatSDK
 import CometChatCore
 @testable import AppSupport
 
-/// **A thread follows the block** (ENG-41366, ENG-41367). The thread opens with the user its chat
+/// **A thread follows the block**. The thread opens with the user its chat
 /// was opened with — `blockedByMe` as it was before any block since — so it asks again, and a
 /// block or unblock while it is open arrives as an event. What the person sees is `isBlockedByMe`:
 /// true is the blocked bar, false the composer.
